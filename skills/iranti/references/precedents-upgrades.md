@@ -34,7 +34,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
   2. Call `kill()` on the library, which selfdestructs.
   3. All dependent wallets now delegatecall into empty code, and funds are locked.
 - Vulnerable pattern: An implementation or library that has owner state and an uninitialized owner. `selfdestruct` (or a delegatecall to an arbitrary target) reachable in the implementation. Many proxies pointing at one immutable implementation address.
-- Target check: Is every implementation (account, factory, treasury, registry) locked at deploy time, for example by `_disableInitializers()` in the constructor? Can the implementation itself ever execute a delegatecall or self-destruct path? On TVM, what does SELFDESTRUCT do today? (unverified)
+- Target check: Is every implementation (account, factory, treasury, registry) locked at deploy time, for example by `_disableInitializers()` in the constructor? Can the implementation itself ever execute a delegatecall or self-destruct path? On TVM, `chains/tron.md` records `SelfdestructRestriction` as ON on both Nile and mainnet, so do not assume the EVM's pre-EIP-6780 behaviour either way — read that file before reasoning about a self-destruct path on TRON.
 - PoC available: `src/test/2017-11/Parity_kill_exp.sol`
 - See also: W-15 (precedents-wallets.md)
 
@@ -146,7 +146,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
   2. Front-run with `initialize(attacker...)`.
   3. As owner, `upgradeToAndCall` to a malicious implementation, or wait for funds to arrive.
 - Vulnerable pattern: `new ERC1967Proxy(impl, "")`, or deploy scripts with two transactions. Factory `createAccount` that deploys, then initializes in a separate external call. `initialize` with no `msg.sender == factory/deployer` check.
-- Target check: Do the target's factory, treasury factory and deploy scripts always pass init calldata to the proxy constructor (or call init within the same factory call)? On TRON, are deploy and init in one transaction? Is the TRON mempool or relay front-runnable? (unverified)
+- Target check: Do the target's factory, treasury factory and deploy scripts always pass init calldata to the proxy constructor (or call init within the same factory call)? On TRON, are deploy and init in one transaction? Whether a TRON relay or node's pending set is front-runnable in practice is an open question this library does not answer — treat it as something to establish for the specific target and deployment path, not as settled either way.
 - PoC available: none (contest findings only)
 - See also: D-08 (precedents-agents.md)
 
@@ -350,7 +350,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
   3. `selfdestruct` proposal and deployer. Redeploy deployer via CREATE2 (nonce reset to 1 — per Coinbase write-up), CREATE malicious code at the same proposal address.
   4. Execute the proposal (delegatecall), mint votes and drain locked TORN.
 - Vulnerable pattern: Approving or allow-listing contracts by address only (not `extcodehash`). Deployers with selfdestruct. Implementations or modules that can be destroyed and recreated.
-- Target check: Does anything (upgrade allow-lists, module registry, factory implementation pointer) trust an address without pinning `extcodehash`? Can any contract in the target's deploy graph self-destruct? On TVM? (unverified)
+- Target check: Does anything (upgrade allow-lists, module registry, factory implementation pointer) trust an address without pinning `extcodehash`? Can any contract in the target's deploy graph self-destruct? On TVM, check it against `SelfdestructRestriction` being ON, as recorded in `chains/tron.md`.
 - PoC available: https://github.com/pcaversaccio/tornado-cash-exploit (not in DeFiHackLabs)
 
 ---
