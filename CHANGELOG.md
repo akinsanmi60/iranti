@@ -14,14 +14,36 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   libraries and reports dead links, separating genuine rot (404/410, dead host)
   from sites that merely refuse automated clients (401/403/429). Runs weekly in
   CI rather than on every push, so an external site flaking never blocks a merge.
-- `tests/validate.py` — 67 structural checks covering the manifests, SKILL.md
+- `tests/validate.py` — 78 structural checks covering the manifests, SKILL.md
   frontmatter, all 142 precedent ids, cross-reference resolution, chain
-  references, the report template payload, licence files and internal links.
+  references, the report template payload, licence files, internal links across
+  every document, and the generated catalogue.
 - `examples/` — a rendered example report, so the output can be seen before
   installing.
 - `.github/` — CI running the validation suite, issue templates, and a template
   for submitting a new precedent.
 - `CHANGELOG.md`.
+- **[`docs/precedents.md`](docs/precedents.md) — the full catalogue.** All 142
+  precedents with their own sources, readable without installing anything.
+  Generated from the libraries by `tools/build_catalog.py`, so it cannot drift
+  from them; `validate.py` checks every id appears and that no row has an empty
+  source. Where an entry's source is not a web page — a DeFiHackLabs PoC file,
+  an audit PDF, the entry above it — the source is named instead of linked.
+- **[`SECURITY.md`](SECURITY.md)** — the authorised-use posture at the repo
+  root: the venues Iranti is for, every refusal the method enforces, what is out
+  of scope by design, and how to report a wrong fact in a precedent (public
+  issue) versus a security problem in Iranti itself (private advisory).
+- **[`INSTALL.md`](INSTALL.md)** and **[`USAGE.md`](USAGE.md)** — the plugin and
+  copy installs, the per-chain toolchain requirements, and a worked hunt from
+  scope through submission.
+- **[`docs/architecture.md`](docs/architecture.md)** — step-to-file map, the
+  precedent entry format, the four-verdict model, the report pipeline, and the
+  design decisions behind them.
+- **`scripts/install.sh` and `scripts/install.ps1`** — copy-install for agents
+  without a plugin system. Installs to `~/.claude/skills` by default, `--all`
+  adds OpenCode's documented `~/.agents/skills`, and `--path` takes any other
+  Agent Skills directory. The slash commands are Claude Code plugin features and
+  are deliberately not copied; the scripts say so on exit.
 
 ### Changed
 - **New social preview.** `assets/social-preview.png` is now a timeline of the
@@ -31,6 +53,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   one dashed ring: the single entry here that was caught before anyone lost
   money. `assets/social-preview.py` generates it, so the image can be rebuilt
   when the library grows; the old `assets/social-preview.html` is retired.
+- **README split.** It had been carrying installation, usage and architecture
+  all at once. Those moved to their own documents, linked from a documentation
+  table, and the README gained an explicit **Scope** section stating what Iranti
+  is for and — in the same table shape, deliberately — what is out of scope by
+  design: off-chain infrastructure, key management and opsec, formal
+  verification, economic and MEV modelling, automated scanning, and submission
+  or triage automation.
 
 ### Fixed
 - Repaired the ten dead citations the new verifier found. Six now point at a

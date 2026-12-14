@@ -222,8 +222,12 @@ if lic.exists():
 # --------------------------------------------------------- internal links
 section("Internal links")
 
+docs_md = sorted((ROOT / "docs").glob("*.md")) if (ROOT / "docs").exists() else []
+root_md = [ROOT / n for n in
+           ("README.md", "INSTALL.md", "USAGE.md", "SECURITY.md", "CHANGELOG.md", "NOTICE.md")]
+
 broken = []
-for md in list(SKILL.rglob("*.md")) + [ROOT / "README.md"]:
+for md in list(SKILL.rglob("*.md")) + [p for p in root_md if p.exists()] + docs_md:
     body = md.read_text(encoding="utf-8")
     for target in re.findall(r"\[[^\]]+\]\((?!https?://|#|mailto:)([^)]+)\)", body):
         target = target.split("#")[0]
@@ -232,6 +236,40 @@ for md in list(SKILL.rglob("*.md")) + [ROOT / "README.md"]:
         if not (md.parent / target).exists():
             broken.append(f"{md.relative_to(ROOT)} -> {target}")
 check("no broken relative links", not broken, "; ".join(broken[:5]))
+
+
+# ---------------------------------------------------------------- docs
+section("Docs and catalogue")
+
+for name in ("INSTALL.md", "USAGE.md", "SECURITY.md",
+             "docs/architecture.md", "docs/precedents.md",
+             "scripts/install.sh", "scripts/install.ps1",
+             "tools/build_catalog.py"):
+    check(f"{name} exists", (ROOT / name).exists())
+
+cat_path = ROOT / "docs" / "precedents.md"
+cat = cat_path.read_text(encoding="utf-8") if cat_path.exists() else ""
+missing_ids = []
+for prefix, count in EXPECTED.items():
+    for n in range(1, count + 1):
+        pid = f"{prefix}-{n:02d}"
+        if f"`{pid}`" not in cat:
+            missing_ids.append(pid)
+check(
+    f"catalogue lists all {TOTAL} ids",
+    not missing_ids,
+    f"missing {len(missing_ids)}: {', '.join(missing_ids[:5])}",
+)
+check(
+    "every catalogue row names a source",
+    cat and "| — |" not in cat,
+    "a row has an empty Sources cell — rerun tools/build_catalog.py",
+)
+check(
+    "catalogue is marked as generated",
+    "tools/build_catalog.py" in cat,
+    "the generated-by note is missing",
+)
 
 
 # ---------------------------------------------------------------- commands

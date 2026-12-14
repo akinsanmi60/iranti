@@ -1,0 +1,158 @@
+# Architecture
+
+How Iranti is put together, and why.
+
+## The shape
+
+Iranti is one skill, four reference libraries, four chain files, five slash
+commands and two test suites. There is no runtime, no scanner and no service.
+The whole thing is text an agent reads, plus the checks that keep that text
+honest.
+
+```
+skills/iranti/
+  SKILL.md                     the method — 7 steps, read top to bottom
+  references/
+    rules-of-engagement.md     step 0: venues, refusals, scam filter
+    attack-classes.md          step 3: the taxonomy, one hypothesis per entry point
+    precedents-wallets.md      W-01..W-35
+    precedents-upgrades.md     U-01..U-32
+    precedents-payments.md     P-01..P-40
+    precedents-agents.md       D-01..D-35
+    chains/{evm,tron,solana,ton}.md    chain semantics + a mapping table
+  report/template.html         step 6: the local report page
+commands/                      /iranti:{hunt,scope,recon,sweep,report}
+tests/                         validate.py, verify_citations.py
+tools/build_catalog.py         regenerates docs/precedents.md from the libraries
+docs/precedents.md             all 142 with their sources, browsable
+```
+
+## Step-to-file map
+
+| Step | What happens | Reads |
+|---|---|---|
+| 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
+| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests | — |
+| 2 Recon | Entry points, assets at risk, threat model | `chains/<target chain>.md` |
+| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict | `attack-classes.md`, all four `precedents-*.md`, the chain mapping table |
+| 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir | — |
+| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope | the engagement card from step 0 |
+| 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md` | `report/template.html` |
+| 7 Hand back | Plain-words summary, full local path, what to do next | — |
+
+The ordering is the design. Scope precedes code because an out-of-scope finding
+pays nothing; the chain file precedes hypotheses because chain semantics beat
+habits from another chain; the exploit precedes the grade because a finding that
+has not been run is not a finding.
+
+## Precedent entry format
+
+Every entry in the four libraries has the same seven parts, and the method
+depends on each of them:
+
+| Part | Used for |
+|---|---|
+| **Source** | citation — one or more links, resolved weekly by `verify_citations.py` |
+| **Date / loss / severity** | relevance and grading reference |
+| **Root cause** | what was actually wrong, not what the headline said |
+| **Attack steps** | the reconstruction, numbered |
+| **Vulnerable pattern** | the generalised shape, so it transfers to a different codebase |
+| **Target check** | the question put to the target — this is what step 3 consumes |
+| **PoC available** | a DeFiHackLabs path where one exists, to show the shape. It is never copied |
+
+**Target check** is the load-bearing field. A precedent that only described what
+happened to someone else would be trivia; the question is what makes it
+testable against code that has never seen that bug.
+
+Ten ids are cross-references — the same incident sits in two libraries, so the
+id is kept and points at the full entry. `validate.py` checks every one of them
+resolves.
+
+## The verdict model
+
+Step 3 forces exactly one of four verdicts per precedent, and each carries a
+burden of proof:
+
+| Verdict | Burden |
+|---|---|
+| confirmed | a passing exploit test, by path |
+| ruled out | the specific line or test that stops it |
+| open | a precise statement of the missing proof |
+| n/a | the named feature the target does not have |
+
+No blanks. 142 rows, counted. This is what stops the common agent failure of
+sweeping fast, matching loosely, and reporting whatever looked odd — the two
+verdicts that mean "no" both cost something to write, so they cannot be used as
+a way to move on.
+
+"Looks EVM-only" is explicitly not a reason to mark n/a. Each chain file ends
+with a mapping table that translates the precedent classes; a precedent is
+translated through it before it can be dismissed, and if it has no row there,
+that gets stated rather than skipped.
+
+## Chain model
+
+Precedents are written in EVM terms because that is where the incident record
+is. Each chain file carries that chain's own semantics plus the mapping table
+back to the precedents.
+
+| Chain | Depth |
+|---|---|
+| EVM | Native. The library is written in its terms |
+| TRON / TVM | Verified on-chain, Nov 2026 — `SelfdestructRestriction`, the P-256 precompile at `0x100`, the `0x41` address prefix, USDT's non-reverting `transfer` |
+| Solana / SVM | Attack-class taxonomy, not individually sourced |
+| TON | Taxonomy, least verified — confirm before relying on it |
+
+That table is a statement of confidence, not marketing. TON is listed last for
+a reason.
+
+## Report pipeline
+
+```
+hunt workspace/
+  REPORT.md            human-readable
+  report.json          the record; shape documented in report/template.html
+  report.html          template.html with report.json inlined
+  submissions/<ID>.md  one per submittable finding, programme format
+```
+
+`report.html` is `report/template.html` with **only** the JSON inside
+`<script type="application/json" id="report-data">` replaced, every `<` written
+as `&lt;` so code inside a finding cannot close the script tag.
+
+It is opened from disk and never published. A finding is the programme's to
+disclose; a report page on the web is a disclosure. `"example": false`
+distinguishes a real run from the sample in `examples/`.
+
+## What keeps it honest
+
+| Check | Runs | Covers |
+|---|---|---|
+| `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
+| `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
+| `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md` from the libraries so the public catalogue cannot drift |
+
+Citations run weekly rather than per-push on purpose: an external site flaking
+should never block a merge, but link rot should never sit undiscovered either.
+
+## Design decisions
+
+**A method, not a scanner.** Iranti performs no automated analysis. A scanner
+produces candidates and someone still has to prove each one; the proving is the
+expensive part and the part agents are worst at. So the artefact is the
+discipline — scope first, one verdict per precedent, no finding without a
+passing test.
+
+**Every precedent cited, including the inconvenient ones.** Where a source could
+not be established, the entry says what could not be established and why, in
+words, rather than carrying a marker. Two entries say plainly that a date could
+not be fixed or that the sources hedge themselves. That is more useful than a
+confident number, and it is checkable — see
+[`docs/precedents.md`](precedents.md).
+
+**Reports stay local.** Not a default, a rule. There is no publish path in the
+method at all.
+
+**You submit.** The method writes the submission and stops. Platforms ban
+accounts for unreviewed AI output, and the person who carries that risk should
+be the person who reads the report.

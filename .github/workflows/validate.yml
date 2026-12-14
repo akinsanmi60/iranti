@@ -23,6 +23,12 @@ jobs:
       - name: Validate skill structure
         run: python tests/validate.py
 
+      - name: Catalogue is in sync with the libraries
+        run: |
+          python tools/build_catalog.py
+          git diff --exit-code -- docs/precedents.md \
+            || { echo "::error::docs/precedents.md is stale — run python tools/build_catalog.py and commit the result"; exit 1; }
+
       - name: Check manifests are valid JSON
         run: |
           python -c "import json;json.load(open('.claude-plugin/plugin.json'))"

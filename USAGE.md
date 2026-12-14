@@ -1,0 +1,174 @@
+# Usage
+
+What a hunt actually looks like, end to end.
+
+Before anything else: open [`examples/report.html`](examples/report.html) in a
+browser. That is the artefact the whole method exists to produce. Sample data,
+clearly badged, but the shape is real.
+
+## Which command
+
+| You want to | Run |
+|---|---|
+| The whole method, start to finish | `/iranti:hunt <target>` |
+| Just read the rules and fill the engagement card | `/iranti:scope <programme>` |
+| Clone, build, map the attack surface | `/iranti:recon [target]` |
+| Put all 142 precedents to a target you have already reconned | `/iranti:sweep [W\|U\|P\|D]` |
+| Write up a workspace that already has findings | `/iranti:report [workspace]` |
+
+On a copy install there are no slash commands — say the same thing in plain
+English and the skill loads from its description. See
+[INSTALL.md](INSTALL.md#what-a-copy-install-does-not-give-you).
+
+## A worked hunt
+
+### Step 0 — scope, before any code
+
+```
+/iranti:scope https://immunefi.com/bug-bounty/<programme>/
+```
+
+It fills an engagement card: target repo and **exact commit**, chains, programme
+link, in scope, out of scope and known issues, payout table, submission rules,
+deadline.
+
+Two things it will do that feel obstructive and are the point:
+
+- **It stops if it cannot read the programme page.** It will ask you to paste
+  the scope rather than guess it. An out-of-scope finding pays nothing, and the
+  guess is where that starts.
+- **It refuses "just have a look first".** The known-issues list is read before
+  the code, because a bug already in a published audit pays nothing either.
+
+If there is no programme, say so. The hunt becomes learning or private
+disclosure, and Iranti will not let you ask the project for money it never
+offered.
+
+### Steps 1–2 — workspace and recon
+
+```
+/iranti:recon
+```
+
+- Clones the target at the pinned commit into
+  `<hunts-root>/<target>-<YYYY-MM-DD>/`, never inside one of your own repos.
+- **Builds it and runs the target's own tests first.** A hunt on code that does
+  not build proves nothing, and this catches a wrong commit early.
+- Maps every externally reachable entry point: caller, state changed, money
+  moved, signature and time checks, external calls.
+- Lists assets at risk: tokens, native coin, roles, signer sets, limits, nonces,
+  allowances, oracle prices, names, fee addresses.
+- Reads the matching file in `references/chains/`. Chain semantics beat habits
+  from another chain, every time — this is where TRON's `0x41` address prefix or
+  Solana's account model stops you writing an EVM-shaped finding that cannot
+  happen.
+- Writes a one-paragraph threat model: outsider, user, malicious token, keeper,
+  admin, front-runner, sequencer — and what each wants.
+
+### Step 3 — hypotheses and the precedent sweep
+
+```
+/iranti:sweep
+```
+
+This is the part that is hard to do by hand and the reason the library exists.
+Every one of the 142 precedents has a **Target check** — a question, not a
+pattern — and each one is put to this target and given exactly one verdict:
+
+| Verdict | Means | Must carry |
+|---|---|---|
+| **confirmed** | an exploit test passes | the test path |
+| **ruled out** | the code stops it | the line or test that stops it |
+| **open** | might be real, not proven | precisely what proof is missing |
+| **n/a** | the feature it needs is not here | the named feature |
+
+Three rules that keep the sweep honest:
+
+- **No verdict is ever left blank.** The coverage table has 142 rows and they
+  get counted.
+- **"Looks EVM-only" is not a reason to mark n/a.** Each chain file ends with a
+  mapping table; a precedent is translated through it before it can be dismissed.
+  If it has no row in that table, that gets said out loud instead of skipped.
+- **Cross-reference ids are followed, not skipped.** A few ids point at the full
+  entry in another library.
+
+Sweep one library at a time with `/iranti:sweep W` (wallets), `U` (upgrades),
+`P` (payments) or `D` (delegation and agents).
+
+### Step 4 — exploit
+
+One test per hypothesis, in an `iranti/` directory inside the clone's test tree,
+named `test_<Severity>_<ShortName>`.
+
+The bar: **the test shows the attack succeeding on the current code and asserts
+the damage** — balance stolen, funds locked, invariant broken — and logs the
+amounts. Fuzz where the input space is large (`--fuzz-runs 10000`+, or
+`proptest` on Solana), with invariant handlers acting as the attacker.
+
+A test that only shows "this looks odd" is not a finding. It stays **open**.
+
+### Step 5 — confirm and grade
+
+- Re-run on a clean build: `forge clean && forge test --match-path '**/iranti/**'`.
+- Grade with **the programme's** severity table, not your own. With no table,
+  Immunefi v2.3 is the fallback.
+- Re-check scope and known issues. Out-of-scope or known means it drops off the
+  submission list — it stays in the report marked "not submittable", because you
+  still want the record.
+- Be honest about preconditions. A bug that needs a malicious admin is usually
+  out of scope or Low, and claiming otherwise is how accounts get a reputation.
+
+### Step 6 — report
+
+```
+/iranti:report
+```
+
+Three artefacts in the workspace root:
+
+| File | What it is |
+|---|---|
+| `REPORT.md` | findings with root cause, attack steps, impact, PoC path, fix, submittable yes/no; plus ruled-out, open, and the 142-row coverage table |
+| `report.json` | the permanent machine-readable record |
+| `report.html` | the local page, opened from disk |
+| `submissions/<ID>.md` | one per submittable finding, in the programme's format, test file inline |
+
+**The report is never published.** It is opened from disk with
+`Start-Process "<path>"` or `start "" "<path>"`. It is not uploaded, not posted,
+not published as an artifact. A re-hunt of the same target overwrites the same
+file.
+
+### Step 7 — you submit
+
+Iranti writes `submissions/<ID>.md`. **You read it and you send it.** It will
+not submit on your behalf and it will not claim a payout — programmes decide
+that.
+
+Before you send, the rules-of-engagement checklist: read the programme's terms
+in full (KYC, eligibility, country restrictions, payout token), confirm the
+commit in scope matches the one you hunted, run the PoC once more on a clean
+clone, and submit only through the programme's own channel.
+
+## Picking a target
+
+The library is deepest in smart accounts and wallet infrastructure: ERC-4337,
+wallet modules, session keys, passkey/P-256 and WebAuthn verifiers, social
+recovery, spending limits. Best expected value is a target in that shape, or one
+on a less-hunted chain in `references/chains/`.
+
+Avoid huge DeFi codebases in early hunts. They draw the most hunters, so the
+chance of being first on a finding is lowest there. Prefer a target where this
+library has coverage the average hunter does not.
+
+And source targets from the platform itself — `immunefi.com`,
+`audits.sherlock.xyz`, `cantina.xyz` typed in by hand, or the project's own
+`/security` page. Never a link from a DM or a forwarded URL, never connect a
+wallet to read scope, and never pay to submit. The full scam filter is in
+[`rules-of-engagement.md`](skills/iranti/references/rules-of-engagement.md).
+
+## What it will not do for you
+
+Iranti performs no automated analysis. It does not run itself, and it does not
+find bugs for you. What it does is make an agent hunt systematically instead of
+impressionistically, and refuse to let an unproven finding through. The
+judgement stays yours — see [SECURITY.md](SECURITY.md) for the full boundary.

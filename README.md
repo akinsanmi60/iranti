@@ -17,6 +17,8 @@
 /plugin install iranti@iranti-skills
 ```
 
+[Install](INSTALL.md) · [Usage](USAGE.md) · [All 142 precedents](docs/precedents.md) · [Architecture](docs/architecture.md) · [Security posture](SECURITY.md)
+
 Built by [@AkinAkinsanmi](https://x.com/AkinAkinsanmi)
 
 </div>
@@ -40,6 +42,38 @@ Iranti does three things differently:
    disclosure terms are filled in first — because an out-of-scope finding pays nothing,
    and a live test voids the bounty entirely.
 
+You can check the first claim without installing anything:
+[**docs/precedents.md**](docs/precedents.md) lists all 142 with their sources, and
+`tests/verify_citations.py` resolves every one of those links weekly in CI.
+
+## Scope
+
+### What Iranti is for
+
+| | |
+|---|---|
+| **Bug bounty hunting** | Immunefi, HackenProof, Cantina — in-scope assets only, local forks only |
+| **Audit contests** | Sherlock, Cantina, inside the window (Code4rena closed May 2026) |
+| **Reviewing your own contracts** | Any repo you own, including pre-deployment |
+| **Private disclosure** | Public repos with no programme — learning, or a report to the project's security contact |
+| **Languages** | Solidity, Vyper, Rust/Anchor, FunC, Tact |
+| **Chains** | EVM and L2s, TRON/TVM, Solana/SVM, TON |
+
+### Out of scope — by design, not by omission
+
+| | |
+|---|---|
+| **Off-chain infrastructure** | The project's web app, API, RPC, CI/CD, DNS, cloud, admin panels. Different surface, different tool |
+| **Key management and opsec** | How signers hold keys, whether a deployer key leaked. Iranti reasons about what an admin key *can do on-chain* — a code question — not how it is stored |
+| **Formal verification** | It writes exploit tests and fuzzes. It does not prove a bug absent, and must never be read as doing so |
+| **Economic and MEV modelling** | Oracle profitability, incentive design, liquidation cascades, validator ordering. Entry points and approval paths are covered; market simulation is not |
+| **Automated scanning** | No automated analysis at all. It is a method and a reference library that makes an agent hunt systematically. It does not run itself |
+| **Submission and triage** | No account automation, no platform APIs, no duplicate farming. You hold the account, you submit |
+
+If you need the right-hand column, Iranti will not help you in those phases — and we
+would rather say so here than have you find out mid-contest. The full posture, including
+every refusal the method enforces, is in [SECURITY.md](SECURITY.md).
+
 ## Commands
 
 Run the whole method, or any step on its own.
@@ -52,30 +86,15 @@ Run the whole method, or any step on its own.
 | `/iranti:sweep [W\|U\|P\|D]` | 3 | Puts all 142 precedents to the target, one explicit verdict each |
 | `/iranti:report [workspace]` | 6 | Writes `REPORT.md`, `report.json` and the local `report.html` |
 
+Slash commands are a Claude Code plugin feature. On a copy install, ask in plain English
+instead — the skill loads from its description. See [USAGE.md](USAGE.md) for a worked hunt.
+
 ## See the output first
 
 Open [`examples/report.html`](examples/report.html) to see what a finished hunt
 produces: the finding with its passing test, the open leads with what proof is
 missing, the ruled-out items each with the line that stops them, and the
 precedent coverage table. Sample data, clearly badged.
-
-## What's inside
-
-| Path | What it is |
-|---|---|
-| `skills/iranti/SKILL.md` | The method: engagement card → recon → hypotheses → exploit → grade → report |
-| `references/attack-classes.md` | The taxonomy — one hypothesis per entry point per class |
-| `references/rules-of-engagement.md` | Legal rules, payout rules, and a scam filter for sourcing targets |
-| `references/precedents-wallets.md` | **W-01..W-35** passkeys, WebAuthn, P-256, RSA verifiers, signature classics |
-| `references/precedents-upgrades.md` | **U-01..U-32** initialisation, access control, proxies, factories, admin keys |
-| `references/precedents-payments.md` | **P-01..P-40** tokens, fees, accounting, name registries |
-| `references/precedents-agents.md` | **D-01..D-35** session keys, spending limits, allowances, DoS, AI-agent incidents |
-| `references/chains/` | Per-chain semantics: `evm.md`, `tron.md`, `solana.md`, `ton.md` |
-| `report/template.html` | The local report page. Opened from disk, never published |
-| `examples/` | A rendered example report — see the output before installing |
-| `commands/` | Slash commands for the whole method or any single step |
-| `tests/validate.py` | 67 structural checks: all 142 ids, manifests, commands, links |
-| `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 
 ## Where it is deepest
 
@@ -103,12 +122,38 @@ Precedent entries are written in EVM terms. Each chain file ends with a **mappin
 that translates them. Iranti is instructed never to mark a precedent "n/a" for looking
 EVM-only without translating it first.
 
-## Honest scope
+## Documentation
 
-Iranti is a **method and a reference library**, not a scanner. It does not run itself, it
-does not find bugs for you, and it performs no automated analysis. What it does is make an
-agent hunt systematically instead of impressionistically, and refuse to let unproven
-findings through. The judgement is still yours.
+| Doc | Contents |
+|---|---|
+| [README.md](README.md) | This file — what it is, scope, commands, coverage |
+| [INSTALL.md](INSTALL.md) | Plugin install, copy install for other agents, requirements, how to verify the clone |
+| [USAGE.md](USAGE.md) | A worked hunt from scope to submission · which command when · picking a target |
+| [docs/precedents.md](docs/precedents.md) | **All 142 precedents with their sources** — readable without installing anything |
+| [docs/architecture.md](docs/architecture.md) | Step-to-file map · precedent entry format · the verdict model · report pipeline · design decisions |
+| [SECURITY.md](SECURITY.md) | Authorised-use posture · every refusal the method enforces · out of scope · reporting a problem |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, and what was corrected |
+| [LICENSE](LICENSE) · [NOTICE.md](NOTICE.md) | Source-available terms · Strix attribution |
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| `skills/iranti/SKILL.md` | The method: engagement card → recon → hypotheses → exploit → grade → report |
+| `references/attack-classes.md` | The taxonomy — one hypothesis per entry point per class |
+| `references/rules-of-engagement.md` | Legal rules, payout rules, and a scam filter for sourcing targets |
+| `references/precedents-wallets.md` | **W-01..W-35** passkeys, WebAuthn, P-256, RSA verifiers, signature classics |
+| `references/precedents-upgrades.md` | **U-01..U-32** initialisation, access control, proxies, factories, admin keys |
+| `references/precedents-payments.md` | **P-01..P-40** tokens, fees, accounting, name registries |
+| `references/precedents-agents.md` | **D-01..D-35** session keys, spending limits, allowances, DoS, AI-agent incidents |
+| `references/chains/` | Per-chain semantics: `evm.md`, `tron.md`, `solana.md`, `ton.md` |
+| `report/template.html` | The local report page. Opened from disk, never published |
+| `examples/` | A rendered example report — see the output before installing |
+| `commands/` | Slash commands for the whole method or any single step |
+| `scripts/` | Copy-install for agents without a plugin system |
+| `tools/build_catalog.py` | Regenerates `docs/precedents.md` from the libraries |
+| `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
+| `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 
 ## Rules it will not break
 
