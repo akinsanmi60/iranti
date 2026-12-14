@@ -23,8 +23,10 @@ skills/iranti/
   report/template.html         step 6: the local report page
 commands/                      /iranti:{hunt,scope,recon,sweep,report}
 tests/                         validate.py, verify_citations.py
-tools/build_catalog.py         regenerates docs/precedents.md from the libraries
+tools/build_catalog.py         regenerates the three catalogue pages below
 docs/precedents.md             all 142 with their sources, browsable
+docs/checks.md                 every Target check — what the sweep actually asks
+docs/index.html                the same data, searchable, self-contained
 ```
 
 ## Step-to-file map
@@ -62,7 +64,8 @@ depends on each of them:
 
 **Target check** is the load-bearing field. A precedent that only described what
 happened to someone else would be trivia; the question is what makes it
-testable against code that has never seen that bug.
+testable against code that has never seen that bug. All 132 of them are
+published in [`docs/checks.md`](checks.md).
 
 Ten ids are cross-references — the same incident sits in two libraries, so the
 id is kept and points at the full entry. `validate.py` checks every one of them
@@ -130,7 +133,7 @@ distinguishes a real run from the sample in `examples/`.
 |---|---|---|
 | `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
-| `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md` from the libraries so the public catalogue cannot drift |
+| `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
 
 Citations run weekly rather than per-push on purpose: an external site flaking
 should never block a merge, but link rot should never sit undiscovered either.

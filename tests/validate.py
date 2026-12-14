@@ -122,6 +122,7 @@ section(f"Precedent libraries ({TOTAL} expected)")
 
 found_ids = {}
 all_stubs = []
+stub_ids = set()
 for prefix, path in LIBRARIES.items():
     if not path.exists():
         check(f"{path.name} exists", False)
@@ -149,6 +150,7 @@ for prefix, path in LIBRARIES.items():
             continue
         if "Same incident as" in e:
             stubs.append((head, e))
+            stub_ids.add(head.split(" ")[0])
         else:
             missing.append(head)
     check(
@@ -242,33 +244,76 @@ check("no broken relative links", not broken, "; ".join(broken[:5]))
 section("Docs and catalogue")
 
 for name in ("INSTALL.md", "USAGE.md", "SECURITY.md",
-             "docs/architecture.md", "docs/precedents.md",
+             "docs/architecture.md", "docs/precedents.md", "docs/checks.md",
+             "docs/index.html",
              "scripts/install.sh", "scripts/install.ps1",
              "tools/build_catalog.py"):
     check(f"{name} exists", (ROOT / name).exists())
 
-cat_path = ROOT / "docs" / "precedents.md"
-cat = cat_path.read_text(encoding="utf-8") if cat_path.exists() else ""
-missing_ids = []
-for prefix, count in EXPECTED.items():
-    for n in range(1, count + 1):
-        pid = f"{prefix}-{n:02d}"
-        if f"`{pid}`" not in cat:
-            missing_ids.append(pid)
+
+def read(rel):
+    p = ROOT / rel
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+all_ids = [f"{p}-{n:02d}" for p, c in EXPECTED.items() for n in range(1, c + 1)]
+check_ids = [i for i in all_ids if i not in stub_ids]
+
+cat = read("docs/precedents.md")
+missing_ids = [i for i in all_ids if f"`{i}`" not in cat]
 check(
-    f"catalogue lists all {TOTAL} ids",
+    f"precedent catalogue lists all {TOTAL} ids",
     not missing_ids,
     f"missing {len(missing_ids)}: {', '.join(missing_ids[:5])}",
 )
 check(
-    "every catalogue row names a source",
-    cat and "| — |" not in cat,
+    "every precedent row names a source",
+    bool(cat) and "| — |" not in cat,
     "a row has an empty Sources cell — rerun tools/build_catalog.py",
 )
+
+chk = read("docs/checks.md")
+missing_checks = [i for i in check_ids if f"`{i}`" not in chk]
 check(
-    "catalogue is marked as generated",
-    "tools/build_catalog.py" in cat,
-    "the generated-by note is missing",
+    f"check catalogue lists all {len(check_ids)} checks",
+    not missing_checks,
+    f"missing {len(missing_checks)}: {', '.join(missing_checks[:5])}",
+)
+check(
+    "check catalogue carries the attack classes",
+    "## The attack classes" in chk and "Signatures and replay" in chk,
+    "the taxonomy section is missing",
+)
+
+page = read("docs/index.html")
+check(
+    "search page has no unfilled placeholders",
+    bool(page) and "__DATA__" not in page and "__TOTAL__" not in page,
+)
+m = re.search(r'<script id="data" type="application/json">(.*?)</script>', page, re.S)
+check("search page has its data block", bool(m))
+payload = []
+if m:
+    check(
+        "search page data cannot close the script tag",
+        "</script" not in m.group(1),
+        "an unescaped closing tag is embedded",
+    )
+    try:
+        payload = json.loads(m.group(1).replace("<\\/", "</"))
+        check("search page data is valid JSON", True)
+    except Exception as e:  # noqa: BLE001
+        check("search page data is valid JSON", False, str(e))
+check(
+    f"search page embeds all {TOTAL} entries",
+    len(payload) == TOTAL,
+    f"found {len(payload)}",
+)
+
+check(
+    "catalogues are marked as generated",
+    all("tools/build_catalog.py" in t for t in (cat, chk, page)),
+    "a generated-by note is missing",
 )
 
 

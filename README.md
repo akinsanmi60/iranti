@@ -17,7 +17,7 @@
 /plugin install iranti@iranti-skills
 ```
 
-[Install](INSTALL.md) · [Usage](USAGE.md) · [All 142 precedents](docs/precedents.md) · [Architecture](docs/architecture.md) · [Security posture](SECURITY.md)
+[Install](INSTALL.md) · [Usage](USAGE.md) · [All 142 precedents](docs/precedents.md) · [Every check it runs](docs/checks.md) · [Architecture](docs/architecture.md) · [Security posture](SECURITY.md)
 
 Built by [@AkinAkinsanmi](https://x.com/AkinAkinsanmi)
 
@@ -130,6 +130,8 @@ EVM-only without translating it first.
 | [INSTALL.md](INSTALL.md) | Plugin install, copy install for other agents, requirements, how to verify the clone |
 | [USAGE.md](USAGE.md) | A worked hunt from scope to submission · which command when · picking a target |
 | [docs/precedents.md](docs/precedents.md) | **All 142 precedents with their sources** — readable without installing anything |
+| [docs/checks.md](docs/checks.md) | **Every question Iranti puts to a target** — the attack classes, then all 132 Target checks. Search it for what your target does: `session key`, `CREATE2`, `permit`, `guardian`, `paymaster` |
+| [docs/index.html](docs/index.html) | The same data with a search box and filters. Self-contained — open it from a clone, no server and no network |
 | [docs/architecture.md](docs/architecture.md) | Step-to-file map · precedent entry format · the verdict model · report pipeline · design decisions |
 | [SECURITY.md](SECURITY.md) | Authorised-use posture · every refusal the method enforces · out of scope · reporting a problem |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, and what was corrected |
@@ -151,7 +153,7 @@ EVM-only without translating it first.
 | `examples/` | A rendered example report — see the output before installing |
 | `commands/` | Slash commands for the whole method or any single step |
 | `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
-| `tools/build_catalog.py` | Regenerates `docs/precedents.md` from the libraries |
+| `tools/build_catalog.py` | Regenerates the three catalogue pages from the libraries |
 | `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 

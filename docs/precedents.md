@@ -3,6 +3,10 @@
 Every entry in the library, with its own sources, so the citations can be
 checked before installing anything. **142 precedents, 142 cited.**
 
+Looking for what Iranti actually *asks* about a codebase? That is the
+[check catalogue](checks.md). Prefer a search box? [index.html](index.html)
+holds both and runs from disk.
+
 `tests/verify_citations.py` resolves every link below weekly in CI and
 reports genuine rot (404/410, dead host) separately from sites that merely
 refuse automated clients. A handful of entries point at a Wayback snapshot
@@ -210,4 +214,3 @@ Session keys, spending limits, allowances, routers and approvals, AI-agent incid
 ---
 
 **142 precedents** — 35 W, 32 U, 40 P, 35 D.
-

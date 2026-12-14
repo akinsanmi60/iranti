@@ -3,3 +3,5 @@ Thumbs.db
 *.log
 citations-report.json
 citations.json
+__pycache__/
+*.pyc

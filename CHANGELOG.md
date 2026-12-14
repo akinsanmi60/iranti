@@ -14,10 +14,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   libraries and reports dead links, separating genuine rot (404/410, dead host)
   from sites that merely refuse automated clients (401/403/429). Runs weekly in
   CI rather than on every push, so an external site flaking never blocks a merge.
-- `tests/validate.py` — 78 structural checks covering the manifests, SKILL.md
+- `tests/validate.py` — 87 structural checks covering the manifests, SKILL.md
   frontmatter, all 142 precedent ids, cross-reference resolution, chain
   references, the report template payload, licence files, internal links across
-  every document, and the generated catalogue.
+  every document, and the three generated catalogue pages.
 - `examples/` — a rendered example report, so the output can be seen before
   installing.
 - `.github/` — CI running the validation suite, issue templates, and a template
@@ -29,6 +29,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   from them; `validate.py` checks every id appears and that no row has an empty
   source. Where an entry's source is not a web page — a DeFiHackLabs PoC file,
   an audit PDF, the entry above it — the source is named instead of linked.
+- **[`docs/checks.md`](docs/checks.md) — the check catalogue.** Every question
+  Iranti puts to a target's code: the nine attack classes, then all 132 Target
+  checks grouped by library and section, each next to the incident it came from.
+  This is the page to search for what a target actually does — `session key`,
+  `CREATE2`, `permit`, `guardian`, `paymaster`, `blacklist` — and the ten ids
+  that do not appear are the cross-references, whose checks live under the id
+  they point at.
+- **[`docs/index.html`](docs/index.html) — the same data with a search box.**
+  Full-text search across ids, incidents, checks and sources, with per-library
+  filters and match highlighting. Self-contained: the data is embedded in the
+  page, so it runs from a clone with no server and no network, which is the same
+  rule the hunt reports follow. Every `</` in the payload is escaped so a source
+  cannot close the script tag.
 - **[`SECURITY.md`](SECURITY.md)** — the authorised-use posture at the repo
   root: the venues Iranti is for, every refusal the method enforces, what is out
   of scope by design, and how to report a wrong fact in a precedent (public
