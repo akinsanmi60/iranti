@@ -327,12 +327,12 @@ Sections:
   2. Replay the same signed message on the ETHW copy of the bridge; it passes; get 200 more ETHW.
 - Vulnerable pattern: `DOMAIN_SEPARATOR` or `chainId` cached in storage/immutable without rebuilding when `block.chainid` changes (OZ `EIP712` rebuilds; custom code often doesn't).
 - Target check: Is the target's EIP-712 domain / passkey challenge built from live `block.chainid` and `address(this)` (the wallet, not the implementation)? On TVM, what does `block.chainid` return on Nile vs mainnet — confirm they differ?
-- PoC available: none in DeFiHackLabs (unverified).
+- PoC available: none in DeFiHackLabs. Checked 2026-12-14 — the ETHW fork was 15 Sep 2022, and `src/test/2022-08`, `src/test/2022-09` and `src/test/2022-10` contain no Omni or ETHW bridge-replay case. A hunter reproducing this writes their own.
 
 ### W-27 ECDSA malleability used as replay: OpenZeppelin CVE-2022-35961 and TCH token (2024)
 
 - Source: https://github.com/OpenZeppelin/openzeppelin-contracts/security/advisories/GHSA-4h98-2769-gh6h ; DeFiHackLabs `2024-05/TCH_exp.sol` ; https://x.com/DecurityHQ/status/1791180322882629713 | Aug 2022 / 16 May 2024 | Loss (TCH): ~$18K | Severity (OZ): High 7.9
-- Root cause: OZ `ECDSA.recover` 4.1–4.7.2 accepted both 65-byte and 64-byte (EIP-2098) forms, so one signature had two byte encodings. TCH `burnToken(amount, nonce, signature)` accepted the same signature again when its last byte (`v`) was changed from 27/28 to 0/1. Replay protection was keyed on something that changed with the signature bytes (exact storage key: unverified).
+- Root cause: OZ `ECDSA.recover` accepted both 65-byte and 64-byte (EIP-2098) forms, so one signature had two byte encodings. GHSA-4h98-2769-gh6h / CVE-2022-35961 gives the affected range as `>= 4.1.0, < 4.7.3`, patched in 4.7.3, rated High with CVSS 3.1 score 7.9 (`AV:N/AC:H/PR:L/UI:R/S:C/C:H/I:H/A:L`) — advisory read from the GitHub advisory API, 2026-12-14. TCH `burnToken(amount, nonce, signature)` accepted the same signature again when its last byte (`v`) was changed from 27/28 to 0/1; the PoC's own comment states it replaces `0x1c` with `0x01` or `0x1b` with `0x00`. Replay protection was keyed on the signature bytes and not on the nonce — the PoC replays each call with its **original** nonce and only the final byte altered, which a nonce-keyed guard would have rejected.
 - Attack steps (TCH):
   1. Collect `burnToken` signatures from past legit txs.
   2. Change `v` byte 0x1b→0x00 or 0x1c→0x01; the contract normalises `v` and recovers the same signer, but sees a "new" signature.

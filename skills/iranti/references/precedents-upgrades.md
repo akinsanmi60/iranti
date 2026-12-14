@@ -214,7 +214,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
   2. Repeat for each victim with outstanding approval.
 - Vulnerable pattern: `token.transferFrom(from, ...)` where `from != msg.sender`. Generic `call(target, data)` from a contract that holds approvals.
 - Target check: Does any of the target's contracts hold user allowances (payment pull, subscription, treasury fee pull)? If so, is `from` always `msg.sender` or a signature-verified payer?
-- PoC available: `src/test/2022-10/TransitSwap_exp.sol` (related: `src/test/2024-01/SocketGateway_exp.sol`, `src/test/2024-07/Lifiprotocol_exp.sol` — same class per DeFiHackLabs titles; details unverified here)
+- PoC available: `src/test/2022-10/TransitSwap_exp.sol` in SunWeb3Sec/DeFiHackLabs. Two more of the same class, both paths and headers checked 2026-12-14: `src/test/2024-01/SocketGateway_exp.sol` (Socket Gateway, ~$3.3M) and `src/test/2024-07/Lifiprotocol_exp.sol` (LI.FI, ~$10M). TransitSwap's own header puts that loss at over $21M. All three are routers or gateways that held user approvals and exposed a call path letting an attacker choose `from`.
 
 ---
 
