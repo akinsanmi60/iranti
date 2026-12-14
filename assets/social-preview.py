@@ -17,7 +17,10 @@ To regenerate:
 GitHub's social preview is 1280x640; the 2x device scale factor renders it at
 2560x1280 so it stays sharp on retina displays.
 """
-import io, math, os, tempfile
+import io, math, os, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from incidents import EVENTS as EV, ARCS, CAUGHT_FIRST  # noqa: E402
 
 W, H = 1280, 640
 L, R = 92, 1196
@@ -28,37 +31,9 @@ def x(y, m=1):
     t = y + (m - 1) / 12.0
     return L + (t - Y0) / (Y1 - Y0) * (R - L)
 
-# (year, month, label, loss $M, show_label)
-EV = [
-    (2017,  7, "Parity #1",     34.0,  1),
-    (2017, 11, "Parity #2",    150.0,  1),
-    (2021,  2, "Furucombo",     14.0,  0),
-    (2021,  3, "PAID",          27.4,  0),
-    (2022,  2, "Wormhole",       0.0,  1),
-    (2022,  3, "Ronin",        620.0,  1),
-    (2022,  4, "Beanstalk",    182.0,  0),
-    (2022,  6, "Harmony",      100.0,  0),
-    (2022,  8, "Nomad",        190.0,  1),
-    (2022,  9, "Wintermute",   160.0,  0),
-    (2022, 10, "Transit",       21.0,  0),
-    (2022, 10, "TempleDAO",      2.3,  0),
-    (2023,  5, "Tornado",        2.2,  0),
-    (2023,  7, "Multichain",     0.0,  0),
-    (2024,  1, "Socket",         3.3,  0),
-    (2024,  7, "LI.FI",         10.0,  1),
-    (2025,  4, "UPCX",          70.0,  1),
-    (2026,  5, "Bankr",          0.17, 1),
-]
-
 def rad(v):
     if v <= 0: return 5.2
     return 3.0 + math.sqrt(v) * 0.60
-
-ARCS = [
-    (2017,  7, 2022,  8, 168, "Uninitialised implementation"),
-    (2022,  3, 2025,  4, 108, "Key or delegation left live"),
-    (2022, 10, 2024,  7,  50, "Router holds the approvals"),
-]
 
 AMB, BONE, DIM, LINE, FAINT = "#E0A33E", "#F2EFE8", "#8A8499", "#2B2936", "#4C4858"
 FS = 15.0            # label font size
@@ -109,7 +84,7 @@ for yr in range(2018, 2027):
 # dots: big first so small ones stay visible on top
 for (yr, mo, lab, loss, show) in sorted(EV, key=lambda e: -rad(e[3])):
     xx = x(yr, mo); r = rad(loss)
-    if loss == 0.0 and lab == "Wormhole":
+    if loss == 0.0 and lab == CAUGHT_FIRST:
         p.append(f'<circle cx="{xx:.1f}" cy="{BASE}" r="{r:.1f}" fill="#0A090D"/>')
         p.append(f'<circle cx="{xx:.1f}" cy="{BASE}" r="{r:.1f}" fill="none" stroke="{AMB}" '
                  f'stroke-width="1.8" stroke-dasharray="3 2.3"/>')
@@ -126,9 +101,9 @@ for (yr, mo, lab, loss, show) in sorted([e for e in EV if e[4]], key=lambda e: x
     ty = BASE + LEVELS[lvl]
     p.append(f'<line x1="{xx:.1f}" y1="{BASE+r+3:.1f}" x2="{xx:.1f}" y2="{ty-12:.1f}" '
              f'stroke="{LINE}" stroke-width="1"/>')
-    caught = (lab == "Wormhole")
+    caught = (lab == CAUGHT_FIRST)
     col = AMB if caught else BONE
-    txt = "Wormhole — caught first" if caught else lab
+    txt = "%s — caught first" % CAUGHT_FIRST if caught else lab
     p.append(f'<text x="{xx:.1f}" y="{ty}" fill="{col}" text-anchor="middle" '
              f'font-family="Inter,Segoe UI,sans-serif" font-size="{FS}" font-weight="600">{txt}</text>')
 

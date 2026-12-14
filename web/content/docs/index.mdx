@@ -1,0 +1,48 @@
+---
+title: Iranti
+description: A security skill for AI coding agents - what it is, and what it refuses to do.
+---
+
+**ìrántí** — Yoruba: *memory*.
+
+Iranti is a bug-hunting method for smart contracts, packaged as a skill an AI
+coding agent loads. It works on any repo, on any supported chain.
+
+Most agents hunt by pattern-matching against a vague memory of "common
+vulnerabilities" and then reporting whatever looks suspicious. That produces
+noise, and noise gets accounts banned from bounty platforms.
+
+Iranti does three things differently.
+
+**It remembers 142 specific real incidents.** Each one carries a cited source, a
+reconstructed attack, and a generalised vulnerable pattern. Every precedent gets
+an explicit verdict — confirmed, ruled out, open, or n/a. Nothing is skipped
+silently. You can read all of them, with their sources, at
+[/precedents](/precedents) without installing anything.
+
+**It refuses to call anything a finding without a passing exploit test.** "This
+looks odd" is not a finding. The test must show the attack succeeding on the
+current code and assert the damage.
+
+**It reads the rules before it reads the code.** Scope, payout table, known
+issues and disclosure terms are filled in first — because an out-of-scope
+finding pays nothing, and a live test voids the bounty entirely.
+
+## Start here
+
+- [Install](/docs/install) — the plugin, or a copy install for another agent
+- [Usage](/docs/usage) — a worked hunt from scope through submission
+- [Architecture](/docs/architecture) — how the pieces fit, and why
+- [Security posture](/docs/security) — authorised use, and what it will not do
+
+## The catalogues
+
+- [All 142 precedents](/precedents) with their sources
+- [All 132 checks](/checks) — the questions it puts to a codebase
+
+## Honest scope
+
+Iranti is a **method and a reference library**, not a scanner. It does not run
+itself, it does not find bugs for you, and it performs no automated analysis.
+What it does is make an agent hunt systematically instead of impressionistically,
+and refuse to let unproven findings through. The judgement is still yours.

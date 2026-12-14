@@ -153,7 +153,8 @@ EVM-only without translating it first.
 | `examples/` | A rendered example report — see the output before installing |
 | `commands/` | Slash commands for the whole method or any single step |
 | `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
-| `tools/build_catalog.py` | Regenerates the three catalogue pages from the libraries |
+| `web/` | The website — Next.js + Fumadocs, deployed on Vercel. Builds from the generated data, never from hand-copied text |
+| `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
 | `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 

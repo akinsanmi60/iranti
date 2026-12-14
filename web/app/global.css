@@ -1,0 +1,256 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* ---------------------------------------------------------------- tokens
+   Carried from assets/social-preview.png so the site and the link card are
+   the same object. Dark is the design; light is a faithful inversion. */
+@theme {
+  /* The names stay fixed; the values follow the theme, so `text-bone` means
+     "the reading colour" rather than "off-white". */
+  --color-ground: var(--ir-bg);
+  --color-raise: var(--ir-panel);
+  --color-bone: var(--ir-fg);
+  --color-dim: var(--ir-dim);
+  --color-faint: var(--ir-faint);
+  --color-line: var(--ir-line);
+  --color-amber: var(--ir-accent);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Dark is the design — it is where the amber and the bone came from — but the
+   docs follow the reader's choice, so the landing has to as well, or the nav
+   bar ends up light on a black page. */
+:root {
+  --ir-bg: #fbfaf8;
+  --ir-panel: #ffffff;
+  --ir-fg: #17161d;
+  --ir-dim: #58536a;
+  --ir-faint: #8a8499;
+  --ir-line: #e5e2ea;
+  --ir-accent: #8a5e0c;
+}
+
+:root.dark,
+:root[data-theme='dark'] {
+  --ir-bg: #0a090d;
+  --ir-panel: #15131c;
+  --ir-fg: #f2efe8;
+  --ir-dim: #8a8499;
+  --ir-faint: #4c4858;
+  --ir-line: #2b2936;
+  --ir-accent: #e0a33e;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* ------------------------------------------------------------ the shell */
+
+.ir {
+  background: var(--ir-bg);
+  color: var(--ir-fg);
+}
+
+.ir-ink {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+}
+
+.ir-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* --------------------------------------------------------- the entrance
+   Every animation is gated on html.js, so with JavaScript off the page is
+   simply there — no hidden content, no flash. `backwards` fill holds the
+   start state through the delay. Nothing here needs a library. */
+
+@keyframes ir-word {
+  0% {
+    translate: 0 110%;
+    rotate: 6deg;
+  }
+}
+
+@keyframes ir-rise {
+  0% {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@keyframes ir-rise-soft {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.97;
+  }
+}
+
+@keyframes ir-veil {
+  0% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* the chart assembling itself */
+@keyframes ir-draw {
+  0% {
+    stroke-dashoffset: var(--len, 1200);
+  }
+}
+
+@keyframes ir-dot {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ir-ring {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ambient: slow enough to read as a living surface, not as motion */
+@keyframes ir-breathe {
+  to {
+    opacity: 0.85;
+    translate: 2% -3%;
+    scale: 1.07;
+  }
+}
+
+html.js .ir-veil {
+  animation: ir-veil 1s var(--ease-out-quart) backwards;
+}
+
+/* masked per-word swing-up: the outer span clips, the inner one pivots on
+   its bottom-left corner, so each word rolls up into its slot */
+.ir-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.ir-word > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+
+html.js .ir-word > span {
+  animation: ir-word 0.95s var(--ease-out-expo) backwards;
+  animation-delay: calc(0.1s + var(--w, 0) * 42ms + var(--l, 0) * 55ms);
+}
+
+html.js .ir-rise {
+  animation: ir-rise 0.8s var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+html.js .ir-glow {
+  animation: ir-breathe 18s ease-in-out 1.2s infinite alternate;
+}
+
+/* the timeline draws after the headline has landed */
+html.js .ir-axis {
+  stroke-dasharray: var(--len);
+  animation: ir-draw 1.1s var(--ease-out-expo) 0.3s backwards;
+}
+
+html.js .ir-arc {
+  stroke-dasharray: var(--len);
+  animation: ir-draw 1.5s var(--ease-out-expo) backwards;
+  animation-delay: calc(1.15s + var(--i, 0) * 180ms);
+}
+
+html.js .ir-arc-label {
+  animation: ir-rise-soft 0.7s var(--ease-out-expo) backwards;
+  animation-delay: calc(1.75s + var(--i, 0) * 180ms);
+}
+
+html.js .ir-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ir-dot 0.5s var(--ease-out-expo) backwards;
+  animation-delay: calc(0.55s + var(--i, 0) * 34ms);
+}
+
+html.js .ir-caught {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ir-ring 1.4s var(--ease-out-expo) 0.55s backwards;
+}
+
+html.js .ir-tick {
+  animation: ir-rise 0.6s var(--ease-out-expo) backwards;
+  animation-delay: calc(0.8s + var(--i, 0) * 26ms);
+}
+
+/* sections below the fold arrive as they are scrolled to */
+html.js [data-reveal] {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    translate 0.7s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+html.js [data-reveal][data-shown] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Motion is decoration here; the page says the same thing without it. */
+@media (prefers-reduced-motion: reduce) {
+  html.js *,
+  html.js *::before,
+  html.js *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html.js [data-reveal] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  html.js .ir-axis,
+  html.js .ir-arc {
+    stroke-dasharray: none;
+  }
+}

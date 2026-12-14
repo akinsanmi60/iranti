@@ -27,7 +27,8 @@ jobs:
         run: |
           python tools/build_catalog.py
           git diff --exit-code -- docs/precedents.md docs/checks.md docs/index.html \
-            || { echo "::error::a catalogue page is stale — run python tools/build_catalog.py and commit the result"; exit 1; }
+                                  web/data/library.json web/content/docs \
+            || { echo "::error::a generated page is stale — run python tools/build_catalog.py and commit the result"; exit 1; }
 
       - name: Check manifests are valid JSON
         run: |

@@ -1,0 +1,10 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "install",
+    "usage",
+    "architecture",
+    "security"
+  ]
+}

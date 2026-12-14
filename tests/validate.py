@@ -317,6 +317,59 @@ check(
 )
 
 
+# ---------------------------------------------------------------- website
+section("Website data")
+
+site_path = ROOT / "web" / "data" / "library.json"
+site = {}
+if not site_path.exists():
+    check("web/data/library.json exists", False)
+else:
+    check("web/data/library.json exists", True)
+    try:
+        site = json.loads(site_path.read_text(encoding="utf-8"))
+        check("site data is valid JSON", True)
+    except Exception as e:  # noqa: BLE001
+        check("site data is valid JSON", False, str(e))
+
+check(
+    f"site data carries all {TOTAL} entries",
+    len(site.get("entries", [])) == TOTAL,
+    f"found {len(site.get('entries', []))}",
+)
+check(
+    "site totals agree with the libraries",
+    site.get("totals", {}).get("precedents") == TOTAL
+    and site.get("totals", {}).get("checks") == len(check_ids),
+    f"got {site.get('totals')}",
+)
+check(
+    "site data carries the timeline",
+    len(site.get("timeline", {}).get("events", [])) > 0
+    and len(site.get("timeline", {}).get("arcs", [])) == 3,
+    "the hero chart would have nothing to draw",
+)
+
+for name in ("web/content/docs/index.mdx", "web/content/docs/install.mdx",
+             "web/content/docs/usage.mdx", "web/content/docs/architecture.mdx",
+             "web/content/docs/security.mdx", "web/content/docs/meta.json",
+             "web/app/global.css", "web/README.md"):
+    check(f"{name} exists", (ROOT / name).exists())
+
+# A generated docs page that still points at a .md file would 404 on the site.
+stale_links = []
+for mdx in sorted((ROOT / "web" / "content" / "docs").glob("*.mdx")):
+    body = mdx.read_text(encoding="utf-8")
+    for target in re.findall(r"\]\((?!https?://|#)([^)]+)\)", body):
+        if target.endswith(".md") or target.endswith(".html"):
+            stale_links.append(f"{mdx.name} -> {target}")
+check(
+    "site docs link to routes, not repo files",
+    not stale_links,
+    "; ".join(stale_links[:4]),
+)
+
+
 # ---------------------------------------------------------------- commands
 section("Slash commands")
 
