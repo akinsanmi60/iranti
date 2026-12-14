@@ -11,8 +11,8 @@
 `EVM` · `TRON` · `Solana` · `TON`
 
 ```
-/plugin marketplace add akinsanmi60/iranti
-/plugin install iranti@akin-skills
+/plugin marketplace add iranti-dev/iranti
+/plugin install iranti@iranti-skills
 ```
 
 Built by [@AkinAkinsanmi](https://x.com/AkinAkinsanmi)

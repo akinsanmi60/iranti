@@ -1,9 +1,9 @@
 {
-  "name": "akin-skills",
-  "description": "Security and smart-contract skills by @AkinAkinsanmi.",
+  "name": "iranti-skills",
+  "description": "Security and smart-contract skills.",
   "owner": {
-    "name": "@AkinAkinsanmi",
-    "url": "https://x.com/AkinAkinsanmi"
+    "name": "Iranti",
+    "url": "https://github.com/iranti-dev"
   },
   "plugins": [
     {
@@ -12,7 +12,13 @@
       "displayName": "Iranti",
       "description": "Smart-contract bug hunting across EVM, TRON, Solana and TON, with 142 real-world attack precedents and a proof-required workflow.",
       "category": "security",
-      "tags": ["security", "smart-contracts", "bug-bounty", "audit", "foundry"]
+      "tags": [
+        "security",
+        "smart-contracts",
+        "bug-bounty",
+        "audit",
+        "foundry"
+      ]
     }
   ]
 }
