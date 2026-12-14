@@ -20,9 +20,12 @@ set -eu
 
 SRC="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)/skills/iranti"
 
-# name|directory|how sure we are that this path is right
+# name|directory|how sure we are that this path is right.
+# See INSTALL.md for where each path comes from. Codex honours $CODEX_HOME.
 AGENTS="claude|$HOME/.claude/skills|verified
-opencode|$HOME/.agents/skills|documented by OpenCode"
+opencode|$HOME/.agents/skills|OpenCode docs
+codex|${CODEX_HOME:-$HOME/.codex}/skills|guides + local
+hermes|$HOME/.hermes/skills|community guides"
 
 DRY=0
 MODE=default
@@ -36,7 +39,7 @@ while [ $# -gt 0 ]; do
     --dry-run)   DRY=1 ;;
     --path)      shift; [ $# -gt 0 ] || { echo "--path needs a directory" >&2; exit 2; }
                  MODE=custom; CUSTOM="$1" ;;
-    -h|--help)   sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)   awk 'NR>1 { if ($0 !~ /^#/) exit; sub(/^# ?/, ""); print }' "$0"; exit 0 ;;
     *)           echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -67,15 +70,16 @@ case "$MODE" in
   list)
     say "source: $SRC"
     say ""
-    printf '%-10s %-40s %-24s %s\n' NAME DIRECTORY CONFIDENCE STATUS
+    printf '%-10s %-44s %-18s %s\n' NAME DIRECTORY CONFIDENCE STATUS
     echo "$AGENTS" | while IFS='|' read -r name dir note; do
       if [ -d "$dir/iranti" ]; then st=installed
       elif [ -d "$dir" ];        then st="dir exists"
       else                            st="not present"; fi
-      printf '%-10s %-40s %-24s %s\n' "$name" "$dir" "$note" "$st"
+      printf '%-10s %-44s %-18s %s\n' "$name" "$dir" "$note" "$st"
     done
     say ""
     say "Any other agent that loads Agent Skills: --path <its skills dir>"
+    say "Where each path comes from, and how sure we are: INSTALL.md"
     ;;
   custom)    do_copy "$CUSTOM" ;;
   all)       echo "$AGENTS" | while IFS='|' read -r _n dir _c; do do_copy "$dir"; done ;;

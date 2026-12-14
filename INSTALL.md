@@ -51,16 +51,36 @@ Both copy `skills/iranti/` into the agent's skills directory. Add `--dry-run`
 
 ### Where it installs, and how sure we are
 
-| Agent | Directory | Confidence |
-|---|---|---|
-| Claude Code | `~/.claude/skills/iranti` | Verified |
-| OpenCode | `~/.agents/skills/iranti` | OpenCode's own docs list `~/.agents/skills/<name>/SKILL.md` as a global skills path (it also reads `~/.claude/skills`) |
-| Anything else | `--path <dir>` | Any agent that loads plain Agent Skills should work; we have not tested each one |
+`--all` covers four agents. Each row says where the path came from, because
+these are not equally well established and you should know which is which.
 
-For Codex CLI, the documented repo-level location is `.agents/skills` inside
-the project. Its global path is reported by third-party tooling as
-`~/.codex/skills`, which we have not verified — use `--path` and check against
-your own version's docs rather than trusting that number here.
+| Agent | Directory | Where the path comes from |
+|---|---|---|
+| **Claude Code** | `~/.claude/skills/iranti` | **Verified.** The documented skills directory |
+| **OpenCode** | `~/.agents/skills/iranti` | **OpenCode's own docs**, which list `~/.agents/skills/<name>/SKILL.md` as a global skills path. It also reads `~/.claude/skills`, so a Claude Code install may already be visible to it |
+| **Codex CLI** | `$CODEX_HOME/skills/iranti`, default `~/.codex/skills/iranti` | **Community guides, corroborated locally.** Guides agree on `$CODEX_HOME/skills`; on a machine with Codex installed, Codex's own skills sit at `~/.codex/skills/.system/<name>/SKILL.md` — same directory, same one-level-deep shape. Not from OpenAI's published docs, which cover the repo-level `.agents/skills` |
+| **Hermes** | `~/.hermes/skills/iranti` | **Community guides only.** They agree that each skill is a folder with a `SKILL.md` under `~/.hermes/skills`. Hermes can also take extra directories via `skills.external_dirs` in its `config.yaml` |
+| Anything else | `--path <dir>` | Any agent that loads plain Agent Skills should work. We have not tested each one |
+
+Only the Claude Code row is tested end to end. Run `--list` to see the four
+paths, their confidence and whether each directory exists on your machine, and
+`--dry-run` to see exactly what would be copied before anything is:
+
+```bash
+./scripts/install.sh --list
+./scripts/install.sh --all --dry-run
+```
+
+Two things worth knowing if a harness does not pick the skill up:
+
+- **Codex reads skill names and descriptions at startup** and loads the body on
+  demand, so restart it after installing.
+- **Some versions do not search nested directories.** The scripts install one
+  level deep — `<skills dir>/iranti/SKILL.md` — which is the shape every harness
+  here uses for its own skills.
+
+If a path is wrong for your version, `--path` takes any directory, and a
+correction to this table is a welcome issue.
 
 ### What a copy install does not give you
 

@@ -36,10 +36,14 @@ if (-not (Test-Path (Join-Path $src 'SKILL.md'))) {
     throw "cannot find $src\SKILL.md - run this from the clone"
 }
 
+# See INSTALL.md for where each path comes from. Codex honours $env:CODEX_HOME.
 $home_ = $env:USERPROFILE
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $home_ '.codex' }
 $agents = @(
-    [pscustomobject]@{ Name = 'claude';   Dir = Join-Path $home_ '.claude\skills'; Confidence = 'verified' }
-    [pscustomobject]@{ Name = 'opencode'; Dir = Join-Path $home_ '.agents\skills'; Confidence = 'documented by OpenCode' }
+    [pscustomobject]@{ Name = 'claude';   Dir = Join-Path $home_     '.claude\skills';  Confidence = 'verified' }
+    [pscustomobject]@{ Name = 'opencode'; Dir = Join-Path $home_     '.agents\skills';  Confidence = 'OpenCode docs' }
+    [pscustomobject]@{ Name = 'codex';    Dir = Join-Path $codexHome 'skills';          Confidence = 'guides + local' }
+    [pscustomobject]@{ Name = 'hermes';   Dir = Join-Path $home_     '.hermes\skills';  Confidence = 'community guides' }
 )
 
 function Install-Here([string]$dir) {
@@ -68,6 +72,7 @@ if ($List) {
         [pscustomobject]@{ Name = $_.Name; Directory = $_.Dir; Confidence = $_.Confidence; Status = $status }
     } | Format-Table -AutoSize
     Write-Output "Any other agent that loads Agent Skills: -Path <its skills dir>"
+    Write-Output "Where each path comes from, and how sure we are: INSTALL.md"
     return
 }
 

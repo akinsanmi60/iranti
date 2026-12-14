@@ -40,10 +40,19 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   precedent entry format, the four-verdict model, the report pipeline, and the
   design decisions behind them.
 - **`scripts/install.sh` and `scripts/install.ps1`** — copy-install for agents
-  without a plugin system. Installs to `~/.claude/skills` by default, `--all`
-  adds OpenCode's documented `~/.agents/skills`, and `--path` takes any other
-  Agent Skills directory. The slash commands are Claude Code plugin features and
-  are deliberately not copied; the scripts say so on exit.
+  without a plugin system. Installs to `~/.claude/skills` by default; `--all`
+  covers four harnesses — Claude Code, OpenCode (`~/.agents/skills`), Codex CLI
+  (`$CODEX_HOME/skills`, default `~/.codex/skills`) and Hermes
+  (`~/.hermes/skills`) — and `--path` takes any other Agent Skills directory.
+  `--list` prints each path with where it came from and whether it exists;
+  `--dry-run` shows the copies without making them. Only the Claude Code path is
+  tested end to end, and INSTALL.md says so per row rather than claiming four
+  supported harnesses: OpenCode's path is from its own docs, Codex's is from
+  community guides corroborated against a local install (Codex ships its own
+  skills one level deep in the same directory), and Hermes' is from community
+  guides alone. The slash commands use `${CLAUDE_PLUGIN_ROOT}` and `$ARGUMENTS`,
+  so they are Claude Code plugin features and are deliberately not copied; both
+  scripts say so on exit.
 
 ### Changed
 - **New social preview.** `assets/social-preview.png` is now a timeline of the

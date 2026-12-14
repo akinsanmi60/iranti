@@ -150,7 +150,7 @@ EVM-only without translating it first.
 | `report/template.html` | The local report page. Opened from disk, never published |
 | `examples/` | A rendered example report — see the output before installing |
 | `commands/` | Slash commands for the whole method or any single step |
-| `scripts/` | Copy-install for agents without a plugin system |
+| `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
 | `tools/build_catalog.py` | Regenerates `docs/precedents.md` from the libraries |
 | `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
