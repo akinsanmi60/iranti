@@ -36,6 +36,17 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with no archive — the withdrawn ENS support article in P-28 and Immunefi
   report 29175 in U-20 — the entry says so instead of carrying a broken link.
   The verifier now reports `dead 0` across 251 citations.
+- **P-28 loss figure was wrong.** The entry credited "an average ~$4,700
+  mistakenly sent to new owners" to the IMC 2024 dropcatching paper, taken from
+  a search summary rather than the paper. Having now read the paper, 4,700 USD
+  is the *attacker's average profit per dropcatched name*; the average
+  *misdirected payment* is 1,877 USD across 2,633 transactions (1,944 USD across
+  the 1,617 non-custodial-sender subset). The entry now carries both numbers,
+  says which is which, the dataset size behind them, the paper's authors and its
+  DOI, and the Table 1 income comparison. The `Vulnerable pattern` and
+  `Target check` lines now also name ENS's real parameters — a 90-day grace
+  period and a premium decaying from 100M USD to 0 over 21 days — since the
+  losses happened despite both.
 
 ## [1.0.0] — 2026-12-14
 
