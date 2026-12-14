@@ -47,6 +47,31 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `Target check` lines now also name ENS's real parameters — a 90-day grace
   period and a premium decaying from 100M USD to 0 over 21 days — since the
   losses happened despite both.
+- **Every unverified claim in the precedent libraries is now resolved** (43
+  `(unverified)` markers at the start of the pass, 0 claims remaining). Each was
+  either read from its primary source, corrected, converted into a `Target
+  check` the hunter answers against the target, or cut. Verified from source:
+  U-04 Wormhole's real call chain (`initialize` → `submitContractUpgrade` →
+  `upgradeImplementation` → delegatecall to a `SELFDESTRUCT` initializer),
+  U-21 Ronin (Sky Mavis's own postmortem: 173,600 ETH and 25.5M USDC, with the
+  Nov 2021 Axie DAO allowlist never revoked after Dec 2021), U-31 Profanity's
+  32-bit seed and the decrement attack that reverses it, U-26's `withdrawByAdmin`,
+  W-04's `s > _P256_N_DIV_2` guard in Base's `WebAuthn.sol`, W-27's OZ advisory
+  (GHSA-4h98-2769-gh6h / CVE-2022-35961, `>= 4.1.0 < 4.7.3`, CVSS 7.9), the
+  Safe allowance reset bug and its fix in `AllowanceModule.sol`, a Code4rena
+  Biconomy High (H-03), and exact dates for the ENS-spoofing and SlowMist
+  write-ups via Wayback.
+- **Corrected facts, not just citations.** U-20's date was wrong (Jul 2025, not
+  2024–2025). U-27 conflated the protocol's $181–182M hole with the attacker's
+  ~$77M take. The PAID Network entry's "59.5M PAID minted" is unsupported by any
+  cited source and is replaced with rekt.news's itemisation. P-32 told readers
+  to doubt the TRON P-256 precompile at `0x100`, which `chains/tron.md` has since
+  measured as present on both Nile and mainnet — the stale text asserted the
+  opposite of the verified data it was supposed to defer to.
+- **Retired the `(unverified)` convention.** With no claim marked, a legend
+  telling readers to look for the marker misleads. All five library headers now
+  state the standard directly: every claim is read from a source, or the entry
+  says at that point what could not be established and why.
 
 ## [1.0.0] — 2026-12-14
 
