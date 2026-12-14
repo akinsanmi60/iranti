@@ -1,0 +1,7 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security disclosure
+    url: https://github.com/akinsanmi60/iranti/security/advisories/new
+    about: >
+      Never open a public issue for an unreported vulnerability in someone
+      else's code. Report it through that project's own programme.

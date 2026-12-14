@@ -1,0 +1,29 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Structure and precedent integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skill structure
+        run: python tests/validate.py
+
+      - name: Check manifests are valid JSON
+        run: |
+          python -c "import json;json.load(open('.claude-plugin/plugin.json'))"
+          python -c "import json;json.load(open('.claude-plugin/marketplace.json'))"

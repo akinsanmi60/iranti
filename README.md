@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/social-preview.png" alt="Iranti — your agent has never seen a hack. Iranti remembers 142." width="100%">
+
 # Iranti
 
 **ìrántí** · Yoruba: *memory*
@@ -38,6 +40,13 @@ Iranti does three things differently:
    disclosure terms are filled in first — because an out-of-scope finding pays nothing,
    and a live test voids the bounty entirely.
 
+## See the output first
+
+Open [`examples/report.html`](examples/report.html) to see what a finished hunt
+produces: the finding with its passing test, the open leads with what proof is
+missing, the ruled-out items each with the line that stops them, and the
+precedent coverage table. Sample data, clearly badged.
+
 ## What's inside
 
 | Path | What it is |
@@ -51,6 +60,8 @@ Iranti does three things differently:
 | `references/precedents-agents.md` | **D-01..D-35** session keys, spending limits, allowances, DoS, AI-agent incidents |
 | `references/chains/` | Per-chain semantics: `evm.md`, `tron.md`, `solana.md`, `ton.md` |
 | `report/template.html` | The local report page. Opened from disk, never published |
+| `examples/` | A rendered example report — see the output before installing |
+| `tests/validate.py` | 54 structural checks: all 142 ids, manifests, frontmatter, links |
 
 ## Where it is deepest
 

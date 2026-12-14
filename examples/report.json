@@ -1,0 +1,158 @@
+{
+  "example": true,
+  "target": "ExampleAccount",
+  "repo": "https://github.com/example/example-account",
+  "commit": "0000000",
+  "date": "2026-12-14",
+  "programme": {
+    "name": "Example bounty",
+    "url": "https://example.com/bounty",
+    "scope": "src/Account.sol, src/Factory.sol, src/modules/SpendLimit.sol",
+    "outOfScope": "Admin-key compromise, anything on the published known-issues list",
+    "payout": "Critical up to $50,000 · High $10,000 · Medium $2,000 · Low $500",
+    "rules": "PoC required on a local fork. KYC for payouts. 90-day disclosure.",
+    "deadline": ""
+  },
+  "summary": "Example of a finished hunt, to show the shape of the output. One high-severity finding with a passing exploit test, one open lead, one idea ruled out with the line that stops it, and a slice of the 142-precedent sweep. This is sample data, not a real engagement.",
+  "findings": [
+    {
+      "id": "IR-1",
+      "severity": "high",
+      "title": "Session-key daily cap is checked per call, so batching drains it",
+      "location": "src/modules/SpendLimit.sol:112-139",
+      "rootCause": "The cap is compared against the amount of the current call instead of a stored running total for the window, so each call in a batch sees a fresh allowance.",
+      "steps": [
+        "Owner grants a session key a 100 USDC daily cap.",
+        "Attacker holding the session key builds one batch of 10 calls at 100 USDC each.",
+        "Every call passes the per-call check; nothing accumulates.",
+        "1,000 USDC leaves in a single transaction against a 100 USDC cap."
+      ],
+      "impact": "A session key spends the whole wallet balance up to the batch gas limit, bypassing its stated daily cap entirely.",
+      "poc": "test/iranti/limits/test_High_BatchBypassesDailyCap.t.sol",
+      "fix": "Record spend in a rolling-window total keyed by (key, token) and compare the running sum, counting every call in a batch.",
+      "submittable": true,
+      "note": "Matches D-01 and W-04."
+    }
+  ],
+  "open": [
+    {
+      "id": "IR-2",
+      "title": "Upgrade validates the target address but not its storage layout",
+      "missing": "A test deploying a layout-incompatible implementation and showing a live account reading a shifted slot."
+    }
+  ],
+  "ruledOut": [
+    {
+      "id": "IR-3",
+      "title": "Re-initialising the account implementation",
+      "reason": "_disableInitializers() in the constructor and the initializer modifier on initialize (Account.sol:58)."
+    },
+    {
+      "id": "IR-4",
+      "title": "Cross-chain replay of a signed operation",
+      "reason": "Domain separator is rebuilt from block.chainid and address(this) at call time; replay test under vm.chainId() reverts (Account.sol:203)."
+    }
+  ],
+  "precedents": [
+    {
+      "id": "W-01",
+      "verdict": "ruled out",
+      "note": "Verifier rejects x>=p and y>=p (P256.sol:44)."
+    },
+    {
+      "id": "W-03",
+      "verdict": "ruled out",
+      "note": "Return length checked == 32 and word == 1."
+    },
+    {
+      "id": "W-04",
+      "verdict": "confirmed",
+      "note": "IR-1. No low-s guard on the recovery path."
+    },
+    {
+      "id": "W-14",
+      "verdict": "n/a",
+      "note": "No counterfactual factory in scope."
+    },
+    {
+      "id": "W-26",
+      "verdict": "ruled out",
+      "note": "chainid and address(this) in the domain, built at call time."
+    },
+    {
+      "id": "W-27",
+      "verdict": "ruled out",
+      "note": "Nonce lives inside the signed struct, not the signature bytes."
+    },
+    {
+      "id": "U-01",
+      "verdict": "ruled out",
+      "note": "_disableInitializers in the constructor (Vault.sol:41)."
+    },
+    {
+      "id": "U-05",
+      "verdict": "ruled out",
+      "note": "Implementation cannot be initialised by a stranger."
+    },
+    {
+      "id": "U-14",
+      "verdict": "n/a",
+      "note": "No delegatecall reachable from a signed payload."
+    },
+    {
+      "id": "U-17",
+      "verdict": "open",
+      "note": "IR-2. Upgrade target is validated, but not its storage layout."
+    },
+    {
+      "id": "U-29",
+      "verdict": "n/a",
+      "note": "Salt commits to every init argument."
+    },
+    {
+      "id": "P-01",
+      "verdict": "ruled out",
+      "note": "Balance-delta check, return value ignored."
+    },
+    {
+      "id": "P-12",
+      "verdict": "ruled out",
+      "note": "Fees use ceilDiv; no zero-fee window found."
+    },
+    {
+      "id": "P-24",
+      "verdict": "n/a",
+      "note": "No permit path."
+    },
+    {
+      "id": "P-31",
+      "verdict": "ruled out",
+      "note": "Pull pattern for refunds; no loop over user-growable arrays."
+    },
+    {
+      "id": "P-40",
+      "verdict": "ruled out",
+      "note": "Signature binds chainid; cross-network replay test passes."
+    },
+    {
+      "id": "D-01",
+      "verdict": "confirmed",
+      "note": "IR-1 shares a root cause: cap checked per call, not cumulatively."
+    },
+    {
+      "id": "D-12",
+      "verdict": "open",
+      "note": "IR-2."
+    },
+    {
+      "id": "D-25",
+      "verdict": "ruled out",
+      "note": "Allowance set to zero before being raised."
+    },
+    {
+      "id": "D-31",
+      "verdict": "n/a",
+      "note": "No batch pay."
+    }
+  ]
+}
