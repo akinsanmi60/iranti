@@ -172,8 +172,8 @@ How to read this file:
 
 - **Source:**
   - http://web.archive.org/web/20260724215452/https://ackee.xyz/blog/rhinestone-erc-7579-safe-adapter-audit-summary/ (archived; the live page returns 404 as of 2026-12-14)
-  - Ackee Blockchain, 2024. The summary says there were 28 findings, the most severe Critical. The live page returned 404 when I fetched it, so the wording comes from a search snippet plus the archived copy (unverified against the original).
-- **Root cause (unverified detail):** The Launchpad deployment flow let an attacker front-run the Safe deployment and become the controller of wallets created through it. The initialisation parameters were not bound to the deterministic address or to the user's signature.
+  - Ackee Blockchain Security, summary by Stepan Sonsky, published 25 Oct 2024. Archived copy read in full, 2026-12-14. The review ran 16 engineering days over 3–14 Jun 2024 against commit `90dd363`, plus a 3-day incremental review of the updated Safe7579 module over 2–5 Jul 2024. Scope included `Safe7579.sol` and `Safe7579Launchpad.sol`. It produced **28 findings** from Informational to Critical — one Critical, two High, five Medium, four Low, ten Warning and six Informational.
+- **Root cause:** Ackee lists the Critical as **C1 "ERC-4337 counterfactual address can be stolen"**, and the conclusion states it "allows the attacker to front-run the Safe deployment using the Launchpad and take over control of smart wallets created using it". A separate High, **H1 "initializeAccount vulnerable to front-running"**, is the same class reached through `Safe7579.initializeAccount`. The published summary stops at that level of detail — it does not give the mechanism, and the per-finding write-up lives in Ackee's full report, which the summary links but which is not reachable from the archived copy. So treat the front-running as confirmed and the precise binding failure as unknown rather than assumed.
 - **Attack steps:**
   1. The user's deployment or first UserOp is visible.
   2. The attacker deploys first at the same address with their own initialisation (owners or modules).
