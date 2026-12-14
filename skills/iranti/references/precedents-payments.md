@@ -1,6 +1,6 @@
 # Payments, Fees, Name Registries and TRON/TVM: precedent library
 
-Compiled 2026-11-26. Defensive research only. Every entry is tied to a source. Anything I could not confirm from a source is marked **(unverified)**.
+Compiled 2026-11-26, citations re-verified 2026-12-14. Defensive research only. Every entry is tied to a source, and every claim is either read from one or accompanied by a plain statement of what could not be established and why. There is no **(unverified)** shorthand to scan for.
 
 Area covered: token and payment handling, reentrancy in payment flows, fee and accounting bugs, name registries, and TRON/TVM-specific issues.
 
@@ -10,7 +10,7 @@ Legend: "Target check" is a question to put to the target's contracts (smart wal
 
 ## A. Token handling
 
-> TRON behaviour verified after this list was written is in `chains/tron.md`. It overrides any TRON item marked "(unverified)" below.
+> TRON behaviour measured on-chain is recorded in `chains/tron.md` and overrides anything below that disagrees with it. That file is the authority for TVM semantics; where this one restates TVM behaviour, it has been reconciled with it as of 2026-12-14.
 
 ### P-01 TRON USDT `transfer()` returns `false` on success (verified on mainnet, read-only)
 
@@ -251,7 +251,7 @@ Legend: "Target check" is a question to put to the target's contracts (smart wal
 
 ### P-27 ENS label containing a dot — subdomain spoofing in metadata/marketplaces
 
-- Source: https://medium.com/@hacxyk/how-we-spoofed-ens-domains-52acea2079f6 (403 when fetched; summary via search snippet only) | Date: 2022 **(unverified)** | Bounty: $15K **(unverified)**
+- Source: Hacxyk, "How we spoofed ENS domains for $15k" — http://web.archive.org/web/20250421092052/https://medium.com/@hacxyk/how-we-spoofed-ens-domains-52acea2079f6 (archived copy read 2026-12-14; medium.com returns 403 to automated clients) | Date: **16 Apr 2022** | Bounty: **$15K**, stated in the article's own title and TL;DR ("We found a flaw that allowed us to spoof Ethereum domain names and received a $15k bounty")
 - Root cause: A label could itself contain "." so `a.b.eth` (one label) looked like subdomain `a` of `b.eth`. The metadata service did not flag it.
 - Attack steps: register a dotted label that impersonates a subdomain of a trusted name, then list or sell or receive payments.
 - Vulnerable pattern: no on-chain label character validation; off-chain display joins labels with ".".
@@ -298,7 +298,7 @@ Legend: "Target check" is a question to put to the target's contracts (smart wal
 
 ### P-32 TRC-20 `transferFrom` zero-amount transfer scam
 
-- Source: SlowMist https://slowmist.medium.com/slowmist-be-wary-of-the-transferfrom-zero-transfer-scam-c64ba0e3bc4d | Date: 2022–2023 **(exact date unverified)** | Loss: n/a (enables P-31)
+- Source: SlowMist, "Be Wary of the TransferFrom Zero Transfer Scam" https://slowmist.medium.com/slowmist-be-wary-of-the-transferfrom-zero-transfer-scam-c64ba0e3bc4d (archived copy read 2026-12-14 at http://web.archive.org/web/20250811225033/ , medium.com being 403 to automated clients) | Date: **1 Dec 2022** | Loss: n/a (enables P-31)
 - Root cause: Standard TRC-20s, including USDT, let anyone call `transferFrom(victim, lookalike, 0)` with zero allowance. That emits a genuine `Transfer` event from the victim, polluting the victim's own history with the attacker's lookalike as recipient.
 - Attack steps: 1. Call `USDT.transferFrom(victim, lookalike, 0)`. 2. The victim sees an "outgoing" 0 USDT to the lookalike and later copies it.
 - Vulnerable pattern: indexers or UIs treating any `Transfer` event as user-initiated; the target's contracts emitting payment events for zero amounts.

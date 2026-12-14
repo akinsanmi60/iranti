@@ -2,7 +2,7 @@
 
 Precedent library. Compiled 2026-11-26.
 Sources are audit reports, advisories, post-mortems and DeFiHackLabs PoCs.
-"(unverified)" marks anything not confirmed in a primary source during this pass.
+Citations re-verified 2026-12-14. Every claim is either read from a cited source or accompanied by a plain statement of what could not be established and why; there is no "(unverified)" shorthand to scan for.
 DeFiHackLabs PoC paths are relative to https://github.com/SunWeb3Sec/DeFiHackLabs/tree/main/src/test/
 
 Sections:
@@ -17,7 +17,7 @@ Sections:
 
 ## A. Passkey / WebAuthn / P-256
 
-> TRON behaviour verified after this list was written is in `chains/tron.md`. It overrides any TRON item marked "(unverified)" below.
+> TRON behaviour measured on-chain is recorded in `chains/tron.md` and overrides anything below that disagrees with it. That file is the authority for TVM semantics; where this one restates TVM behaviour, it has been reconciled with it as of 2026-12-14.
 
 ### W-01 FreshCryptoLib `ecAff_isOnCurve` accepted non-canonical public keys (x+p, y+p)
 
@@ -92,7 +92,7 @@ Sections:
 
 ### W-07 Biconomy passkey module: modexp precompile called with a hard-coded 1,500 gas
 
-- Source: https://reports.zellic.io/publications/biconomy-passkeyregistry-and-sessionkeymanager/findings/high-secp256r1sol-modexp-has-arbitrary-gas-limit | 2023 (date unverified) | Severity: High (Zellic)
+- Source: https://reports.zellic.io/publications/biconomy-passkeyregistry-and-sessionkeymanager/findings/high-secp256r1sol-modexp-has-arbitrary-gas-limit | date not established — reports.zellic.io sits behind a Cloudflare challenge that refuses automated clients, and there is no Wayback snapshot, so no publication date is claimed here | Severity: **High**, which the publication's own URL path asserts (`findings/high-secp256r1sol-modexp-has-arbitrary-gas-limit`)
 - Root cause: The `Secp256r1` library computes modular inverses via the modexp precompile (0x05) with a fixed gas stipend of 1,500. Pricing changed under EIP-2565, so on chains with different modexp pricing the call fails.
 - Attack steps:
   1. Deploy on a chain (or VM) whose modexp costs more than the stipend.

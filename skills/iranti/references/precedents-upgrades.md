@@ -1,6 +1,6 @@
 # Upgradeability, Initialization, Access Control, Factories, Admin Keys
 
-Precedent library compiled 26 Nov 2026 for defensive self-review. Each entry is drawn from the cited sources; anything not confirmed in a source is marked "(unverified)". Loss figures are as reported, and sources often disagree; ranges are given where they do.
+Precedent library compiled 26 Nov 2026 for defensive self-review. Citations re-verified 2026-12-14. Each entry is drawn from the cited sources, and every claim is either read from one or accompanied by a plain statement of what could not be established and why — there is no "(unverified)" shorthand to scan for. Loss figures are as reported, and sources often disagree; ranges are given where they do. Where a headline figure is the hole in a protocol rather than the attacker's take, the entry distinguishes the two.
 
 DeFiHackLabs PoC base URL: `https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/` + path shown. PoC paths were checked against the repository file tree on 26 Nov 2026.
 
@@ -10,7 +10,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ## A. Initialization
 
-> TRON behaviour verified after this list was written is in `chains/tron.md`. It overrides any TRON item marked "(unverified)" below.
+> TRON behaviour measured on-chain is recorded in `chains/tron.md` and overrides anything below that disagrees with it. That file is the authority for TVM semantics; where this one restates TVM behaviour, it has been reconciled with it as of 2026-12-14.
 
 ### U-01 Parity multisig #1: re-callable `initWallet` via library fallback (July 2017)
 
@@ -295,7 +295,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-24 PAID Network: leaked key, then malicious proxy upgrade that added mint/burn (Mar 2021)
 
-- Source: https://www.certik.com/blog/paid-network-post-mortem ; https://rekt.news/paid-rekt ; https://halborn.com/explained-the-paid-network-hack-march-2021 | 5 Mar 2021 | ~$3M realized (59.5M PAID minted (unverified))
+- Source: https://www.certik.com/blog/paid-network-post-mortem ; https://rekt.news/paid-rekt ; https://halborn.com/explained-the-paid-network-hack-march-2021 | 5 Mar 2021 | rekt.news (read 2026-12-14) itemises it as 2,079.60 WETH swapped out for **$3,104,887** realised, **594,717,455.71 PAID** still sitting in the attacker's account at ~$24,313,147, for a **total rugged ~$27,418,034**. The "59.5M PAID minted" figure this entry previously carried is not supported by any of the cited sources and looks like a transcription slip — use rekt's itemisation instead. rekt also relays @n2ckchong's finding that "Paid Network's deployer, an EOA, transferred ownership of a contract to the attacker 30 mins before the mint", which is why this sits in the upgrades/admin library rather than under token bugs.
 - Root cause: The proxy admin private key leaked (reportedly via a public repo). The attacker upgraded the token to a new implementation with functions absent from the audited code, burned others' tokens and minted to self.
 - Attack steps:
   1. Use the leaked admin key to transfer proxy ownership or upgrade the implementation.
@@ -379,7 +379,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-32 CREATE2 address collision / pre-deployed contract at predicted address (audit pattern + drainers)
 
-- Source: https://codehawks.cyfrin.io/c/2024-08-fjord/s/332 ; https://codehawks.cyfrin.io/c/2024-08-tadle/s/1437 ; https://research.checkpoint.com/2024/ethereums-create2-a-double-edged-sword-in-blockchain-security/ | 2024 | Severity: varies (collision ~2^80 work. Accepted as Medium/High in some Sherlock contests (unverified))
+- Source: https://codehawks.cyfrin.io/c/2024-08-fjord/s/332 ; https://codehawks.cyfrin.io/c/2024-08-tadle/s/1437 ; https://research.checkpoint.com/2024/ethereums-create2-a-double-edged-sword-in-blockchain-security/ | 2024 | Severity: varies; the two CodeHawks submissions linked above are the concrete, checkable instances. A claim that this class was "accepted as Medium/High in some Sherlock contests" was dropped from this entry — no specific contest or finding was ever named behind it, and an unnamed precedent is not a precedent. The work factor for a CREATE2 collision is ~2^80, which is the number to argue severity from.
 - Root cause: (a) When the salt is user-supplied, an attacker can grind salts to find a collision between a factory-predicted address and an attacker-deployable address (~2^80 meet-in-the-middle). They deploy an allowance-setting contract there first, wait for tokens to be sent, then drain. (b) Drainers get victims to approve or permit a not-yet-deployed CREATE2 address, which evades wallet warnings, then deploy and drain in one block.
 - Attack steps:
   1. Grind salts for (factory, initcode) addresses and attacker EOA/contract addresses until they match.

@@ -5,10 +5,10 @@ Copyright (c) 2026 @AkinAkinsanmi. Free to use — see LICENSE.
 **Confidence note — read this first.** This file is the **least verified** of the
 four chain references. It is an attack-class taxonomy assembled from public TON
 documentation and community security guidance, not a sourced precedent library,
-and no entry is tied to a primary incident report. Treat every claim as
-**(unverified)** in the sense the precedent libraries use the word: confirm
-against the TON docs, the TEP standards and the contract's own behaviour before
-relying on it in a submission.
+and no entry is tied to a primary incident report. Nothing here is a verified
+precedent: confirm every claim against the TON docs, the TEP standards and the
+contract's own behaviour before relying on it in a submission. That caveat
+applies to this whole file, which is why no individual claim in it is marked.
 
 Read before a TON hunt (verify URLs at hunt time):
 

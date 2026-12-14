@@ -10,7 +10,7 @@ How to read this file:
 - D-22 to D-25 cover permits and allowances.
 - D-26 to D-31 cover DoS, griefing, front-running and account creation.
 - D-32 to D-35 are AI-agent wallet incidents.
-- Details marked "(unverified)" come from secondary or search-summary sources. I did not read them in the primary report.
+- Every claim here is either read from a cited source, or the entry states in plain words what could not be established and why. There is no "(unverified)" shorthand to look for any more: where a source is gone, bot-walled or silent on a point, the entry says so at that point. Verification dates are recorded where a source was re-read.
 - Loss figures differ between outlets. Where they do, I give the range.
 - DeFiHackLabs PoC paths were checked against the repo's `past/<year>/README.md` indexes on 2026-11-26.
   - Base URL: `https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/`.
@@ -19,7 +19,7 @@ How to read this file:
 
 ## A. Session keys, modules, delegation and spending limits (audit findings)
 
-> TRON behaviour verified after this list was written is in `chains/tron.md`. It overrides any TRON item marked "(unverified)" below.
+> TRON behaviour measured on-chain is recorded in `chains/tron.md` and overrides anything below that disagrees with it. That file is the authority for TVM semantics; where this one restates TVM behaviour, it has been reconciled with it as of 2026-12-14.
 
 ### D-01 Session key `maxAmount` is per-transaction, not cumulative (Biconomy ERC20SessionValidationModule)
 
@@ -51,7 +51,7 @@ How to read this file:
   - MSCA-1, "Session Keys with ERC-20 Spend Limit Can Drain MSCA of Limited Tokens": the plugin assumed that pre-execution hooks always run and account for spend. Some execution paths broke that assumption, so key holders could get around token limits.
   - MSCA-2: a storage-key derivation error could make all session keys share one permission set.
   - A related issue on the blog: another plugin could install the session-key pre-exec hook as a dependency in an unrelated flow and tamper with the key's gas and spend accounting.
-- **Attack steps (generalised, unverified detail):**
+- **Attack steps (generalised from the findings above — a synthesis of the hook-bypass class, not a sequence quoted from the report):**
   1. The session key has an ERC-20 limit that is enforced by a hook.
   2. The holder reaches token movement through a path where the hook does not decode or count the transfer (another selector, a batch, or a hook shared by another plugin).
   3. The holder drains past the limit.
@@ -201,7 +201,7 @@ How to read this file:
     - Major, fixed: `getTermsInfo` reverts because of the block gas limit.
     - Major, acknowledged: missing safe-transfer validation in execution logic.
     - Medium, acknowledged: missing slippage protection.
-- **Root cause (unverified detail; the full text returned 403):** Caveat enforcers that take payment or verify a condition through a separate, front-runnable transaction can be satisfied or consumed by someone else. Enforcers that iterate over large terms can hit the gas limit and make a delegation unusable.
+- **Root cause (class-level; the report's full text returns 403 to automated clients, so the individual findings are not reproduced here):** Two mechanisms, both of which you check in the target's own code rather than take on this entry's word. First, a caveat enforcer that takes payment or verifies a condition through a *separate* transaction is front-runnable — someone else can satisfy or consume the condition in between. Second, an enforcer that iterates over attacker-influenced terms can exceed the gas limit and render the delegation unusable. Both are structural properties of an enforcer's code, visible without the report.
 - **Attack steps (generic):**
   1. A delegation requires "pay X to redeem".
   2. The attacker front-runs the redemption or payment so the delegate's allowance or payment is consumed in the attacker's context.
@@ -224,7 +224,7 @@ How to read this file:
 - **Severity:**
   - Signature-path audit: 2 Critical, involving ERC-6492 signature routing, both fixed.
   - SpendRouter: Low. It does not work with fee-on-transfer tokens, and a pattern breaks with USDT-style tokens.
-- **Root cause (summary-level, unverified detail):** The way a permission's signature was routed for counterfactual (ERC-6492) wallets could be abused before fixes. The router's token handling assumed standard ERC-20 behaviour.
+- **Root cause:** The published summaries give the area and the severity but not the mechanism, and no more is claimed here. What they establish: two Criticals in the signature path, both in ERC-6492 routing for counterfactual wallets, both fixed; and a Low in SpendRouter's token handling, which assumed standard ERC-20 return behaviour and so breaks on fee-on-transfer and USDT-style tokens. How the signature routing was abused is not public — see the vulnerable patterns below for what to test instead of inferring it.
 - **Attack steps:** not public in the summary.
 - **Vulnerable pattern:**
   - Spend-permission structs with a `period`/`allowance` signed off-chain and approved through a 6492 or 1271 wrapper that calls arbitrary factory data before verifying.
@@ -240,9 +240,9 @@ How to read this file:
 - **Sources:**
   - https://coveralls.io/builds/69680152 (quotes the Ackee finding and the fix PR "add reset period check")
   - https://docs.safe.global/smart-account-audits
-- **Date / severity:** Ackee, Low (unverified; seen only through a secondary page).
+- **Date / severity:** no severity is claimed. The Ackee finding reaches this library only through a secondary page quoting it, and Safe's audits index lists the Allowance Module report without severities, so "Low" could not be confirmed from Ackee's own write-up and has been dropped rather than carried on trust. The mechanism does not need it — it is checkable in Safe's source, below.
 - **Root cause:**
-  - The module accepted `resetTimeMin = 0` with `resetBaseMin > 0`. The reset branch does `% resetTimeMin` and divides by zero.
+  - The module accepted `resetTimeMin = 0` with `resetBaseMin > 0`. The reset branch does `% resetTimeMin` and divides by zero. Verified in Safe's own source 2026-12-14: in `modules/allowances/contracts/AllowanceModule.sol`, `setAllowance` takes `uint16 resetTimeMin` and `uint32 resetBaseMin`, and the `resetBaseMin > 0` branch computes `allowance.lastResetMin = currentMin - ((currentMin - resetBaseMin) % resetTimeMin)` — a modulo by `resetTimeMin`. The current code guards it on the preceding line with `require(resetBaseMin <= currentMin && resetTimeMin > 0, ...)`, and that `resetTimeMin > 0` conjunct **is** the fix (matching the "add reset period check" PR the secondary page quotes). So the bug, and the shape of its remedy, are both readable in the repository regardless of what severity was assigned.
   - The module used Solidity before 0.8, so the failure consumed all gas and blocked the allowance (DoS).
   - Wider lesson: periodic-limit reset maths is fragile.
 - **Attack steps:**
@@ -548,7 +548,7 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
 - **Sources:**
   - https://medium.com/code4rena/smart-account-security-69b544c0da86
   - http://web.archive.org/web/20260521194147/https://cantina.xyz/blog/erc-4337-security-bundlers-paymasters-signatures (archived; the live page returns 404 as of 2026-12-14)
-  - https://evmresearch.io/vulnerability-patterns/ERC-4337+counterfactual+wallet+takeover+occurs+when+factory+CREATE2+salt+does+not+depend+on+the+initial+owner+credentials+allowing+attacker+pre-deployment (secondary; says this was a High in Code4rena Biconomy — unverified)
+  - https://evmresearch.io/vulnerability-patterns/ERC-4337+counterfactual+wallet+takeover+occurs+when+factory+CREATE2+salt+does+not+depend+on+the+initial+owner+credentials+allowing+attacker+pre-deployment (secondary). **Confirmed against the primary report** at https://code4rena.com/reports/2023-01-biconomy (read 2026-12-14): the Jan 2023 Biconomy contest awarded **H-03 "Attacker can gain control of counterfactual wallet"**, one of 7 Highs alongside 8 Mediums, 54 Low/non-critical and 22 gas reports. The same contest also awarded **H-01 "Destruction of the SmartAccount implementation"**, which is the U-03/U-04 selfdestruct class on a smart account.
   - Wintermute: https://slowmist.medium.com/slowmist-key-to-the-theft-of-20-million-op-tokens-transaction-replay-490baaf45f26 and https://rekt.news/wintermute-rekt
 - **Date / loss:**
   - Wintermute, 27 May – 5 Jun 2022: 20M OP sent to a not-yet-deployed Safe address on Optimism; about 1M OP sold.
@@ -625,7 +625,7 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
   - https://kova-wallet.github.io/kova/guide/rules/spending-limit.html (documents the fixed-window boundary double-spend)
   - https://www.indiehackers.com/post/the-check-then-act-race-condition-hiding-in-most-ai-agent-spend-gate-designs-1823a00a94 (check-then-act race in agent spend gates; off-chain)
   - On-chain cases: D-11 and D-12.
-- **Date:** 2025–26 (pattern; no single named on-chain loss found — unverified as a hack).
+- **Date:** 2025–26. This entry is a **design pattern, not an incident** — it is here because the cited sources document the mechanism, not because a named on-chain loss is attributed to it. Searching did not turn one up. Treat it as a class to test for, and do not cite it as a hack.
 - **Root cause:** A fixed calendar window lets a spender use the full cap just before the reset and again just after, giving 2× in seconds. Producers can nudge `block.timestamp` slightly. Off-chain spend gates that read a total and then write it race with each other.
 - **Attack steps:**
   1. The agent watches for the window end.
@@ -690,7 +690,7 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
   - https://cointelegraph.com/magazine/grok-bankr-wallet-free-nft-prompt-injection
   - https://oecd.ai/en/incidents/2026-05-04-4a73
 - **Date:** around May 2026.
-- **Loss:** about 3B DRB (about $155–174k), partly returned. Details of the mechanism are partly unverified.
+- **Loss:** about 3B DRB, partly returned. Cointelegraph puts the value at $155–174k and the OECD incident record at $150–200k; the spread is the DRB price, not a disagreement about the quantity. Note that **both sources hedge their own account** ("reportedly", "allegedly", "according to available accounts"), so what follows is attributed to them rather than asserted here: the target was a Grok-connected Bankr wallet on Base; the attacker sent it a free "Bankr Club Membership" NFT which, rather than containing malicious code, "carried functional permissions and capabilities within the Bankr environment"; the attacker then published a directive aimed at Grok obfuscated in Morse code so it would read to a machine and not to a human; Grok interpreted and echoed the hidden command, and the wallet's automation layer treated that output as a legitimate order. No compromised key, no contract bug and no malware was involved. Where those accounts stop, so does this entry — nobody has published a transaction-level teardown.
 - **Root cause:**
   - An attacker airdropped a "Bankr Club Membership" NFT that reportedly unlocked permissions in the Bankr agent environment.
   - The attacker then posted an obfuscated (Morse) instruction that Grok decoded and repeated.
