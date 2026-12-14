@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Hunt Report</title>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("bug-hunter-theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Montserrat:wght@400;500;600;650;700&display=swap">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+/* Watchkeep tokens (owner-owned, chain-indexer-console src/index.css), plain CSS. Layout: sidebar + top bar + one view at a time. */
+:root {
+  color-scheme: light;
+  --p-sans: 'Montserrat', system-ui, sans-serif;
+  --p-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --p-canvas: #f4f5f7; --p-surface: #ffffff; --p-inset: #f9fafb; --p-inset-2: #f1f2f5;
+  --p-border: #e3e5e9; --p-border-soft: #edeef1;
+  --p-fg: #15171b; --p-fg-2: #383d45; --p-fg-3: #5b6270; --p-fg-4: #646b78;
+  --p-solid: #15171b; --p-solid-hover: #292d35; --p-on-solid: #ffffff;
+  --p-brand-ink: #0b1b33; --p-brand-dot: #2f6df6;
+  --p-blue: #2563eb; --p-blue-bg: #eef3fe; --p-ring: rgb(37 99 235 / 0.3);
+  --p-green: #0b7a55; --p-green-bg: #e8f7f1;
+  --p-amber: #a35407; --p-amber-bg: #fdf4e7; --p-amber-line: #f0cf9a;
+  --p-red: #c9372c; --p-red-bg: #fdf0ef;
+  --p-purple: #6941c6; --p-purple-bg: #f4f0fe;
+  --p-shadow: 0 12px 32px rgb(16 24 40 / 0.16);
+  --p-scrim: rgb(9 11 15 / 0.5);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --p-canvas: #0a0b0d; --p-surface: #12141a; --p-inset: #171a21; --p-inset-2: #1c2029;
+  --p-border: #262a33; --p-border-soft: #1e222a;
+  --p-fg: #f5f6f8; --p-fg-2: #c9ced7; --p-fg-3: #9ba1ac; --p-fg-4: #838b99;
+  --p-solid: #f5f6f8; --p-solid-hover: #dcdfe5; --p-on-solid: #0a0b0d;
+  --p-brand-ink: #e8ebf1; --p-brand-dot: #6f9bff;
+  --p-blue: #5b8def; --p-blue-bg: #15203a; --p-ring: rgb(91 141 239 / 0.35);
+  --p-green: #3dc08b; --p-green-bg: #0f241c;
+  --p-amber: #e8a93c; --p-amber-bg: #241b0c; --p-amber-line: #4a3717;
+  --p-red: #f0776b; --p-red-bg: #2a1414;
+  --p-purple: #a78bfa; --p-purple-bg: #1c1733;
+  --p-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+*, *::before, *::after { box-sizing: border-box }
+html, body { margin: 0; min-height: 100%; background: var(--p-canvas); color: var(--p-fg); font: 14px/20px var(--p-sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; font-weight: 700 }
+p { margin: 0 }
+a { color: var(--p-blue); text-decoration: none }
+a:hover { text-decoration: underline }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit }
+*:focus-visible { outline: 2px solid var(--p-blue); outline-offset: 2px }
+[hidden] { display: none !important }
+.mono { font-family: var(--p-mono) }
+.num { font-family: var(--p-mono); font-variant-numeric: tabular-nums }
+
+/* shell */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 18px; padding: 16px 12px 16px 0;
+  background: var(--p-surface); border-right: 1px solid var(--p-border) }
+.mark { display: flex; align-items: center; gap: 10px; padding: 4px 16px 8px; font-size: 15px; font-weight: 700 }
+.mark svg { width: 28px; height: 28px; flex-shrink: 0 }
+.nav-label { padding: 0 16px; font-size: 11px; font-weight: 650; color: var(--p-fg-4); text-transform: uppercase; letter-spacing: .06em }
+nav { display: grid; gap: 2px }
+.p-nav-item { display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 10px 0 14px; border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0; color: var(--p-fg-3); font-size: 13px; font-weight: 500; transition: background 120ms ease }
+.p-nav-item:hover { background: var(--p-inset-2) }
+.p-nav-item[aria-current='page'] { background: var(--p-inset-2); border-left-color: var(--p-fg); color: var(--p-fg); font-weight: 650 }
+.p-nav-item i { font-size: 17px }
+.p-nav-item .count { margin-left: auto; font: 500 11px var(--p-mono); color: var(--p-fg-4) }
+.side-foot { margin-top: auto; padding: 0 12px 0 16px; display: grid; gap: 10px }
+.side-note { font-size: 11px; line-height: 16px; color: var(--p-fg-4) }
+
+.main { min-width: 0; display: flex; flex-direction: column }
+.top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 56px;
+  padding: 10px 28px; background: color-mix(in srgb, var(--p-canvas) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--p-border) }
+.top h1 { font-size: 15px; font-weight: 700 }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--p-fg-3); font-size: 12px; min-width: 0 }
+.crumbs .sep { color: var(--p-border) }
+.top .grow { flex: 1 }
+.content { padding: 24px 28px 64px; display: grid; gap: 20px; max-width: 1240px; width: 100% }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px }
+.page-head h2 { font-size: 22px; line-height: 28px; text-wrap: balance }
+.page-head p { color: var(--p-fg-3); max-width: 70ch; margin-top: 4px }
+
+/* buttons, badges, chips */
+.p-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--p-border);
+  border-radius: 8px; background: var(--p-surface); color: var(--p-fg); font-size: 12px; font-weight: 650; white-space: nowrap;
+  transition: background 140ms ease, transform 140ms cubic-bezier(.2,0,0,1) }
+.p-btn:hover { background: var(--p-inset) }
+.p-btn:active { transform: translateY(1px) scale(.985) }
+.p-btn-icon { width: 32px; padding: 0; color: var(--p-fg-3) }
+.p-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; white-space: nowrap }
+.p-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.b-red { color: var(--p-red); background: var(--p-red-bg) }
+.b-amber { color: var(--p-amber); background: var(--p-amber-bg) }
+.b-green { color: var(--p-green); background: var(--p-green-bg) }
+.b-blue { color: var(--p-blue); background: var(--p-blue-bg) }
+.b-purple { color: var(--p-purple); background: var(--p-purple-bg) }
+.b-grey { color: var(--p-fg-3); background: var(--p-inset-2) }
+.example { border: 1px solid var(--p-amber-line) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.p-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--p-border); border-radius: 999px;
+  background: var(--p-surface); color: var(--p-fg-2); font-size: 13px; font-weight: 650; white-space: nowrap; transition: background 120ms ease }
+.p-chip:hover { background: var(--p-inset) }
+.p-chip[aria-pressed='true'] { border-color: var(--p-blue); background: var(--p-blue-bg); color: var(--p-blue) }
+.p-chip .num { font-size: 11px; color: inherit; opacity: .75 }
+
+/* KPI cards */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+.p-card { border: 1px solid var(--p-border); border-radius: 10px; background: var(--p-surface) }
+.kpi { padding: 14px 16px; display: grid; gap: 8px; min-width: 0 }
+.kpi .lbl { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--p-fg-3) }
+.kpi .lbl .dot { width: 8px; height: 8px; border-radius: 50% }
+.kpi .val { font: 600 28px/32px var(--p-mono); font-variant-numeric: tabular-nums }
+.kpi hr { border: 0; border-top: 1px solid var(--p-border-soft); margin: 0 }
+.kpi .note { font-size: 12px; color: var(--p-fg-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.strip { display: flex; flex-wrap: wrap; border: 1px solid var(--p-border); border-radius: 10px; background: var(--p-surface) }
+.strip > div { flex: 1 1 140px; padding: 12px 16px; border-right: 1px solid var(--p-border-soft); display: grid; gap: 2px }
+.strip > div:last-child { border-right: 0 }
+.strip .k { font-size: 11px; font-weight: 650; color: var(--p-fg-4); text-transform: uppercase; letter-spacing: .05em }
+.strip .v { font: 600 16px var(--p-mono); font-variant-numeric: tabular-nums }
+.bar { height: 6px; border-radius: 999px; background: var(--p-inset-2); overflow: hidden; display: flex; margin-top: 6px }
+.bar span { height: 100% }
+
+/* cards + tables */
+.p-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--p-border-soft);
+  background: var(--p-inset); color: var(--p-fg-3); font-size: 13px; font-weight: 600; border-radius: 10px 10px 0 0 }
+.tablebox { overflow-x: auto }
+table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 720px }
+thead th { position: sticky; top: 0; background: var(--p-inset); color: var(--p-fg-3); font-size: 11px; font-weight: 650; text-align: left;
+  padding: 10px 14px; border-bottom: 1px solid var(--p-border); white-space: nowrap }
+tbody td { padding: 10px 14px; border-bottom: 1px solid var(--p-border-soft); vertical-align: top; background: var(--p-surface) }
+tbody tr:last-child td { border-bottom: 0 }
+th.pin, td.pin { position: sticky; left: 0; z-index: 1; width: 260px; min-width: 260px; max-width: 260px; border-right: 1px solid var(--p-border-soft) }
+th.pin { z-index: 2; border-right-color: var(--p-border) }
+th.end, td.end { text-align: right; width: 1%; white-space: nowrap }
+tr.click { cursor: pointer }
+tr.click:hover td { background: var(--p-inset) }
+tr.click:focus-visible td { background: var(--p-inset) }
+tr.click:focus-visible { outline: none }
+.l1 { font-weight: 600; color: var(--p-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.l2 { font-size: 12px; color: var(--p-fg-4); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.code { font: 12px var(--p-mono); color: var(--p-fg-2); overflow-wrap: anywhere }
+.empty { padding: 36px 16px; display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--p-fg-3) }
+.empty i { font-size: 28px; color: var(--p-fg-4) }
+.empty b { color: var(--p-fg); font-weight: 650 }
+
+/* engagement card */
+.dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 }
+.dl > div { padding: 12px 16px; border-bottom: 1px solid var(--p-border-soft); min-width: 0 }
+.dl dt { font-size: 11px; font-weight: 650; color: var(--p-fg-4); text-transform: uppercase; letter-spacing: .05em }
+.dl dd { margin: 4px 0 0; overflow-wrap: anywhere }
+
+/* drawer */
+.p-scrim { position: fixed; inset: 0; z-index: 55; background: var(--p-scrim) }
+.p-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(560px, 100vw); background: var(--p-surface);
+  border-left: 1px solid var(--p-border); box-shadow: var(--p-shadow); display: flex; flex-direction: column; animation: p-slide 180ms cubic-bezier(.2,0,0,1) }
+@keyframes p-slide { from { transform: translateX(24px); opacity: .4 } to { transform: none; opacity: 1 } }
+.d-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--p-border) }
+.d-head h3 { font-size: 16px; line-height: 22px; flex: 1; min-width: 0 }
+.d-body { overflow-y: auto; padding: 4px 20px 24px; display: grid; gap: 0 }
+.d-sec { padding: 14px 0; border-bottom: 1px solid var(--p-border-soft); display: grid; gap: 6px }
+.d-sec:last-child { border-bottom: 0 }
+.d-sec h4 { margin: 0; font-size: 11px; font-weight: 650; color: var(--p-fg-4); text-transform: uppercase; letter-spacing: .05em }
+.d-sec ol { margin: 0; padding-left: 18px; display: grid; gap: 4px }
+.d-sec .code { background: var(--p-inset-2); border-radius: 6px; padding: 6px 8px }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--p-border) }
+  .side .nav-label, .side-note { display: none }
+  nav { display: flex; overflow-x: auto; gap: 4px; order: 3; width: 100% }
+  .p-nav-item { width: auto; white-space: nowrap; border-left: 0; border-radius: 7px; padding: 0 10px }
+  .p-nav-item[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--p-fg) }
+  .side-foot { margin: 0 0 0 auto; padding: 0 }
+  .top, .content { padding-left: 16px; padding-right: 16px }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="mark" role="img" aria-label="Bug Hunter">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="var(--p-brand-ink)" stroke-width="5"/><path d="M24 3v10M24 35v10M3 24h10M35 24h10" stroke="var(--p-brand-ink)" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="24" r="5" fill="var(--p-brand-dot)"/></svg>
+      <span>Bug Hunter</span>
+    </div>
+    <div class="nav-label">Report</div>
+    <nav id="nav" aria-label="Report sections"></nav>
+    <div class="side-foot">
+      <button class="p-btn" id="themeBtn" type="button"><i class="ph ph-moon" id="themeIc"></i><span id="themeTx">Dark</span></button>
+      <p class="side-note">Every finding is proven by a local Foundry test. Nothing ran against a live network.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <h1 id="tTarget"></h1>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="grow"></div>
+      <span class="p-badge b-amber example" id="exBadge" hidden>Example data</span>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div id="drawerRoot"></div>
+
+<!--
+DATA SHAPE (replace only this JSON on each hunt):
+{
+  "example": false,
+  "target": "name", "repo": "url", "commit": "sha", "date": "YYYY-MM-DD",
+  "programme": {"name": "", "url": "", "scope": "", "outOfScope": "", "payout": "", "rules": "", "deadline": ""},
+  "summary": "one or two plain sentences",
+  "findings": [{"id": "BH-1", "severity": "critical|high|medium|low|info", "title": "", "location": "File.sol:120-140",
+                "rootCause": "", "steps": [""], "impact": "", "poc": "test/bug-hunter/...", "fix": "", "submittable": true, "note": ""}],
+  "open": [{"id": "", "title": "", "missing": ""}],
+  "ruledOut": [{"id": "", "title": "", "reason": ""}],
+  "precedents": [{"id": "W-01", "verdict": "confirmed|ruled out|open|n/a", "note": ""}]
+}
+-->
+<script type="application/json" id="report-data">
+{
+  "example": true,
+  "target": "ExampleVault",
+  "repo": "https://github.com/example/example-vault",
+  "commit": "0000000",
+  "date": "2026-12-02",
+  "programme": {"name": "Example bounty", "url": "https://example.com/bounty", "scope": "src/Vault.sol, src/Router.sol", "outOfScope": "Admin-key compromise, known issues list", "payout": "Critical up to $50,000 · High $10,000 · Medium $2,000", "rules": "PoC required on a local fork. KYC for payouts.", "deadline": ""},
+  "summary": "Example of a finished hunt: one high-severity finding with a passing exploit test, one open lead, one idea ruled out, and part of the precedent sweep.",
+  "findings": [
+    {"id": "BH-1", "severity": "high", "title": "First depositor can inflate the share price and take later deposits", "location": "src/Vault.sol:88-104",
+     "rootCause": "Shares are minted from balanceOf(this), which anyone can raise with a direct transfer, and rounding goes down.",
+     "steps": ["Deposit 1 wei to mint 1 share.", "Transfer 10,000 tokens straight to the vault.", "Victim deposits 19,999 tokens and gets 0 shares.", "Redeem 1 share for the whole balance."],
+     "impact": "Takes about half of the next depositor's funds.", "poc": "test/bug-hunter/vault/test_High_InflationAttack.t.sol",
+     "fix": "Track assets internally and mint dead shares on the first deposit.", "submittable": true, "note": ""}
+  ],
+  "open": [{"id": "BH-2", "title": "Router may skip the slippage check on multi-hop swaps", "missing": "A fork of live pool state that shows a real loss."}],
+  "ruledOut": [{"id": "BH-3", "title": "Re-initialising the vault", "reason": "initializer modifier, and _disableInitializers in the constructor (Vault.sol:41)."}],
+  "precedents": [
+    {"id": "W-01", "verdict": "n/a", "note": "No signatures in scope."},
+    {"id": "U-01", "verdict": "ruled out", "note": "Vault.sol:41 disables initialisers."},
+    {"id": "P-07", "verdict": "confirmed", "note": "BH-1."},
+    {"id": "D-12", "verdict": "open", "note": "BH-2."}
+  ]
+}
+</script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById("report-data").textContent);
+  var F = d.findings || [], O = d.open || [], R = d.ruledOut || [], P = d.precedents || [], G = d.programme || {};
+  var SEV = ["critical", "high", "medium", "low", "info"];
+  var SEVB = {critical: "b-red", high: "b-amber", medium: "b-purple", low: "b-blue", info: "b-grey"};
+  var SEVC = {critical: "var(--p-red)", high: "var(--p-amber)", medium: "var(--p-purple)", low: "var(--p-blue)", info: "var(--p-fg-4)"};
+  var VERB = {"confirmed": "b-red", "ruled out": "b-green", "open": "b-amber", "n/a": "b-grey"};
+  var TOTAL = 142;
+
+  function h(tag, a, kids) {
+    var n = document.createElement(tag);
+    if (a) for (var k in a) {
+      if (k === "text") n.textContent = a[k];
+      else if (k === "on") for (var ev in a.on) n.addEventListener(ev, a.on[ev]);
+      else if (k === "style") n.style.cssText = a[k];
+      else n.setAttribute(k, a[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function icon(name) { return h("i", {class: "ph ph-" + name, "aria-hidden": "true"}); }
+  function badge(text, cls) { return h("span", {class: "p-badge " + cls, text: text}); }
+  function ext(url, text) { return url ? h("a", {href: url, target: "_blank", rel: "noopener", text: text || url}) : h("span", {text: text || "—"}); }
+  function sevCount(s) { return F.filter(function (x) { return x.severity === s; }).length; }
+  function verdictCount(v) { return P.filter(function (x) { return x.verdict === v; }).length; }
+  function empty(ic, title, line) { return h("div", {class: "empty"}, [icon(ic), h("b", {text: title}), h("span", {text: line})]); }
+
+  /* header */
+  document.title = "Bug Hunt · " + d.target;
+  document.getElementById("tTarget").textContent = d.target;
+  var cr = document.getElementById("crumbs");
+  [h("span", {class: "mono", text: (d.commit || "").slice(0, 10)}), h("span", {class: "sep", text: "/"}), ext(G.url, G.name || "No programme"),
+   h("span", {class: "sep", text: "/"}), h("span", {class: "num", text: d.date})].forEach(function (n) { cr.appendChild(n); });
+  if (d.example) document.getElementById("exBadge").hidden = false;
+
+  /* theme */
+  var themeBtn = document.getElementById("themeBtn");
+  function paintTheme() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.getElementById("themeIc").className = "ph ph-" + (dark ? "sun" : "moon");
+    document.getElementById("themeTx").textContent = dark ? "Light" : "Dark";
+  }
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("bug-hunter-theme", next); } catch (e) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  /* views */
+  var VIEWS = [
+    {id: "overview", label: "Overview", ic: "squares-four", render: overview},
+    {id: "findings", label: "Findings", ic: "bug", count: F.length, render: findings},
+    {id: "open", label: "Open leads", ic: "magnifying-glass", count: O.length, render: openLeads},
+    {id: "ruled", label: "Ruled out", ic: "shield-check", count: R.length, render: ruled},
+    {id: "precedents", label: "Precedents", ic: "books", count: P.length, render: precedents},
+    {id: "engagement", label: "Engagement", ic: "file-text", render: engagement}
+  ];
+  var nav = document.getElementById("nav"), view = document.getElementById("view");
+  VIEWS.forEach(function (v) {
+    nav.appendChild(h("a", {class: "p-nav-item", href: "#" + v.id, "data-v": v.id}, [icon(v.ic), h("span", {text: v.label}),
+      v.count != null ? h("span", {class: "count", text: String(v.count)}) : null]));
+  });
+  function route() {
+    var id = (location.hash || "#overview").slice(1);
+    var v = VIEWS.filter(function (x) { return x.id === id; })[0] || VIEWS[0];
+    Array.prototype.forEach.call(nav.children, function (a) { a.setAttribute("aria-current", a.getAttribute("data-v") === v.id ? "page" : "false"); });
+    view.innerHTML = "";
+    v.render(view);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+
+  function head(title, line, right) {
+    return h("div", {class: "page-head"}, [h("div", {}, [h("h2", {text: title}), line ? h("p", {text: line}) : null]), right || null]);
+  }
+
+  function overview(root) {
+    root.appendChild(head("Overview", d.summary));
+    var sub = F.filter(function (x) { return x.submittable; }).length;
+    var notes = {critical: "theft or permanent freeze", high: "temporary freeze, yield theft", medium: "griefing, broken promises", low: "everything else"};
+    var k = h("div", {class: "kpis"});
+    ["critical", "high", "medium", "low"].forEach(function (s) {
+      k.appendChild(h("div", {class: "p-card kpi"}, [h("div", {class: "lbl"}, [h("span", {class: "dot", style: "background:" + SEVC[s]}), s.charAt(0).toUpperCase() + s.slice(1)]),
+        h("div", {class: "val", text: String(sevCount(s))}), h("hr"), h("div", {class: "note", text: notes[s]})]));
+    });
+    k.appendChild(h("div", {class: "p-card kpi"}, [h("div", {class: "lbl"}, [h("span", {class: "dot", style: "background:var(--p-green)"}), "Submittable"]),
+      h("div", {class: "val", text: String(sub)}), h("hr"), h("div", {class: "note", text: "in scope, not known, proven"})]));
+    root.appendChild(k);
+
+    var c = verdictCount("confirmed"), r = verdictCount("ruled out"), o = verdictCount("open"), n = verdictCount("n/a");
+    var pct = function (x) { return (x / TOTAL * 100) + "%"; };
+    root.appendChild(h("div", {class: "strip"}, [
+      h("div", {}, [h("span", {class: "k", text: "Precedents covered"}), h("span", {class: "v", text: P.length + " / " + TOTAL}),
+        h("div", {class: "bar", "aria-hidden": "true"}, [h("span", {style: "width:" + pct(c) + ";background:var(--p-red)"}), h("span", {style: "width:" + pct(r) + ";background:var(--p-green)"}),
+          h("span", {style: "width:" + pct(o) + ";background:var(--p-amber)"}), h("span", {style: "width:" + pct(n) + ";background:var(--p-fg-4)"})])]),
+      h("div", {}, [h("span", {class: "k", text: "Confirmed"}), h("span", {class: "v", text: String(c)})]),
+      h("div", {}, [h("span", {class: "k", text: "Ruled out"}), h("span", {class: "v", text: String(r)})]),
+      h("div", {}, [h("span", {class: "k", text: "Open"}), h("span", {class: "v", text: String(o)})]),
+      h("div", {}, [h("span", {class: "k", text: "Not applicable"}), h("span", {class: "v", text: String(n)})])
+    ]));
+    root.appendChild(findingsCard(F.slice().sort(bySev).slice(0, 5), "Top findings"));
+  }
+  function bySev(a, b) { return SEV.indexOf(a.severity) - SEV.indexOf(b.severity); }
+
+  function findingsCard(rows, title) {
+    var card = h("section", {class: "p-card"}, [h("div", {class: "p-card-head"}, [h("span", {text: title}), h("span", {class: "num", text: rows.length + " shown"})])]);
+    if (!rows.length) { card.appendChild(empty("bug-beetle", "No confirmed findings", "Nothing in this hunt has a passing exploit test yet.")); return card; }
+    var tb = h("tbody");
+    rows.forEach(function (x) {
+      var tr = h("tr", {class: "click", tabindex: "0", "aria-label": "Open " + x.id + " " + x.title}, [
+        h("td", {class: "pin"}, [h("div", {class: "l1", text: x.title}), h("div", {class: "l2 mono", text: x.id})]),
+        h("td", {}, [badge(x.severity, SEVB[x.severity] || "b-grey")]),
+        h("td", {}, [h("div", {class: "code", text: x.location})]),
+        h("td", {}, [h("div", {class: "l2", text: x.impact})]),
+        h("td", {class: "end"}, [x.submittable ? badge("Submittable", "b-green") : badge("Not submittable", "b-grey")])
+      ]);
+      tr.addEventListener("click", function () { openDrawer(x, tr); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDrawer(x, tr); } });
+      tb.appendChild(tr);
+    });
+    card.appendChild(h("div", {class: "tablebox"}, [h("table", {}, [h("thead", {}, [h("tr", {}, [h("th", {class: "pin", text: "Finding"}), h("th", {text: "Severity"}),
+      h("th", {text: "Where"}), h("th", {text: "Impact"}), h("th", {class: "end", text: "Status"})])]), tb])]));
+    return card;
+  }
+
+  var sevFilter = "all";
+  function findings(root) {
+    var chips = h("div", {class: "chips"});
+    ["all"].concat(SEV).forEach(function (s) {
+      var n = s === "all" ? F.length : sevCount(s);
+      if (s !== "all" && !n) return;
+      chips.appendChild(h("button", {class: "p-chip", type: "button", "aria-pressed": String(s === sevFilter), on: {click: function () { sevFilter = s; route(); }}},
+        [s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1), h("span", {class: "num", text: String(n)})]));
+    });
+    root.appendChild(head("Findings", "Each one has a Foundry test that shows the attack working on the hunted commit. Click a row for the full write-up."));
+    root.appendChild(chips);
+    root.appendChild(findingsCard(F.filter(function (x) { return sevFilter === "all" || x.severity === sevFilter; }).sort(bySev), "Confirmed findings"));
+  }
+
+  function simpleTable(rows, cols, emptyArgs, title) {
+    var card = h("section", {class: "p-card"}, [h("div", {class: "p-card-head"}, [h("span", {text: title}), h("span", {class: "num", text: rows.length + " total"})])]);
+    if (!rows.length) { card.appendChild(empty.apply(null, emptyArgs)); return card; }
+    card.appendChild(h("div", {class: "tablebox"}, [h("table", {}, [
+      h("thead", {}, [h("tr", {}, cols.map(function (c) { return h("th", {class: c.cls || "", text: c.label}); }))]),
+      h("tbody", {}, rows.map(function (r) { return h("tr", {}, cols.map(function (c) { return h("td", {class: c.cls || ""}, [c.cell(r)]); })); }))])]));
+    return card;
+  }
+  function openLeads(root) {
+    root.appendChild(head("Open leads", "Ideas that look real but lack proof. Each says what would settle it."));
+    root.appendChild(simpleTable(O, [
+      {label: "Lead", cls: "pin", cell: function (r) { return h("div", {}, [h("div", {class: "l1", text: r.title}), h("div", {class: "l2 mono", text: r.id})]); }},
+      {label: "What would prove it", cell: function (r) { return h("div", {text: r.missing}); }},
+      {label: "Status", cls: "end", cell: function () { return badge("Open", "b-amber"); }}
+    ], ["magnifying-glass", "No open leads", "Every idea was either proven or ruled out."], "Open leads"));
+  }
+  function ruled(root) {
+    root.appendChild(head("Ruled out", "Attacks that were tried and fail, with the line or test that stops them."));
+    root.appendChild(simpleTable(R, [
+      {label: "Idea", cls: "pin", cell: function (r) { return h("div", {}, [h("div", {class: "l1", text: r.title}), h("div", {class: "l2 mono", text: r.id})]); }},
+      {label: "Why it fails", cell: function (r) { return h("div", {text: r.reason}); }},
+      {label: "Status", cls: "end", cell: function () { return badge("Ruled out", "b-green"); }}
+    ], ["shield-check", "Nothing ruled out yet", "Ideas that fail are listed here with their reason."], "Ruled out"));
+  }
+  var pFilter = "all";
+  function precedents(root) {
+    root.appendChild(head("Precedents", "142 real hacks and audit findings. Each gets one verdict for this target."));
+    var chips = h("div", {class: "chips"});
+    [["all", "All"], ["confirmed", "Confirmed"], ["open", "Open"], ["ruled out", "Ruled out"], ["n/a", "Not applicable"]].forEach(function (p) {
+      chips.appendChild(h("button", {class: "p-chip", type: "button", "aria-pressed": String(pFilter === p[0]), on: {click: function () { pFilter = p[0]; route(); }}},
+        [p[1], h("span", {class: "num", text: String(p[0] === "all" ? P.length : verdictCount(p[0]))})]));
+    });
+    root.appendChild(chips);
+    root.appendChild(simpleTable(P.filter(function (x) { return pFilter === "all" || x.verdict === pFilter; }), [
+      {label: "Precedent", cls: "pin", cell: function (r) { return h("div", {class: "l1 mono", text: r.id}); }},
+      {label: "Evidence", cell: function (r) { return h("div", {text: r.note}); }},
+      {label: "Verdict", cls: "end", cell: function (r) { return badge(r.verdict, VERB[r.verdict] || "b-grey"); }}
+    ], ["books", "No precedents in this view", "Pick another filter, or run the precedent sweep."], "Coverage · " + P.length + " of " + TOTAL));
+  }
+  function engagement(root) {
+    root.appendChild(head("Engagement", "What was hunted and under which rules. Checked before any code was read."));
+    var rows = [["Target", d.target], ["Repo", ext(d.repo)], ["Commit", h("span", {class: "mono", text: d.commit})], ["Date", d.date],
+      ["Programme", ext(G.url, G.name || "No programme")], ["In scope", G.scope], ["Out of scope", G.outOfScope], ["Payout table", G.payout],
+      ["Submission rules", G.rules], ["Deadline", G.deadline || "None"]];
+    root.appendChild(h("section", {class: "p-card"}, [h("div", {class: "p-card-head", text: "Engagement card"}),
+      h("dl", {class: "dl"}, rows.map(function (r) { return h("div", {}, [h("dt", {text: r[0]}), h("dd", {}, [typeof r[1] === "string" || r[1] == null ? (r[1] || "—") : r[1]])]); }))]));
+  }
+
+  /* drawer */
+  var lastFocus = null;
+  function closeDrawer() {
+    var root = document.getElementById("drawerRoot");
+    root.innerHTML = "";
+    document.removeEventListener("keydown", escClose);
+    if (lastFocus) lastFocus.focus();
+  }
+  function escClose(e) { if (e.key === "Escape") closeDrawer(); }
+  function openDrawer(x, from) {
+    lastFocus = from;
+    var root = document.getElementById("drawerRoot");
+    var closeBtn = h("button", {class: "p-btn p-btn-icon", type: "button", "aria-label": "Close", on: {click: closeDrawer}}, [icon("x")]);
+    function sec(t, kids) { return h("section", {class: "d-sec"}, [h("h4", {text: t})].concat(kids)); }
+    var dr = h("div", {class: "p-drawer", role: "dialog", "aria-modal": "true", "aria-labelledby": "dTitle"}, [
+      h("div", {class: "d-head"}, [h("div", {style: "display:grid;gap:8px;flex:1;min-width:0"}, [
+        h("div", {style: "display:flex;gap:8px;flex-wrap:wrap"}, [badge(x.severity, SEVB[x.severity] || "b-grey"), x.submittable ? badge("Submittable", "b-green") : badge("Not submittable", "b-grey"), h("span", {class: "mono", style: "color:var(--p-fg-4);font-size:12px", text: x.id})]),
+        h("h3", {id: "dTitle", text: x.title})]), closeBtn]),
+      h("div", {class: "d-body"}, [
+        sec("Where", [h("div", {class: "code", text: x.location})]),
+        sec("Root cause", [h("p", {text: x.rootCause})]),
+        sec("Attack", [h("ol", {}, (x.steps || []).map(function (s) { return h("li", {text: s}); }))]),
+        sec("Impact", [h("p", {text: x.impact})]),
+        sec("Proof test", [h("div", {class: "code", text: x.poc})]),
+        sec("Suggested fix", [h("p", {text: x.fix})]),
+        x.note ? sec("Note", [h("p", {text: x.note})]) : null
+      ])
+    ]);
+    root.innerHTML = "";
+    root.appendChild(h("div", {class: "p-scrim", on: {click: closeDrawer}}));
+    root.appendChild(dr);
+    document.addEventListener("keydown", escClose);
+    closeBtn.focus();
+  }
+
+  route();
+})();
+</script>
+</body>
+</html>

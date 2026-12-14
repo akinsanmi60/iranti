@@ -1,0 +1,85 @@
+IRANTI LICENCE v1.0
+Source-available. Free to use. Not open source.
+
+Copyright (c) 2026 @AkinAkinsanmi. All rights reserved.
+
+================================================================================
+WHAT YOU MAY DO
+================================================================================
+
+You are granted a worldwide, royalty-free, non-exclusive licence to:
+
+  1. INSTALL and USE this work, for any purpose, including commercially. You may
+     use it to hunt paid bug bounties and audit contests, in paid security work,
+     and inside a company, and you keep everything you earn by doing so.
+
+  2. MODIFY your own copy, and keep those modifications private.
+
+  3. QUOTE short extracts with attribution, for teaching, review or discussion.
+
+No fee is payable. No registration is required.
+
+================================================================================
+WHAT YOU MAY NOT DO
+================================================================================
+
+Without prior written permission from the copyright holder, you may NOT:
+
+  1. REDISTRIBUTE the work, or any substantial part of it, by any means. This
+     includes republishing it, mirroring it, re-uploading it to another
+     repository, marketplace or registry, or bundling it into another product,
+     tool, skill, plugin or dataset.
+
+  2. SELL, licence, rent, or charge for access to the work or any substantial
+     part of it, whether alone or as part of something else.
+
+  3. REMOVE OR ALTER the copyright notices, this licence, or NOTICE.md in any
+     copy you hold.
+
+  4. PRESENT IT AS YOUR OWN, or publish a derivative under a different name in a
+     way that obscures its origin.
+
+  5. USE IT AS TRAINING DATA for any machine learning or artificial intelligence
+     model, or include it in any corpus assembled for that purpose.
+
+Using the work to do security research is expressly permitted. Repackaging the
+work itself as a product is not.
+
+================================================================================
+NOTES
+================================================================================
+
+NOT OPEN SOURCE. This licence does not meet the Open Source Definition, because
+it restricts redistribution. Do not label it as open source.
+
+THIRD-PARTY MATERIAL. The method's workflow shape is adapted from Strix, licensed
+under the Apache License, Version 2.0 — see NOTICE.md, which must be kept with
+the work. No Strix source code is included.
+
+The precedent libraries cite publicly published audit reports, advisories,
+post-mortems and pull requests. Those sources remain the property of their
+authors and are referenced, not reproduced. The compilation, analysis, attack-step
+reconstruction, vulnerable-pattern generalisation and target-check questions are
+the original work of the copyright holder.
+
+report/template.html links to, but does not bundle, Google Fonts (SIL Open Font
+License) and Phosphor Icons (MIT).
+
+================================================================================
+NO WARRANTY
+================================================================================
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN
+CONNECTION WITH THE WORK OR ITS USE.
+
+THIS IS NOT AN AUTHORISATION TO TEST. The work is a research and testing aid. It
+grants no permission to test, attack or access any system. You are solely
+responsible for obtaining authorisation before testing any target, for staying
+within a programme's published scope, and for complying with all applicable law.
+
+================================================================================
+
+Permission beyond this licence: contact the copyright holder.

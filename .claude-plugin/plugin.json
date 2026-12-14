@@ -1,0 +1,25 @@
+{
+  "name": "iranti",
+  "displayName": "Iranti",
+  "version": "1.0.0",
+  "description": "Smart-contract bug hunting across EVM, TRON, Solana and TON. 142 real-world attack precedents, one hypothesis per attack class, and a finding only counts when a local exploit test proves it. Never touches a live network.",
+  "author": {
+    "name": "@AkinAkinsanmi",
+    "url": "https://x.com/AkinAkinsanmi"
+  },
+  "license": "LicenseRef-iranti",
+  "keywords": [
+    "security",
+    "smart-contracts",
+    "solidity",
+    "bug-bounty",
+    "audit",
+    "foundry",
+    "evm",
+    "tron",
+    "solana",
+    "ton",
+    "account-abstraction",
+    "passkey"
+  ]
+}

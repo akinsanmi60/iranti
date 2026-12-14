@@ -1,0 +1,114 @@
+---
+name: iranti
+description: Use when asked to hunt for bugs in a smart-contract codebase on any supported chain (EVM, TRON, Solana or TON) — your own code, an open-source repo, a bug bounty programme on Immunefi / HackenProof / Cantina, or an audit contest on Sherlock / Cantina — or when someone says "/iranti", "go hunting", "find bugs in X". Proves every finding with a local exploit test, checks 142 real-world precedents, and writes a report page opened locally in the browser (never published). Never touches a live network.
+---
+
+# Iranti
+
+Copyright (c) 2026 @AkinAkinsanmi. Free to use, including commercially. Not open source — see LICENSE.
+
+A standalone bug-hunting method for smart contracts. It works on any repo, on any
+supported chain. It finds bugs by attacking the code the way a real attacker would,
+and it counts a bug only when a test proves it.
+
+Method adapted from Strix (Apache-2.0, see `NOTICE.md`): recon, one hypothesis per
+attack class, an exploit attempt, a reproducible proof. **No third-party skills,
+plugins or scanners are installed.** Reading other projects' text is fine.
+
+## Chains and toolchains
+
+| Chain family | Languages | Test tool | Chain reference |
+|---|---|---|---|
+| EVM (Ethereum, L2s, sidechains) | Solidity, Vyper | Foundry | `references/chains/evm.md` |
+| TRON / TVM | Solidity | Foundry (TVM differences applied by hand) | `references/chains/tron.md` |
+| Solana / SVM | Rust, Anchor | `cargo test` / `anchor test` / LiteSVM | `references/chains/solana.md` |
+| TON | FunC, Tact | the target's own sandbox harness | `references/chains/ton.md` |
+
+The precedent libraries are written in EVM terms. Each chain file ends with a
+mapping table that translates the precedent classes into that chain's equivalents.
+**Never mark a precedent "n/a" because it looks EVM-only — translate it first.**
+
+## Step 0: rules of engagement (always first, never skip)
+
+Read `references/rules-of-engagement.md` and fill in the **engagement card** before touching code:
+
+| Field | Value |
+|---|---|
+| Target | repo URL + exact commit |
+| Chain(s) | which chains it is deployed to, and which chain file(s) apply |
+| Programme | bounty/contest link, or "own code", or "open source, no programme" |
+| In scope | contracts/files the programme pays for (copy from the programme page) |
+| Out of scope | listed exclusions and known issues |
+| Payout table | severities and amounts, as published |
+| Submission rules | where, format, PoC requirements, KYC, disclosure rules |
+| Deadline | contest end date, if any |
+
+- If the programme page cannot be read, stop and ask for it. Never guess scope.
+- If there is no programme, the hunt is learning or private disclosure only. Never ask a project for money it did not offer.
+- A target you do not own is never deployed to, called, or transacted with. Local tests and read-only forks only.
+
+## Step 1: set up the workspace
+
+- Work in a dedicated hunt folder, `<hunts-root>/<target>-<YYYY-MM-DD>/`, never inside one of your own product repos (unless the target **is** that repo, in which case use a detached git worktree in a scratch directory).
+- `git clone` the target at the exact commit. Build it and run the target's own tests first: a hunt on code that doesn't build proves nothing.
+- If an EVM target is Hardhat-only, add a minimal `foundry.toml` beside it, or a Foundry project that imports its sources. Never change the target's source.
+- Put every exploit test in an `iranti/` directory inside the clone's test tree.
+- Forks of live state are allowed for read-only state (EVM: `vm.createSelectFork(rpc, block)`). Pin the block or slot. Use a public RPC; never paste an API key into a test file.
+- Untrusted repo: never run its scripts, install hooks or Makefile targets beyond the build and test commands. Read `package.json` scripts, `Makefile` and `Cargo.toml` build scripts before any install command.
+
+## Step 2: recon
+
+1. Read the README, docs, previous audit reports and known-issues list in the repo or programme page. A bug already in a published audit or known-issues list pays nothing.
+2. Map every externally reachable entry point: caller, state changed, money moved, signature or time checks, external calls or messages.
+3. List the assets at risk: tokens, native coin, ownership/roles, signer sets, limits, nonces, allowances, oracle prices, names, fee addresses.
+4. **Note the chain(s) and read the matching file(s) in `references/chains/`.** Chain semantics beat habits from another chain, every time.
+5. Write a one-paragraph threat model: who are the attackers (outsider, user, malicious token, keeper, admin, front-runner, sequencer) and what does each want?
+
+## Step 3: hypotheses
+
+- For each class in `references/attack-classes.md` that the code touches, write one hypothesis per entry point: "an attacker can X by Y".
+- Add the chain-specific classes from the relevant `references/chains/` file.
+- **Precedents (every run):** go through every entry in the four `references/precedents-*.md` files (142 IDs: W-01..W-35, U-01..U-32, P-01..P-40, D-01..D-35). Each entry ends with a **Target check** — apply that question to this target, translated through the chain mapping table where needed.
+- Each precedent gets exactly one verdict: **confirmed** (exploit test passes), **ruled out** (the line or test that stops it), **open** (what proof is missing), or **n/a** (the feature it needs doesn't exist, named).
+- Rank hypotheses by (likely payout × likelihood) and attack the top ones first. In a contest with a deadline, stop the precedent sweep at the deadline minus one day and write up.
+
+## Step 4: exploit
+
+- Write one test per hypothesis in the clone's `iranti/` test directory. Name it `test_<Severity>_<ShortName>`.
+- The test shows the attack **succeeding** on the current code and asserts the damage (balance stolen, funds locked, invariant broken). Log the amounts.
+- Use fuzzing where inputs are large (Foundry: `--fuzz-runs 10000`+; Rust: `proptest`), and invariant/stateful handlers acting as the attacker.
+- A test that only shows "this looks odd" is not a finding. Keep going or mark it open.
+
+## Step 5: confirm and grade
+
+- Re-run each confirmed test on a clean build (EVM: `forge clean && forge test --match-path '**/iranti/**'`; Solana: `cargo clean && cargo test`).
+- Grade with the **programme's** severity table, not your own. Without one, use Immunefi's v2.3 classification (Critical: direct theft or permanent freezing of funds; High: theft of unclaimed yield, temporary freezing; Medium: griefing, contract fails to deliver promised returns; Low: everything else).
+- Check scope and known issues again. Out-of-scope or known = drop it from the submission list (keep it in the report as "not submittable").
+- Be honest about preconditions. A bug that needs an admin to be malicious is usually out of scope or Low.
+
+## Step 6: report (markdown + local page)
+
+1. Write `REPORT.md` in the workspace root:
+   - heading `Bug hunt — <target> — <commit> — <date>`;
+   - the engagement card;
+   - **findings** (severity, title, file:line, root cause, attack steps, impact in money or control, PoC test path, suggested fix, submittable yes/no);
+   - **ruled out** (each with its reason), **open** (each with what would close it);
+   - **precedent coverage** table, one row per ID, 142 rows (count them).
+2. Save this hunt's data as `report.json` in the workspace root (shape documented in `report/template.html`, `"example": false`). It is the permanent record. Then copy `report/template.html` to the workspace as `report.html` and replace **only** the JSON inside `<script type="application/json" id="report-data">` with the contents of `report.json`, writing every `<` as `&lt;` so code in a finding cannot close the script tag. Never put secrets, emails or personal details in it.
+3. **Local view only: never publish the report as an Artifact or upload it anywhere.** Open it from disk: `start "" "<workspace>\report.html"` (PowerShell: `Start-Process "<path>"`). Give the full path. Re-hunts of the same target overwrite the same file.
+4. For each submittable finding, also write `submissions/<ID>.md` in the programme's format (title, severity, description, impact, PoC steps, the full test file inline, fix). **You submit, never the agent.**
+
+## Step 7: hand back
+
+Report in plain words: what was hunted, how many findings by severity, which are
+submittable and roughly what the programme pays for each, the full local path of
+`report.html`, and what to do next. Never claim a payout; programmes decide.
+
+## Never
+
+- Deploy, broadcast, sign or send on any network, or call a live contract with a state-changing transaction.
+- Test against a programme's live deployment, even "harmlessly". Fork locally instead.
+- Disclose a finding publicly, or to anyone except through the programme's channel.
+- Submit on someone else's behalf, or use their accounts.
+- Copy a public PoC into a test; write your own (the precedent PoCs show the shape only).
+- Install third-party tools beyond the chain's standard toolchain and the target's own pinned dependencies.
