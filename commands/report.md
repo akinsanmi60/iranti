@@ -1,0 +1,33 @@
+---
+description: Step 6 — write REPORT.md, report.json and the local report.html for a finished hunt.
+argument-hint: [workspace path]
+---
+
+Write up the hunt in: **$ARGUMENTS**
+
+Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
+
+1. `REPORT.md` in the workspace root, containing the engagement card, the
+   findings (severity, title, `file:line`, root cause, attack steps, impact in
+   money or control, PoC test path, suggested fix, submittable yes/no), the
+   ruled-out items each with its reason, the open leads each with what would
+   close them, and the **142-row precedent coverage table**.
+2. `report.json` — the permanent record. Shape is documented in
+   `${CLAUDE_PLUGIN_ROOT}/skills/iranti/report/template.html`, with
+   `"example": false`.
+3. Copy that template to the workspace as `report.html` and replace **only** the
+   JSON inside `<script type="application/json" id="report-data">`, writing every
+   `<` as `&lt;` so code in a finding cannot close the script tag.
+4. `submissions/<ID>.md` for each submittable finding, in the programme's own
+   format, with the full test file inline.
+
+Then open it locally: `start "" "<workspace>\report.html"`.
+
+**Never publish the report** — not as an artifact, not to any host. It is read
+from disk. Never put secrets, emails or personal details in it.
+
+**Never claim a payout.** Programmes decide. State what is submittable and what
+the published table pays for that severity, nothing more.
+
+An empty report is a real result. If 142 precedents came back ruled out or n/a,
+say so plainly — that is a successful hunt on solid code, not a failed one.

@@ -233,6 +233,33 @@ for md in list(SKILL.rglob("*.md")) + [ROOT / "README.md"]:
             broken.append(f"{md.relative_to(ROOT)} -> {target}")
 check("no broken relative links", not broken, "; ".join(broken[:5]))
 
+
+# ---------------------------------------------------------------- commands
+section("Slash commands")
+
+cmd_dir = ROOT / "commands"
+check("commands/ exists", cmd_dir.exists())
+cmds = sorted(cmd_dir.glob("*.md")) if cmd_dir.exists() else []
+check("at least one command", len(cmds) > 0, f"found {len(cmds)}")
+
+bad_paths = []
+for c in cmds:
+    body = c.read_text(encoding="utf-8")
+    check(f"commands/{c.name} has frontmatter", body.startswith("---"))
+    fmc = body.split("---", 2)[1] if body.count("---") >= 2 else ""
+    check(
+        f"commands/{c.name} has a description",
+        any(l.startswith("description:") for l in fmc.splitlines()),
+    )
+    # every ${CLAUDE_PLUGIN_ROOT}/... path a command names must exist
+    for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s`)]+)", body):
+        ref = ref.rstrip(".,")
+        if "<" in ref or "*" in ref:
+            continue  # placeholder like chains/<chain>.md
+        if not (ROOT / ref).exists():
+            bad_paths.append(f"{c.name} -> {ref}")
+check("every CLAUDE_PLUGIN_ROOT path in a command resolves", not bad_paths, "; ".join(bad_paths[:5]))
+
 # ----------------------------------------------------------------- summary
 print("\n" + "=" * 60)
 if failures:

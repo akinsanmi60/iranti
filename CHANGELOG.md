@@ -7,7 +7,14 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
-- `tests/validate.py` — 54 structural checks covering the manifests, SKILL.md
+- **Slash commands** (`commands/`): `/iranti:hunt` for the whole method, plus
+  `/iranti:scope`, `/iranti:recon`, `/iranti:sweep` and `/iranti:report` to run
+  any single step. Each one names the reference files it needs.
+- `tests/verify_citations.py` — resolves every cited source in the precedent
+  libraries and reports dead links, separating genuine rot (404/410, dead host)
+  from sites that merely refuse automated clients (401/403/429). Runs weekly in
+  CI rather than on every push, so an external site flaking never blocks a merge.
+- `tests/validate.py` — 67 structural checks covering the manifests, SKILL.md
   frontmatter, all 142 precedent ids, cross-reference resolution, chain
   references, the report template payload, licence files and internal links.
 - `examples/` — a rendered example report, so the output can be seen before

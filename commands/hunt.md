@@ -1,0 +1,30 @@
+---
+description: Run a full Iranti hunt end to end — scope, recon, the 142-precedent sweep, exploit attempts, grading and the report.
+argument-hint: <repo url or local path> [commit]
+---
+
+Run the complete Iranti method against: **$ARGUMENTS**
+
+Follow `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md` in order, all seven steps.
+Do not skip a step, and do not reorder them — step 0 exists because an
+out-of-scope finding pays nothing and a live test voids a bounty.
+
+Read these as you go:
+
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/rules-of-engagement.md` — first, always
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/attack-classes.md`
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/chains/<chain>.md` — for every chain the target ships to
+- the four `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/precedents-*.md` libraries
+
+Hard rules for this run:
+
+1. **Never touch a live network.** No deploy, no broadcast, no state-changing call. Local tests and read-only pinned forks only.
+2. **A finding needs a passing exploit test** that shows the attack succeeding and asserts the damage. "This looks odd" is an open lead, not a finding.
+3. **All 142 precedents get an explicit verdict** — confirmed, ruled out, open, or n/a. Never leave one blank, and never mark one n/a for looking EVM-only without translating it through the chain mapping table first.
+4. **You do not submit.** Write the submission files; the human sends them.
+
+If the programme page cannot be read, stop and ask for it rather than guessing
+scope.
+
+Finish by reporting, in plain words: what was hunted, findings by severity,
+which are submittable, and the full local path to `report.html`.

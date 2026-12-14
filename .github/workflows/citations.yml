@@ -1,0 +1,43 @@
+name: citations
+
+# Link rot is silent: an entry keeps looking authoritative long after its
+# source has gone. This runs on a schedule rather than on every push, because
+# external sites flake and that should never block a merge.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    name: Verify cited sources still resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check citations
+        id: check
+        run: python tests/verify_citations.py --workers 8 --timeout 20 --json citations.json
+        continue-on-error: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: citations-report
+          path: citations.json
+          if-no-files-found: ignore
+
+      - name: Fail if any citation is dead
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::One or more cited sources returned 404/410 or no longer resolve."
+          echo "Download the citations-report artifact for the full list."
+          exit 1

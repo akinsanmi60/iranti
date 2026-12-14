@@ -40,6 +40,18 @@ Iranti does three things differently:
    disclosure terms are filled in first — because an out-of-scope finding pays nothing,
    and a live test voids the bounty entirely.
 
+## Commands
+
+Run the whole method, or any step on its own.
+
+| Command | Step | What it does |
+|---|---|---|
+| `/iranti:hunt <target>` | all | The full workflow, end to end |
+| `/iranti:scope <programme>` | 0 | Reads the rules, fills the engagement card. Refuses to guess scope |
+| `/iranti:recon [target]` | 1–2 | Clones, builds, maps the attack surface, writes the threat model |
+| `/iranti:sweep [W\|U\|P\|D]` | 3 | Puts all 142 precedents to the target, one explicit verdict each |
+| `/iranti:report [workspace]` | 6 | Writes `REPORT.md`, `report.json` and the local `report.html` |
+
 ## See the output first
 
 Open [`examples/report.html`](examples/report.html) to see what a finished hunt
@@ -61,7 +73,9 @@ precedent coverage table. Sample data, clearly badged.
 | `references/chains/` | Per-chain semantics: `evm.md`, `tron.md`, `solana.md`, `ton.md` |
 | `report/template.html` | The local report page. Opened from disk, never published |
 | `examples/` | A rendered example report — see the output before installing |
-| `tests/validate.py` | 54 structural checks: all 142 ids, manifests, frontmatter, links |
+| `commands/` | Slash commands for the whole method or any single step |
+| `tests/validate.py` | 67 structural checks: all 142 ids, manifests, commands, links |
+| `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 
 ## Where it is deepest
 
