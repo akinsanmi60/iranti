@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/social-preview.png" alt="Iranti — your agent has never seen a hack. Iranti remembers 142." width="100%">
+<img src="assets/social-preview.png" alt="A timeline of real smart-contract incidents from 2017 to 2026, each dot sized by its loss, with arcs joining the ones that share a root cause: Parity to Nomad (uninitialised implementation), Ronin to UPCX (key or delegation left live), Transit to LI.FI (router holds the approvals). Headline: the same root causes, for a decade." width="100%">
 
 # Iranti
 

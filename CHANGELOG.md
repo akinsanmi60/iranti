@@ -23,6 +23,15 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for submitting a new precedent.
 - `CHANGELOG.md`.
 
+### Changed
+- **New social preview.** `assets/social-preview.png` is now a timeline of the
+  library's own incidents, positioned by date and sized by loss, with arcs
+  joining the ones that repeat a root cause — Parity (2017) to Nomad (2022),
+  Ronin (2022) to UPCX (2025), Transit (2022) to LI.FI (2024). Wormhole is the
+  one dashed ring: the single entry here that was caught before anyone lost
+  money. `assets/social-preview.py` generates it, so the image can be rebuilt
+  when the library grows; the old `assets/social-preview.html` is retired.
+
 ### Fixed
 - Repaired the ten dead citations the new verifier found. Six now point at a
   Wayback snapshot of the original page (Ackee's Rhinestone adapter summary in
