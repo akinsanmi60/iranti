@@ -55,11 +55,12 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 ### U-04 Wormhole: uninitialized UUPS implementation after a bugfix reverted initialization ($10M bounty)
 
 - Source: https://immunefi.com/blog/bug-fix-reviews/wormhole-uninitialized-proxy-bugfix-review/ ; https://www.theblock.co/post/148085/wormhole-pays-record-10-million-bug-bounty | Reported and patched 24 Feb 2022 | No loss ($10M bounty) | Severity: Critical
-- Root cause: The Ethereum core bridge implementation behind a UUPS proxy had been initialized, but a later bugfix upgrade reverted that initialization. That left the implementation open to the U-03 initialize-then-selfdestruct attack, which could have locked bridge funds.
-- Attack steps:
-  1. Call the initializer on the implementation and set attacker-controlled guardian/owner state.
-  2. Use the implementation's upgrade path with a delegatecall to a selfdestruct contract.
-  3. The proxy is bricked and funds are locked. (Steps 1–2 follow the U-03 pattern; Wormhole-specific function names are unverified.)
+- Root cause: The Ethereum core bridge implementation behind a UUPS proxy, at `0x736d2a394f7810c17b3c6fed017d5bc7d60c077d`, "was uninitialized after a previous bugfix had reverted the original initialization" — so an attacker could pass their own Guardian set and proceed with the upgrade as a Guardian they controlled. Immunefi's bug-fix review read in full, 2026-12-14.
+- Attack steps (function names taken from Immunefi's review, not inferred):
+  1. Call `initialize()` on the bare implementation to install an attacker-controlled Guardian set.
+  2. As a now-valid Guardian, call `submitContractUpgrade(bytes _vm)` — `_vm` being the multi-sig Guardian message naming the contract to upgrade to. Every safety check passes, because the attacker is a legitimate Guardian.
+  3. `submitContractUpgrade` calls `upgradeImplementation()`, which `DELEGATECALL`s `initialize()` on the attacker's implementation. That `initialize()` contains `SELFDESTRUCT`, destroying the implementation in the proxy's context.
+  4. The proxy is bricked and bridge funds are locked. Patched before exploitation; Wormhole paid a $10M bounty, a record at the time.
 - Vulnerable pattern: Upgrade scripts that deploy a new implementation but do not initialize or disable it. "Fix" upgrades that change initializer state layout or flags.
 - Target check: After every upgrade (including hotfixes), does the target's deploy script assert that the new implementation's initializer is disabled? Does the target have a post-upgrade test that calls `initialize()` on the bare implementation and expects a revert?
 - PoC available: none
@@ -322,7 +323,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 - Attack steps:
   1. Obtain the admin key.
   2. Upgrade via ProxyAdmin to a malicious implementation.
-  3. Call `withdrawByAdmin`-style function (name unverified) on three management accounts.
+  3. Call `withdrawByAdmin` on the management accounts. Halborn names the function exactly: "the attacker executed the `withdrawByAdmin` function that was built into the smart contract", draining 18.4M UPC across multiple management accounts.
 - Vulnerable pattern: Single-key ProxyAdmin owner. Admin withdraw functions on accounts that hold user/treasury funds.
 - Target check: Does the target claim to have no upgrade or admin-withdraw path? Finding one anyway is Critical. Where a fee or treasury address is a multisig, check its permissions (P-29).
 - PoC available: none
@@ -334,7 +335,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 - Attack steps:
   1. Submit malicious BIP-18 (transfer everything to attacker) and wait 24h.
   2. Flash-loan, deposit to gain ~70% Stalk, `emergencyCommit` in the same transaction.
-  3. Repay the flash loan and keep ~$76M profit (unverified).
+  3. Repay the flash loan in the same transaction and keep the proceeds. Immunefi's analysis puts the attacker's actual take at "around $77m worth of non-Bean assets", noting "the rest was successfully burned by the protocol's team" — so the headline $181–182M figure is the hole in the protocol, not the attacker's net. The flash loans were $1bn of DAI/USDC/USDT from Aave, ~$32m of BEAN from Uniswap V2 and ~$12m of LUSD from SushiSwap.
 - Vulnerable pattern: Execution delay shorter than detection time. Voting power without snapshot. Governance able to delegatecall arbitrary init code.
 - Target check: If the target ever add governance or "owner = DAO", does upgrade execution have a timelock longer than the target's monitoring and response time? Today, with silent owner upgrades, is there any delay at all?
 - PoC available: `src/test/2022-04/Beanstalk_exp.sol`
