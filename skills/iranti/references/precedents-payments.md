@@ -242,7 +242,7 @@ Legend: "Target check" is a question to put to the target's contracts (smart wal
 
 ### P-26 Homoglyphs, zero-width characters and normalization (ENSIP-15)
 
-- Source: https://discuss.ens.domains/t/zero-width-characters-pose-a-security-risk-and-existential-threat-to-ens/476 (17 Apr 2021); ENSIP-15 bug bounty https://github.com/adraffy/ensip-15/blob/master/bug-bounty-program.md (dead link as of 2026-11-26) ; SEAL guidance https://frameworks.securityalliance.org/ens/name-handling-normalization.html ; ENS audit-competition medium finding (validators accept homoglyphs and bidi or control characters): https://immunefi.com/audit-competition/audit-competition-ens/scope/ | Severity: Medium (design)
+- Source: https://discuss.ens.domains/t/zero-width-characters-pose-a-security-risk-and-existential-threat-to-ens/476 (17 Apr 2021); ENSIP-15 normalisation spec https://docs.ens.domains/ensip/15/ (the `adraffy/ensip-15` bug-bounty-program.md file is gone; the repo itself is still at https://github.com/adraffy/ensip-15) ; SEAL guidance https://frameworks.securityalliance.org/ens/name-handling-normalization.html ; ENS audit-competition medium finding (validators accept homoglyphs and bidi or control characters): https://immunefi.com/audit-competition/audit-competition-ens/scope/ | Severity: Medium (design)
 - Root cause: Names with invisible (ZWJ/ZWNJ) or confusable characters render identically to legitimate names. ENS cannot revoke them because it has no admin. Spoofs of vitalik.eth, visa.eth and others were registered.
 - Attack steps: 1. Register `alice` + U+200C, or Cyrillic "а". 2. Share it. 3. Payer resolves the spoof and pays the attacker.
 - Vulnerable pattern: the registry accepts any UTF-8 bytes; normalization done only in the UI; on-chain and off-chain normalization differ.
@@ -260,7 +260,7 @@ Legend: "Target check" is a question to put to the target's contracts (smart wal
 
 ### P-28 Expired-name re-registration (dropcatching) — payments to stale names
 
-- Source: "Panning for gold.eth: Understanding and Analyzing ENS Domain Dropcatching" (IMC 2024) https://www.securitee.org/files/ens_domains_imc2024.pdf ; ENS support https://support.ens.domains/en/articles/12313070-recover-your-eth-name-after-a-wallet-hack (dead link as of 2026-11-26) | Date: 2024 | Loss: per paper, 241K of 3.1M names were re-registered after expiry, with an average ~$4,700 mistakenly sent to new owners (per search summary of the paper; the PDF was not fully read)
+- Source: "Panning for gold.eth: Understanding and Analyzing ENS Domain Dropcatching" (IMC 2024) https://www.securitee.org/files/ens_domains_imc2024.pdf ; ENS `.eth` registrar docs on expiry and the grace period https://docs.ens.domains/registry/eth/ (the support article on recovering a name after a wallet hack has been withdrawn and is not archived) | Date: 2024 | Loss: per paper, 241K of 3.1M names were re-registered after expiry, with an average ~$4,700 mistakenly sent to new owners (per search summary of the paper; the PDF was not fully read)
 - Root cause: Names expire and anyone can re-register them. Payers and integrations keep resolving the name and pay the new owner. Old address records or approvals can linger.
 - Attack steps: 1. Watch for expiring names that receive payments. 2. Register at expiry. 3. Set address to attacker. 4. Receive incoming payments.
 - Vulnerable pattern: expiry with no grace period or premium; resolver records not cleared on re-registration; clients caching name→address.

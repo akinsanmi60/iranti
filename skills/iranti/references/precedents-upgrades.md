@@ -14,7 +14,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-01 Parity multisig #1: re-callable `initWallet` via library fallback (July 2017)
 
-- Source: https://hjklvfr.github.io/dn-institute/attacks/posts/2017-07-18-Parity (dead link as of 2026-11-26) ; https://medium.com/@raulk/the-latest-ethereum-hack-a-500-word-postmortem-and-summary-7db6c166cb71 | 19 Jul 2017 | Loss ~$34M (ETH)
+- Source: http://web.archive.org/web/20231217095011/https://www.parity.io/blog/the-multi-sig-hack-a-postmortem/ (Parity's own postmortem, archived; parity.io now redirects it to the blog index) ; https://medium.com/@raulk/the-latest-ethereum-hack-a-500-word-postmortem-and-summary-7db6c166cb71 | 19 Jul 2017 | Loss ~$34M (ETH)
 - Root cause: Wallet stubs forwarded any unknown call via `delegatecall` to a shared WalletLibrary. The library's `initWallet` (which sets owners) was public and had no "already initialized" check, so anyone could re-initialize a live wallet and become its owner.
 - Attack steps:
   1. Call victim wallet with `initWallet([attacker], 1, ...)`. The fallback delegatecalls it into the library in the wallet's storage context.
@@ -27,7 +27,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-02 Parity multisig #2: library contract initialized by a stranger, then self-destructed (Nov 2017)
 
-- Source: https://medium.com/paritytech/a-postmortem-on-the-parity-multi-sig-library-self-destruct-63daca3a4cf7 ; https://hackernoon.com/parity-wallet-hack-2-electric-boogaloo-e493f2365303 ; https://hjklvfr.github.io/dn-institute/attacks/posts/2017-11-06-Parity (dead link as of 2026-11-26) | 6 Nov 2017 | ~513k ETH frozen (reported $150M–$280M)
+- Source: https://medium.com/paritytech/a-postmortem-on-the-parity-multi-sig-library-self-destruct-63daca3a4cf7 ; https://hackernoon.com/parity-wallet-hack-2-electric-boogaloo-e493f2365303 ; https://github.com/openethereum/parity-ethereum/issues/6995 (the "anyone can kill your contract" issue filed the day of the freeze) | 6 Nov 2017 | ~513k ETH frozen (reported $150M–$280M)
 - Root cause: The redeployed WalletLibrary was itself never initialized. Anyone could call `initWallet` on the library directly, become its owner, then call `kill` (selfdestruct). Every wallet stub that delegatecalled to that library lost its code path, and funds were frozen permanently.
 - Attack steps:
   1. Call `initWallet` on the library address itself and become its owner.
@@ -246,7 +246,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-20 Role-admin misconfiguration lets deployer self-grant upgrade rights (Immunefi attackathon findings)
 
-- Source: https://reports.immunefi.com/plume-or-attackathon/50713-sc-high-deployer-s-default-admin-role-enables-self-grant-of-upgrader-role-bypassing-implementa ; https://reports.immunefi.com/plume-or-attackathon/50784-sc-high-any-arc-token-creator-can-upgrade-the-implementation ; https://reports.immunefi.com/zerolend/29175-sc-insight-granting-default_admin_role-to-the-deployer-in-... | 2024–2025 | Severity: High (Plume), Insight (Zerolend)
+- Source: https://reports.immunefi.com/plume-or-attackathon/50713-sc-high-deployer-s-default-admin-role-enables-self-grant-of-upgrader-role-bypassing-implementa ; https://reports.immunefi.com/plume-or-attackathon/50784-sc-high-any-arc-token-creator-can-upgrade-the-implementation ; https://reports.immunefi.com/zerolend (ZeroLend report 29175, "Granting DEFAULT_ADMIN_ROLE to the deployer in the constructor", Insight, 9 Mar 2024; its own page has been withdrawn, so this links the programme index) | 2024–2025 | Severity: High (Plume), Insight (Zerolend)
 - Root cause: `DEFAULT_ADMIN_ROLE` is the admin of `UPGRADER_ROLE` by default. Granting it to the deployer or token creator lets them `grantRole(UPGRADER_ROLE, self)` and bypass an implementation whitelist meant to constrain upgrades. In the 50784 report, factory-created token creators ended up with upgrade rights over their own token's proxy (per title; details unverified).
 - Attack steps:
   1. Holder of `DEFAULT_ADMIN_ROLE` calls `grantRole(UPGRADER_ROLE, self)`.
@@ -341,7 +341,7 @@ Chain note: these precedents are all EVM. Where a target check depends on opcode
 
 ### U-28 Tornado Cash governance: metamorphic proposal swapped after approval (May 2023)
 
-- Source: https://www.coinbase.com/blog/exploiting-governance-with-metamorphic-proposals ; https://rekt.news/tornado-gov-rekt ; https://www.halborn.com/blog/post/explained-the-tornado-cash-hack-may-2023 | 13–20 May 2023 | ~483k TORN (~$2.2M) drained, plus governance takeover
+- Source: http://web.archive.org/web/20240914012230/https://www.coinbase.com/blog/exploiting-governance-with-metamorphic-proposals (archived; the live page returns 404 as of 2026-12-14) ; https://rekt.news/tornado-gov-rekt ; https://www.halborn.com/blog/post/explained-the-tornado-cash-hack-may-2023 | 13–20 May 2023 | ~483k TORN (~$2.2M) drained, plus governance takeover
 - Root cause: Governance approved a proposal by address. The proposal contract was deployed by a CREATE2-deployed deployer, and both had a self-destruct path (`emergencyStop`). After the vote passed, the attacker destroyed both, redeployed the deployer at the same CREATE2 address, and used CREATE with the same nonce to put different code at the approved proposal address. Executing that code granted 1.2M fake votes.
 - Attack steps:
   1. Deploy deployer via CREATE2 (fixed salt), which CREATE-deploys a benign-looking proposal.

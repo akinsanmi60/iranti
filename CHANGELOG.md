@@ -23,6 +23,20 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for submitting a new precedent.
 - `CHANGELOG.md`.
 
+### Fixed
+- Repaired the ten dead citations the new verifier found. Six now point at a
+  Wayback snapshot of the original page (Ackee's Rhinestone adapter summary in
+  D-08, the ConsenSys DoS best-practices page in D-26, Cantina's ERC-4337
+  write-up in D-28 and D-30, Parity's own July-2017 postmortem in U-01, and
+  Coinbase's metamorphic-proposals post in U-28). Four are re-pointed at a live
+  primary source: the OWASP Smart Contract Top 10 index (D-26), the ENSIP-15
+  normalisation spec on `docs.ens.domains` (P-26), the `.eth` registrar docs on
+  expiry and the grace period (P-28), and the `openethereum/parity-ethereum`
+  issue filed the day of the November-2017 freeze (U-02). Where a page is gone
+  with no archive — the withdrawn ENS support article in P-28 and Immunefi
+  report 29175 in U-20 — the entry says so instead of carrying a broken link.
+  The verifier now reports `dead 0` across 251 citations.
+
 ## [1.0.0] — 2026-12-14
 
 First release.

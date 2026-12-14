@@ -171,8 +171,8 @@ How to read this file:
 ### D-08 Safe7579 Launchpad: wallet deployment can be front-run and taken over (Rhinestone adapter)
 
 - **Source:**
-  - https://ackee.xyz/blog/rhinestone-erc-7579-safe-adapter-audit-summary/ (dead link as of 2026-11-26)
-  - Ackee Blockchain, 2024. The summary says there were 28 findings, the most severe Critical. The page returned 404 when I fetched it, so the wording comes from a search snippet (unverified).
+  - http://web.archive.org/web/20260724215452/https://ackee.xyz/blog/rhinestone-erc-7579-safe-adapter-audit-summary/ (archived; the live page returns 404 as of 2026-12-14)
+  - Ackee Blockchain, 2024. The summary says there were 28 findings, the most severe Critical. The live page returned 404 when I fetched it, so the wording comes from a search snippet plus the archived copy (unverified against the original).
 - **Root cause (unverified detail):** The Launchpad deployment flow let an attacker front-run the Safe deployment and become the controller of wallets created through it. The initialisation parameters were not bound to the deterministic address or to the user's signature.
 - **Attack steps:**
   1. The user's deployment or first UserOp is visible.
@@ -493,8 +493,8 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
 - **Sources:**
   - https://blocksec.com/blog/how-akutar-nft-loses-34-m-usd
   - https://halborn.com/explained-the-akutars-nft-incident-april-2022
-  - https://consensys.github.io/smart-contract-best-practices/attacks/denial-of-service (dead link as of 2026-11-26)
-  - https://scs.owasp.org/sctop10/SC10-DenialOfService (dead link as of 2026-11-26)
+  - http://web.archive.org/web/20250209182829/https://consensys.github.io/smart-contract-best-practices/attacks/denial-of-service/ (archived; the live page returns 404 as of 2026-12-14)
+  - https://owasp.org/projects/smart-contract-top-10 (OWASP Smart Contract Top 10; the per-item `scs.owasp.org/sctop10/SC10-DenialOfService` page is gone as of 2026-12-14)
 - **Date / loss:** Akutars, 22 Apr 2022: 11,539 ETH (about $34M) locked forever. King of the Ether, 2016: payouts failed silently.
 - **Root cause:**
   - Akutars:
@@ -547,7 +547,7 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
 
 - **Sources:**
   - https://medium.com/code4rena/smart-account-security-69b544c0da86
-  - https://cantina.xyz/blog/erc-4337-security-bundlers-paymasters-signatures (dead link as of 2026-11-26)
+  - http://web.archive.org/web/20260521194147/https://cantina.xyz/blog/erc-4337-security-bundlers-paymasters-signatures (archived; the live page returns 404 as of 2026-12-14)
   - https://evmresearch.io/vulnerability-patterns/ERC-4337+counterfactual+wallet+takeover+occurs+when+factory+CREATE2+salt+does+not+depend+on+the+initial+owner+credentials+allowing+attacker+pre-deployment (secondary; says this was a High in Code4rena Biconomy — unverified)
   - Wintermute: https://slowmist.medium.com/slowmist-key-to-the-theft-of-20-million-op-tokens-transaction-replay-490baaf45f26 and https://rekt.news/wintermute-rekt
 - **Date / loss:**
@@ -603,7 +603,7 @@ Directly relevant: if the target's wallet or router has any "execute arbitrary c
 ### D-30 Nonce griefing and signature consumption by third parties
 
 - **Sources:**
-  - https://cantina.xyz/blog/erc-4337-security-bundlers-paymasters-signatures (dead link as of 2026-11-26)
+  - http://web.archive.org/web/20260521194147/https://cantina.xyz/blog/erc-4337-security-bundlers-paymasters-signatures (archived; the live page returns 404 as of 2026-12-14)
   - https://eips.ethereum.org/EIPS/eip-2612
   - Related findings: D-05 and D-23.
 - **Date:** 2023–24 (pattern).
