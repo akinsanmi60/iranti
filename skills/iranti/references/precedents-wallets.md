@@ -56,7 +56,7 @@ Sections:
 
 ### W-04 P-256 signature malleability (high-s) — precompile and NIST verify accept both s and n−s
 
-- Source: https://hackmd.io/@3uGN6yZhRLWqNJalNI1kig/B1OOHduWxe (quotes an OpenZeppelin finding on Mantle's `p256Verify`), https://github.com/base/webauthn-sol/blob/main/src/WebAuthn.sol (`s > n/2` guard), https://github.com/daimo-eth/p256-verifier (`verifySignatureAllowMalleability`) | 2023–2025 | Severity: OZ finding on Mantle, level not captured (unverified)
+- Source: https://hackmd.io/@3uGN6yZhRLWqNJalNI1kig/B1OOHduWxe (quotes an OpenZeppelin finding on Mantle's `p256Verify`), https://github.com/base/webauthn-sol/blob/main/src/WebAuthn.sol , https://github.com/daimo-eth/p256-verifier (`verifySignatureAllowMalleability`) | 2023–2025 | Severity: the OZ finding on Mantle is quoted only through the HackMD note, which does not give its level, so no severity is claimed for it here. The guard itself is verified in source (read 2026-12-14): `WebAuthn.sol` declares `uint256 private constant _P256_N_DIV_2 = FCL_Elliptic_ZZ.n / 2` with the comment "Secp256r1 curve order / 2 used as guard to prevent signature malleability issue", and returns false at `if (webAuthnAuth.s > _P256_N_DIV_2)` before any verification. Its verifier is `address(0x100)` per RIP-7212.
 - Root cause: ECDSA over P-256 accepts `(r, s)` and `(r, n−s)`. RIP-7212 and the raw NIST algorithm skip the low-s check on purpose and leave it to wrapper libraries.
 - Attack steps:
   1. Observe a valid passkey signature `(r, s)` on-chain or in the mempool.
@@ -128,14 +128,14 @@ Sections:
 
 ### W-10 ENS RSAVerify / ModexpPrecompile: no length validation on base / exponent / modulus
 
-- Source: https://vulners.com/code423n4/CODE423N4:2023-04-ENS-FINDINGS-ISSUES-161 | Apr 2023 | Severity: submitted as a Code4rena finding; outcome (unverified)
+- Source: https://vulners.com/code423n4/CODE423N4:2023-04-ENS-FINDINGS-ISSUES-161 ; the contest's published report, https://code4rena.com/reports/2023-04-ens (read 2026-12-14) | contest ran 14–28 Apr 2023, report published 31 Aug 2023 | Severity: **not awarded Medium or High.** The report's own tally is "7 unique vulnerabilities … 0 received a risk rating in the category of HIGH severity and 7 received a risk rating in the category of MEDIUM severity", plus 45 Low/non-critical and 8 gas reports, from 65 wardens over 2,022 lines of Solidity. None of the seven Mediums is this modexp length issue, so submission 161 landed in the Low/QA bucket. Treat it as a hardening observation with a named mechanism, not as a judged vulnerability. Worth noting that the same contest did award **M-06, "validateSignature(...) in EllipticCurve mixes up Jacobian and projective coordinates"** — a curve-arithmetic bug in the same ENS cryptography surface.
 - Root cause: `rsarecover` passes `S, E, N` straight to `ModexpPrecompile.modexp` with no checks on lengths. Large declared lengths can overflow memory sizing or exhaust gas.
 - Attack steps:
   1. Supply a key or signature with huge length fields.
   2. Modexp input building overflows, or the call runs out of gas, so verification reverts or misbehaves (DoS).
 - Vulnerable pattern: assembly building `abi.encodePacked(len(b), len(e), len(m), b, e, m)` for 0x05 without bounds; no `sig.length == modulus.length`.
 - Target check: Does the target enforce `signature.length == modulus.length`, fixed allowed modulus sizes (2048/3072/4096), small bounded exponent length, and check modexp `success` (TVM energy)?
-- PoC available: in the C4 issue (unverified).
+- PoC available: the submission itself is on vulners; the published contest report does not reproduce it, since the issue was not written up among the Mediums. Assume you write your own.
 
 ## C. Smart-wallet audits and incidents
 
