@@ -1,6 +1,7 @@
 ---
 title: Architecture
 description: The step-to-file map, the precedent entry format, the four-verdict model, the report pipeline, and the decisions behind them.
+source: docs/architecture.md
 ---
 
 How Iranti is put together, and why.
@@ -68,7 +69,7 @@ depends on each of them:
 **Target check** is the load-bearing field. A precedent that only described what
 happened to someone else would be trivia; the question is what makes it
 testable against code that has never seen that bug. All 132 of them are
-published in [`docs/checks.md`](/checks).
+published in [`docs/checks.md`](/precedents).
 
 Ten ids are cross-references — the same incident sits in two libraries, so the
 id is kept and points at the full entry. `validate.py` checks every one of them

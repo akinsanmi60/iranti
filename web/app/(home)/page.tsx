@@ -1,375 +1,359 @@
 import Link from 'next/link';
-import { Timeline } from '@/components/timeline';
-import { Words } from '@/components/words';
-import { Reveal } from '@/components/reveal';
 import { CheckSearch } from '@/components/check-search';
+import { CopyButton } from '@/components/copy-button';
+import { ExampleSection } from '@/components/example-section';
+import { FeatureCards } from '@/components/feature-cards';
+import { Gallery } from '@/components/gallery';
 import { Install } from '@/components/install';
-import { entries, totals, yearsCovered } from '@/lib/library';
-import { repoUrl } from '@/lib/shared';
+import { Reveal } from '@/components/reveal';
+import { SiteNav } from '@/components/site-nav';
+import { Words } from '@/components/words';
+import { byId, entries, example, libraries, totals } from '@/lib/library';
+import { blobUrl, installCommands } from '@/lib/shared';
 
-const ARCS = [
-  {
-    span: '2017 → 2022',
-    cause: 'Uninitialised implementation',
-    from: 'Parity’s wallet library was never initialised. A stranger claimed it, called kill, and froze ~513k ETH.',
-    to: 'Nomad’s upgrade initialised the trusted root to 0x00, and every message validated. $190M, five years later.',
-  },
-  {
-    span: '2022 → 2025',
-    cause: 'Key or delegation left live',
-    from: 'Ronin still honoured an Axie DAO allowlist granted months earlier for a traffic spike. Nobody revoked it. $620M.',
-    to: 'UPCX’s withdrawByAdmin stayed reachable from one compromised key. $70M.',
-  },
-  {
-    span: '2022 → 2024',
-    cause: 'Router holds the approvals',
-    from: 'Transit Swap executed caller-supplied swap data, so the router called transferFrom on its own users.',
-    to: 'LI.FI shipped a facet without the validation the others had, five days before it was drained.',
-  },
+/** U-05 is the specimen: Nomad repeated Parity's mistake five years later. */
+const SPECIMEN = byId('U-05');
+
+const FAQ: [string, React.ReactNode][] = [
+  [
+    'What is Iranti?',
+    <>
+      A security skill for AI coding agents. It gives your agent{' '}
+      {totals.precedents} cited smart-contract incidents and {totals.checks}{' '}
+      questions to put to a codebase, then holds it to one rule: no finding
+      without a passing exploit test.
+    </>,
+  ],
+  [
+    'Is it free?',
+    <>
+      Yes, including commercially — hunt paid bounties with it and keep
+      everything you earn. It is source-available rather than open source: you
+      may not redistribute it, sell it, or use it as training data.
+    </>,
+  ],
+  [
+    'What does it need?',
+    <>
+      Your chain&rsquo;s own test tool: Foundry for EVM and TRON,{' '}
+      <code className="ir-mono text-[0.92em]">cargo</code> or Anchor for Solana,
+      the target&rsquo;s sandbox for TON. No API keys, no scanner, nothing
+      installed from third parties.
+    </>,
+  ],
+  [
+    'How do I use it after installing?',
+    <>
+      Point your agent at a target and say <em>go hunting</em>. It reads the
+      programme rules first and stops to ask rather than guessing scope — then
+      recon, one hypothesis per attack class, an exploit attempt, a proof.
+    </>,
+  ],
+  [
+    'Where do the precedents come from?',
+    <>
+      Audit reports, postmortems and disclosed incidents, each record carrying
+      its own links. Every link is re-resolved weekly in CI, which reports
+      genuine rot separately from sites that merely refuse automated clients.
+    </>,
+  ],
+  [
+    'Does it touch the live network?',
+    <>
+      Never. Local tests and read-only pinned forks only. A target you do not
+      own is never deployed to or transacted with.
+    </>,
+  ],
+  [
+    'Does it submit for me?',
+    <>
+      No. It writes the report and stops. You read it, you decide, you submit —
+      which is also the only way the words in it stay yours.
+    </>,
+  ],
+  [
+    'What if it cannot prove something?',
+    <>
+      It is handed back as open, with the missing proof named — like{' '}
+      {example.open.id} in the example above. Open candidates never reach the
+      report: that sample hunt ended with {example.findingCount} written up and{' '}
+      {example.openCount} held back.
+    </>,
+  ],
 ];
 
-const VERDICTS = [
-  ['confirmed', 'an exploit test passes', 'the test path'],
-  ['ruled out', 'the code stops it', 'the line or test that stops it'],
-  ['open', 'might be real, not proven', 'precisely what proof is missing'],
-  ['n/a', 'the feature it needs is absent', 'the named feature'],
+/* Each of these is a clause of LICENSE, in its own words.
+
+   "Modify your own copy" rather than "fork it": the licence grants modifying
+   a copy you hold and keeping those changes private, and forbids
+   redistribution. A fork on a public host is redistribution, so inviting one
+   on the summary would have told readers they may do the one thing the
+   licence names first among the things they may not. */
+const CAN = [
+  'Use it commercially',
+  'Hunt paid bounties',
+  'Keep your earnings',
+  'Modify your own copy',
 ];
 
-const IN_SCOPE = [
-  ['Bug bounty', 'Immunefi, HackenProof, Cantina — in-scope assets, local forks'],
-  ['Audit contests', 'Sherlock, Cantina, inside the window'],
-  ['Your own contracts', 'any repo you own, including pre-deployment'],
-  ['Languages', 'Solidity, Vyper, Rust/Anchor, FunC, Tact'],
-];
-
-const OUT_SCOPE = [
-  ['Off-chain infrastructure', 'the web app, API, RPC, CI/CD, cloud, admin panels'],
-  ['Key management and opsec', 'how signers hold keys — a code tool cannot see that'],
-  ['Formal verification', 'it writes exploit tests; it never proves a bug absent'],
-  ['Economic and MEV modelling', 'entry points yes, market simulation no'],
-  ['Automated scanning', 'no automated analysis at all; it does not run itself'],
-  ['Submission automation', 'you hold the account, you submit'],
-];
-
-const CHAINS = [
-  ['EVM', 'Foundry', 'Native — the library is written in its terms'],
-  ['TRON / TVM', 'Foundry', 'Verified on-chain, Nov 2026'],
-  ['Solana / SVM', 'cargo / anchor', 'Attack-class taxonomy, not individually sourced'],
-  ['TON', 'target’s sandbox', 'Taxonomy, least verified — confirm before relying on it'],
-];
+const CANNOT = ['Redistribute it', 'Sell or repackage it', 'Use it as AI training data'];
 
 export default function HomePage() {
   return (
-    <main className="ir">
-      {/* ------------------------------------------------------------ hero */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div
-          aria-hidden
-          className="ir-glow pointer-events-none absolute left-1/2 top-[-28%] h-[560px]
-            w-[900px] -translate-x-1/2 rounded-full opacity-60 blur-[90px]"
-          style={{
-            background:
-              'radial-gradient(closest-side, rgba(224,163,62,0.22), rgba(224,163,62,0))',
-          }}
-        />
+    <main>
+      {/* ------------------------------------------------------- 3.1 hero */}
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden className="ir-sky" />
+        <div aria-hidden className="ir-sun" />
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pt-20 pb-16 sm:pt-28">
-          <p className="ir-rise ir-ink text-dim" style={{ ['--d' as string]: 40 }}>
-            ìrántí — Yoruba: memory
-          </p>
-
-          <h1 className="mt-4 text-[clamp(2.1rem,6.4vw,4.2rem)] font-bold leading-[1.04] tracking-[-0.035em] text-bone">
-            <Words lines={['Your agent has never', 'seen a hack.']} />
-          </h1>
-
-          <p
-            className="ir-rise mt-6 max-w-2xl text-lg leading-relaxed text-dim"
-            style={{ ['--d' as string]: 430 }}
-          >
-            Iranti remembers {totals.precedents}. Every one cited, every one carrying
-            the question to put to your code — and nothing counts as a finding until
-            an exploit test passes.
-          </p>
-
-          <div
-            className="ir-rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-            style={{ ['--d' as string]: 530 }}
-          >
-            <Link
-              href="/docs"
-              className="rounded-full bg-bone px-5 py-2.5 text-center font-semibold
-                text-ground transition-opacity hover:opacity-90"
-            >
-              Read the method
-            </Link>
-            <Link
-              href="/precedents"
-              className="rounded-full border border-line px-5 py-2.5 text-center
-                font-semibold text-bone transition-colors hover:border-amber hover:text-amber"
-            >
-              Browse all {totals.precedents} →
-            </Link>
-            <span className="ir-mono text-xs text-faint sm:ml-2">
-              EVM · TRON · SOLANA · TON
-            </span>
+        <div className="relative mx-auto w-full max-w-[var(--ir-measure)] px-[clamp(1rem,4vw,2.5rem)] pt-5 pb-20">
+          {/* The hero's nav sits on the sky, so it takes the dark variant. */}
+          <div className="ir-drop">
+            <SiteNav variant="dark" />
           </div>
 
-          <div className="mt-12">
-            <Timeline />
-            <p className="mt-2 text-center text-sm text-dim">
-              <span className="text-bone">The same root causes, for a decade.</span>{' '}
-              Every dot is a real incident in the library, placed by its date and sized
-              by its loss.
+          <div className="mx-auto mt-14 max-w-[var(--ir-content)] text-center sm:mt-20">
+            <h1 className="ir-display text-[clamp(44px,6vw,84px)] text-ir-lt">
+              <Words lines={['Your agent has never', 'seen a hack.']} />
+            </h1>
+
+            <p
+              className="ir-rise mx-auto mt-7 max-w-[560px] text-[17px] leading-[1.6] text-ir-lt/82"
+              style={{ ['--d' as string]: 700 }}
+            >
+              {/* The reference writes "142" into the sentence. The count is
+                  computed, so it is read from the library here instead: the
+                  copy cannot drift from the catalogue it describes. */}
+              Iranti gives your agent a memory of {totals.precedents} real
+              smart-contract hacks, each cited, and a question to put to your
+              code for every one. Nothing is a finding until an exploit test
+              passes.
             </p>
+
+            <div
+              className="ir-rise mt-9 flex flex-wrap items-center justify-center gap-3"
+              style={{ ['--d' as string]: 800 }}
+            >
+              {/* Solid dk, as the reference has it. At dk/60 the sky showed
+                  through and the chip read as a brown smudge rather than a
+                  terminal sitting on the sky. */}
+              <div className="ir-mono flex h-[50px] min-w-0 max-w-full items-center gap-2 rounded-xl bg-ir-dk pl-4 pr-1.5 text-[13px] text-ir-lt/85 ring-1 ring-inset ring-ir-lt/12">
+                <span className="select-none text-ir-glow">$</span>
+                <span className="ir-scroll-x min-w-0 overflow-x-auto whitespace-nowrap">
+                  {installCommands[0]}
+                </span>
+                <CopyButton
+                  text={installCommands.join('\n')}
+                  label="Copy the install commands"
+                  className="grid size-10 shrink-0 place-items-center rounded-lg text-ir-lt/60 transition-colors hover:bg-ir-lt/10 hover:text-ir-lt"
+                />
+              </div>
+
+              <Link
+                href="/docs"
+                className="flex h-[50px] items-center rounded-xl bg-ir-lt px-5 text-[14px] font-semibold text-ir-dk transition-opacity hover:opacity-90"
+              >
+                Read the method →
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-16">
+            <Gallery example={example} record={SPECIMEN} />
           </div>
         </div>
       </section>
 
-      {/* -------------------------------------------------- the three arcs */}
-      <Section
-        eyebrow="Why a memory"
-        title="An agent that has never seen Parity will write Nomad."
-        lead="These are not similar bugs. They are the same bug, years apart, in codebases
-          written by people who had every reason to know better."
-      >
-        <div className="grid gap-5 md:grid-cols-3">
-          {ARCS.map((a, i) => (
-            <Reveal
-              key={a.cause}
-              delay={i * 90}
-              className="rounded-2xl border border-line bg-raise p-6"
-            >
-              <div className="ir-mono text-xs text-amber">{a.span}</div>
-              <h3 className="mt-2 text-lg font-semibold text-bone">{a.cause}</h3>
-              <p className="mt-4 text-[15px] leading-relaxed text-dim">{a.from}</p>
-              <p className="mt-3 border-t border-line pt-3 text-[15px] leading-relaxed text-dim">
-                {a.to}
-              </p>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
+      {/* --------------------------------------------------- 3.3 features */}
+      <section className="mx-auto w-full max-w-[var(--ir-content)] px-[clamp(1rem,4vw,2.5rem)] py-16">
+        <Reveal className="mx-auto max-w-[36rem] text-center">
+          <h2 className="ir-display text-[clamp(2rem,4vw,2.75rem)] text-ir-fg">
+            How your agent works with Iranti
+          </h2>
+          <p className="mt-4 text-[15px] leading-relaxed text-ir-dim">
+            Four steps, in this order. Each one is shown with what it actually
+            produces, taken from the repo rather than written for this page.
+          </p>
+        </Reveal>
 
-      {/* ------------------------------------------------------ live search */}
-      <Section
-        eyebrow="Try it here"
-        title="Ask it what it would ask you."
-        lead={`All ${totals.checks} checks, searchable right now. No install, no signup —
-          type what your contract does and read the questions back.`}
-        bordered
-      >
+        <Reveal delay={60} className="mt-12">
+          <FeatureCards />
+        </Reveal>
+      </section>
+
+      {/* ---------------------------------------------------- 3.4 example */}
+      <Reveal>
+        <ExampleSection />
+      </Reveal>
+
+      {/* ---------------------------------------------------- 3.5 install */}
+      <section className="mx-auto w-full max-w-[var(--ir-content)] px-[clamp(1rem,4vw,2.5rem)] py-16">
+        <Reveal className="mx-auto max-w-[36rem] text-center">
+          {/* The design heads this section with the product name and goes
+              straight into the card — each route carries its own one-line
+              instruction, so a lead paragraph here would say it twice. */}
+          <h2 className="ir-display text-[clamp(2rem,4vw,2.75rem)] text-ir-fg">
+            Install Iranti
+          </h2>
+        </Reveal>
+
+        <Reveal delay={60} className="mt-8">
+          <Install />
+        </Reveal>
+      </section>
+
+      {/* --------------------------------------------------- 3.6 showcase */}
+      <section className="mx-auto w-full max-w-[var(--ir-measure)] px-[clamp(1rem,4vw,2.5rem)] py-16">
         <Reveal>
-          <CheckSearch entries={entries} />
-        </Reveal>
-      </Section>
+          {/* No bottom padding: the window below meets the panel's bottom
+              edge, so it reads as rising out of the dark rather than lying on
+              it. That is the whole trick of this panel. */}
+          <div className="relative isolate mx-auto max-w-[var(--ir-w-panel)] overflow-hidden rounded-ir-showcase bg-ir-dk px-[clamp(1.25rem,4vw,2.75rem)] pt-[clamp(1.75rem,4vw,2.75rem)] text-ir-lt">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -z-10"
+              style={{
+                background:
+                  'radial-gradient(ellipse 80% 50% at 85% 0%, rgb(var(--ir-horizon)), rgb(var(--ir-dk)) 60%)',
+              }}
+            />
+            <div
+              aria-hidden
+              className="ir-footer-ember pointer-events-none -z-10"
+              style={{ bottom: '-220px', width: '900px', height: '360px' }}
+            />
 
-      {/* ---------------------------------------------------- the refusals */}
-      <Section
-        eyebrow="What it refuses to do"
-        title="The difference is what it throws away."
-        lead="Noise gets accounts banned. Three rules do most of the work of keeping it
-          out, and none of them is optional."
-      >
-        <div className="grid gap-5 md:grid-cols-3">
-          {[
-            [
-              'No finding without a passing test',
-              '“This looks odd” is not a finding. The test must show the attack succeeding on the current code and assert the damage — balance stolen, funds locked, invariant broken.',
-            ],
-            [
-              'Scope before code',
-              'The programme’s rules, payout table and known-issues list are filled in first. If the page can’t be read, it stops and asks rather than guessing. An out-of-scope finding pays nothing.',
-            ],
-            [
-              'You submit, never the agent',
-              'It writes the submission in the programme’s format and stops. The person who carries the risk of a bad report is the person who reads it.',
-            ],
-          ].map(([title, body], i) => (
-            <Reveal key={title} delay={i * 90} className="border-t border-amber/40 pt-5">
-              <h3 className="text-lg font-semibold text-bone">{title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-dim">{body}</p>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* ------------------------------------------------------- verdicts */}
-      <Section
-        eyebrow="The sweep"
-        title={`${totals.precedents} precedents. One verdict each. No blanks.`}
-        lead="Both ways of saying “no” cost something to write, so neither can be used as
-          a way to move on."
-        bordered
-      >
-        <Reveal className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-line">
-                {['Verdict', 'Means', 'Must carry'].map((h) => (
-                  <th
-                    key={h}
-                    className="ir-mono pb-3 text-[11px] uppercase tracking-[0.12em] text-faint"
+            <div className="relative flex flex-wrap items-end justify-between gap-5">
+              <div className="flex min-w-0 flex-1 basis-[380px] flex-col gap-3">
+                {/* The panel names itself before it speaks: what follows is a
+                    window onto the questions, not another block of copy. */}
+                <span className="flex items-center gap-2 text-[13px] font-bold">
+                  <span
+                    aria-hidden
+                    className="ir-mono grid size-6 place-items-center rounded-[7px] bg-ir-lt/10 text-[11px]"
                   >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {VERDICTS.map(([v, means, carry]) => (
-                <tr key={v} className="border-b border-line/60">
-                  <td className="py-4 pr-6 font-semibold text-amber">{v}</td>
-                  <td className="py-4 pr-6 text-dim">{means}</td>
-                  <td className="py-4 text-dim">{carry}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Reveal>
-      </Section>
+                    ?
+                  </span>
+                  Questions
+                </span>
 
-      {/* ---------------------------------------------------------- scope */}
-      <Section
-        eyebrow="Scope"
-        title="What it is for, and what it is not."
-        lead="The right-hand column is a design decision, not an omission. Better to read
-          it here than to find out mid-contest."
-      >
-        <div className="grid gap-5 md:grid-cols-2">
-          <Reveal className="rounded-2xl border border-line bg-raise p-6">
-            <h3 className="ir-mono text-[11px] uppercase tracking-[0.14em] text-amber">
-              In scope
-            </h3>
-            <dl className="mt-4 space-y-4">
-              {IN_SCOPE.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="font-semibold text-bone">{k}</dt>
-                  <dd className="text-[15px] text-dim">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-          <Reveal delay={80} className="rounded-2xl border border-line p-6">
-            <h3 className="ir-mono text-[11px] uppercase tracking-[0.14em] text-faint">
-              Out of scope — by design
-            </h3>
-            <dl className="mt-4 space-y-4">
-              {OUT_SCOPE.map(([k, v]) => (
-                <div key={k}>
-                  <dt className="font-semibold text-bone">{k}</dt>
-                  <dd className="text-[15px] text-dim">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
-      </Section>
+                <h2 className="ir-display text-[clamp(30px,3.4vw,42px)] leading-[1.05] text-ir-lt">
+                  Ask it what it would ask you
+                </h2>
 
-      {/* --------------------------------------------------------- chains */}
-      <Section
-        eyebrow="Chain coverage"
-        title="Including how far we would trust it."
-        lead="Precedents are written in EVM terms, and each chain file ends with a mapping
-          table that translates them. The depth is not the same everywhere, so it says so."
-        bordered
-      >
-        <Reveal className="overflow-x-auto">
-          <table className="w-full min-w-[38rem] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-line">
-                {['Chain', 'Test tool', 'Depth'].map((h) => (
-                  <th
-                    key={h}
-                    className="ir-mono pb-3 text-[11px] uppercase tracking-[0.12em] text-faint"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {CHAINS.map(([chain, tool, depth]) => (
-                <tr key={chain} className="border-b border-line/60">
-                  <td className="py-4 pr-6 font-semibold text-bone">{chain}</td>
-                  <td className="ir-mono py-4 pr-6 text-sm text-dim">{tool}</td>
-                  <td className="py-4 text-dim">{depth}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Reveal>
-      </Section>
+                <p className="max-w-[460px] text-[15px] leading-[1.55] text-ir-lt/72">
+                  Type what your contract does and read the questions back. All{' '}
+                  {totals.checks} questions, searched in your browser.
+                </p>
+              </div>
 
-      {/* -------------------------------------------------------- install */}
-      <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-6 py-20">
-          <Reveal className="grid items-center gap-10 md:grid-cols-2">
-            <div>
-              <h2 className="text-3xl font-semibold tracking-tight text-bone">
-                Install it, keep what you earn.
-              </h2>
-              <p className="mt-4 text-[15px] leading-relaxed text-dim">
-                Source-available and free to use, including commercially. Hunt paid
-                bounties with it and keep everything. You may not redistribute it, sell
-                it, or use it as training data.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-4 text-sm">
-                <Link href="/docs/install" className="text-amber underline underline-offset-4">
-                  Other agents and copy install →
+              <div className="flex shrink-0 flex-wrap gap-2.5">
+                <Link
+                  href="/precedents"
+                  className="flex min-h-11 items-center rounded-[10px] bg-ir-lt px-4 text-[13.5px] font-bold text-ir-dk transition-opacity hover:opacity-85"
+                >
+                  Browse the precedents ↗
                 </Link>
-                <a href={repoUrl} className="text-dim underline underline-offset-4">
-                  Source on GitHub →
+                <a
+                  href={blobUrl('docs/checks.md')}
+                  className="flex min-h-11 items-center rounded-[10px] bg-ir-lt/8 px-4 text-[13.5px] font-semibold text-ir-lt shadow-[inset_0_0_0_1px_rgb(var(--ir-lt)/0.16)] transition-colors hover:bg-ir-lt/14"
+                >
+                  Source
                 </a>
               </div>
             </div>
-            <Install />
-          </Reveal>
 
-          <div className="mt-16 flex flex-wrap items-center gap-x-10 gap-y-3 border-t border-line pt-8">
-            {[
-              [totals.precedents, 'precedents, all cited'],
-              [totals.checks, 'questions to ask'],
-              [yearsCovered, 'years of incidents'],
-            ].map(([n, label]) => (
-              <div key={String(label)} className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-bone">{n}</span>
-                <span className="text-sm text-dim">{label}</span>
-              </div>
-            ))}
+            <div className="relative mt-8">
+              {/* More than fits the box on purpose: the results scroll inside
+                  a fixed height now, so the limit is there to cap the work,
+                  not to decide what the reader can reach. */}
+              <CheckSearch entries={entries} libraries={libraries} limit={24} />
+            </div>
           </div>
-        </div>
+        </Reveal>
+      </section>
+
+      {/* -------------------------------------------------------- 3.7 faq */}
+      <section className="mx-auto w-full max-w-[var(--ir-content)] px-[clamp(1rem,4vw,2.5rem)] py-16">
+        <Reveal className="mx-auto max-w-[36rem] text-center">
+          <h2 className="ir-display text-[clamp(2rem,4vw,2.75rem)] text-ir-fg">
+            Common questions
+          </h2>
+        </Reveal>
+
+        <Reveal
+          delay={60}
+          className="ir-card mt-10 grid gap-px overflow-hidden bg-ir-line md:grid-cols-2"
+        >
+          {FAQ.map(([q, a]) => (
+            <div key={q} className="bg-ir-panel px-6 py-6">
+              <h3 className="text-[15px] font-semibold text-ir-fg">{q}</h3>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-ir-dim">{a}</p>
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      {/* ---------------------------------------------------- 3.8 license */}
+      <section className="mx-auto flex w-full max-w-[var(--ir-content)] flex-col items-center gap-3.5 px-[clamp(1rem,4vw,2.5rem)] py-16 text-center">
+        <Reveal className="flex flex-col items-center gap-3.5">
+          <h2 className="ir-display text-[clamp(32px,3.4vw,44px)] text-ir-fg">
+            Free to use. Keep your bounties.
+          </h2>
+
+          {/* The Strix attribution belongs here, not only in NOTICE.md: the
+              Apache-2.0 notice is a condition of using that work, and the same
+              line is where the page says plainly that this is not open
+              source, which LICENSE requires it not be called. */}
+          <p className="text-[15px] text-ir-dim">
+            Source-available, not open source. Workflow shape adapted from Strix
+            (Apache-2.0).
+          </p>
+
+          <a
+            href={blobUrl('LICENSE')}
+            className="mt-1.5 flex min-h-11 items-center rounded-[10px] bg-ir-fg px-[18px] text-[13.5px] font-bold text-ir-bg transition-opacity hover:opacity-85"
+          >
+            Read the license
+          </a>
+        </Reveal>
+
+        <Reveal delay={60} className="w-full">
+          <div className="ir-card flex w-full flex-col gap-3.5 rounded-ir-card p-6 text-left">
+            <span className="text-[14px] font-bold text-ir-fg">You can</span>
+            <ul className="flex flex-wrap gap-2 text-[13px]">
+              {CAN.map((t) => (
+                <li
+                  key={t}
+                  className="flex items-center gap-1.5 rounded-full bg-ir-sunk px-3 py-[7px] text-ir-fg"
+                >
+                  <span aria-hidden className="font-bold text-ir-ok">
+                    ✓
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+
+            <span className="mt-2 text-[14px] font-bold text-ir-fg">
+              You can&rsquo;t
+            </span>
+            <ul className="flex flex-wrap gap-2 text-[13px]">
+              {CANNOT.map((t) => (
+                <li
+                  key={t}
+                  className="flex items-center gap-1.5 rounded-full px-3 py-[7px] text-ir-fg ring-1 ring-inset ring-ir-line-strong"
+                >
+                  <span aria-hidden className="font-bold text-ir-accent">
+                    ✕
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
       </section>
     </main>
-  );
-}
-
-function Section({
-  eyebrow,
-  title,
-  lead,
-  children,
-  bordered,
-}: {
-  eyebrow: string;
-  title: string;
-  lead: string;
-  children: React.ReactNode;
-  bordered?: boolean;
-}) {
-  return (
-    <section className={bordered ? 'border-t border-line bg-raise/30' : ''}>
-      <div className="mx-auto w-full max-w-6xl px-6 py-20">
-        <Reveal className="max-w-2xl">
-          <div className="ir-mono text-[11px] uppercase tracking-[0.16em] text-amber">
-            {eyebrow}
-          </div>
-          <h2 className="mt-3 text-[clamp(1.6rem,3.4vw,2.2rem)] font-semibold leading-tight tracking-tight text-bone">
-            {title}
-          </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-dim">{lead}</p>
-        </Reveal>
-        <div className="mt-10">{children}</div>
-      </div>
-    </section>
   );
 }

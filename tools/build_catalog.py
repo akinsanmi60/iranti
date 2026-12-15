@@ -32,15 +32,23 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REFS = os.path.join(ROOT, "skills", "iranti", "references")
 
+# file, prefix, heading, short, blurb. The short name is for the library
+# cards on the site, where the full heading runs to four lines in a 140px
+# card; it lives here so the site and the docs name the libraries from one
+# place rather than one of them carrying a second set of names.
 LIBS = [
     ("precedents-wallets.md", "W", "Wallets, passkeys and signatures",
+     "Wallets & signatures",
      "Passkey and WebAuthn verifiers, P-256 and RSA, signature malleability, "
      "smart-account validation."),
     ("precedents-upgrades.md", "U", "Upgrades, initialisation and access control",
+     "Upgrades & access",
      "Proxies and implementations, initialisers, factories, role grants, admin keys."),
     ("precedents-payments.md", "P", "Payments, tokens and accounting",
+     "Payments & tokens",
      "Token semantics, fee maths, accounting drift, name registries and resolution."),
     ("precedents-agents.md", "D", "Delegation, limits and agents",
+     "Delegation & agents",
      "Session keys, spending limits, allowances, routers and approvals, "
      "AI-agent incidents."),
 ]
@@ -49,7 +57,10 @@ HEAD = re.compile(r"^### ([WUPD]-\d{2}) (.+)$")
 SECTION = re.compile(r"^## (.+)$")
 URL = re.compile(r"https?://[^\s;,)\]]+")
 XREF = re.compile(r"Same incident as \*\*([WUPD]-\d{2})")
-CHECK = re.compile(r"^-\s*\*{0,2}Target check:?\*{0,2}:?\s*(.*)$")
+# The label is written several ways across the libraries, including
+# "Target check / guard that would have stopped it:". Anything up to the
+# colon is the label, so the question itself is never swallowed into it.
+CHECK = re.compile(r"^-\s*\*{0,2}Target check[^:*]*:?\*{0,2}:?\s*(.*)$")
 STOP = ("- Root cause", "- **Root cause", "- Attack steps", "- **Attack steps")
 
 
@@ -165,18 +176,27 @@ def extract(body):
             else:
                 parts.append(piece)
         check = " · ".join(" ".join(p.split()) for p in parts if p)
+        # Some entries use inline bold as a sub-label ("**Protocol fee
+        # path:**"). The site renders plain text, so the markers would show
+        # up literally; drop them here and every output stays clean.
+        check = check.replace("**", "")
         break
 
-    return {"meta": clip(meta), "urls": urls, "source_text": source_text,
+    # The same markers appear in the meta line ("Date: **1 Dec 2022**") and in
+    # the named-source text, and they reach the page just as literally there.
+    # Stripping at the one place every consumer reads from keeps the markdown,
+    # the JSON and the site in step.
+    return {"meta": clip(meta).replace("**", ""), "urls": urls,
+            "source_text": source_text.replace("**", ""),
             "xref": "", "check": " ".join(check.split())}
 
 
 def load_all():
     data = []
-    for fname, prefix, heading, blurb in LIBS:
+    for fname, prefix, heading, short, blurb in LIBS:
         entries = list(parse(os.path.join(REFS, fname)))
         data.append({"file": fname, "prefix": prefix, "heading": heading,
-                     "blurb": blurb, "entries": entries})
+                     "short": short, "blurb": blurb, "entries": entries})
     return data
 
 
@@ -511,6 +531,192 @@ def build_page(data):
     return PAGE.replace("__DATA__", blob).replace("__TOTAL__", str(len(flat)))
 
 
+def build_cited_from(data):
+    """Which sources the library leans on, counted rather than claimed.
+
+    A domain is counted once per record, not once per link, so a record citing
+    three pages on one site does not make that site look three times as used.
+    The site shows the leader plus the next five; the unique-URL total counts
+    distinct links across the whole library.
+    """
+    from urllib.parse import urlparse
+
+    per_domain = {}
+    urls = set()
+    for lib in data:
+        for e in lib["entries"]:
+            urls.update(e["urls"])
+            seen = set()
+            for u in e["urls"]:
+                host = urlparse(u).netloc.lower()
+                if host.startswith("www."):
+                    host = host[4:]
+                if host:
+                    seen.add(host)
+            for host in seen:
+                per_domain[host] = per_domain.get(host, 0) + 1
+
+    # Count descending, then domain ascending, so the order is stable when two
+    # sources are cited by the same number of records.
+    ranked = sorted(per_domain.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    return {
+        "uniqueSources": len(urls),
+        "featured": {"domain": ranked[0][0], "count": ranked[0][1]},
+        "rest": [{"domain": d, "count": c} for d, c in ranked[1:6]],
+    }
+
+
+# Keep a Changelog: "## [version] — date", then a summary paragraph, then
+# "### Added / Changed / Fixed" lists.
+REL = re.compile(r"^##\s+\[([^\]]+)\]\s*(?:[—-]\s*(.+))?$")
+GROUP = re.compile(r"^###\s+(.+)$")
+# "[1.0.0]: https://…" at the foot of the file defines link targets, not content.
+LINKDEF = re.compile(r"^\[[^\]]+\]:\s*\S+$")
+
+
+def build_changelog():
+    """The changelog as data, parsed from CHANGELOG.md.
+
+    The page is generated like everything else, so a release can never appear
+    on the site without appearing in the repo's own changelog first.
+    """
+    path = os.path.join(ROOT, "CHANGELOG.md")
+    with io.open(path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+
+    releases = []
+    cur = None
+    group = None
+    for ln in lines:
+        m = REL.match(ln)
+        if m:
+            cur = {
+                "version": m.group(1),
+                "date": (m.group(2) or "").strip(),
+                "summary": "",
+                "groups": [],
+                "unreleased": m.group(1).lower() == "unreleased",
+            }
+            releases.append(cur)
+            group = None
+            continue
+        if cur is None:
+            continue
+
+        m = GROUP.match(ln)
+        if m:
+            group = {"name": m.group(1).strip(), "items": [], "note": ""}
+            cur["groups"].append(group)
+            continue
+
+        text = ln.strip()
+        if not text or LINKDEF.match(text):
+            continue
+        if text.startswith("- "):
+            if group is not None:
+                group["items"].append(text[2:].strip())
+            continue
+        # Prose before the first "###" is the release summary. Inside a group,
+        # prose is either the continuation of the bullet above it or — where a
+        # group is written as a paragraph rather than a list — its own note.
+        if group is None:
+            cur["summary"] = (cur["summary"] + " " + text).strip()
+        elif group["items"]:
+            group["items"][-1] += " " + text
+        else:
+            group["note"] = (group["note"] + " " + text).strip()
+
+    # The file's links are repo-relative ("docs/precedents.md"). On the site
+    # they have to reach a route or the blob on GitHub, which is the same
+    # rewrite the docs pages get. Inline bold is dropped: the page derives its
+    # own lead-in from the sentence, so a stray ** would print literally.
+    for r in releases:
+        for g in r["groups"]:
+            g["items"] = [rewrite_links(i.replace("**", ""), "") for i in g["items"]]
+            g["note"] = rewrite_links(g["note"].replace("**", ""), "")
+        r["summary"] = rewrite_links(r["summary"].replace("**", ""), "")
+
+    if not releases:
+        raise SystemExit("CHANGELOG.md produced no releases")
+    missing = [r["version"] for r in releases if not r["summary"]]
+    if missing:
+        raise SystemExit(
+            "every release needs a summary paragraph under its heading; "
+            "missing for: " + ", ".join(missing)
+        )
+    return releases
+
+
+def build_example():
+    """The worked hunt in examples/, reduced to what the site's panels render.
+
+    The site shows a hunt in progress rather than describing one, so the panels
+    read from the same example report the repo ships. It is explicitly an
+    example (`example: true` in the file), and every panel that uses it says so
+    and links back to examples/report.html.
+    """
+    path = os.path.join(ROOT, "examples", "report.json")
+    with io.open(path, encoding="utf-8") as fh:
+        r = json.load(fh)
+
+    if not r.get("example"):
+        raise SystemExit("examples/report.json must carry example: true")
+
+    f = r["findings"][0]
+    counts = {}
+    for p in r["precedents"]:
+        counts[p["verdict"]] = counts.get(p["verdict"], 0) + 1
+
+    o = r["open"][0]
+    ro = r["ruledOut"][0]
+    p_ = r["programme"]
+
+    # The report sheet shows which precedents the finding matches as a row of
+    # ids. They are written into the note as prose ("Matches D-01 and W-04."),
+    # so the ids are pulled out here rather than re-typed in the component —
+    # editing the note cannot leave the sheet showing a precedent that is no
+    # longer named.
+    matches = re.findall(r"\b([WUPD]-\d{2})\b", f.get("note", ""))
+    # An open lead names its precedents the same way, so one rule covers both
+    # and neither card can outlive the note it was read from.
+    open_matches = re.findall(r"\b([WUPD]-\d{2})\b", o.get("note", ""))
+
+    return {
+        "target": r["target"],
+        "commit": r["commit"],
+        # The engagement card is the programme's own terms, read from the
+        # report rather than retold: scope, what is excluded, what it pays and
+        # what it demands of a submission.
+        "programme": {
+            "scope": p_["scope"], "outOfScope": p_["outOfScope"],
+            "payout": p_["payout"], "rules": p_["rules"],
+            "chain": p_["chain"],
+        },
+        "finding": {
+            "id": f["id"], "severity": f["severity"], "title": f["title"],
+            "location": f["location"], "poc": f["poc"], "impact": f["impact"],
+            "rootCause": f["rootCause"], "note": f["note"], "steps": f["steps"],
+            "submittable": f.get("submittable", False), "matches": matches,
+            "proof": f.get("proof", []),
+            "proofNumbers": f["proofNumbers"],
+        },
+        "open": {
+            "id": o["id"], "title": o["title"], "missing": o["missing"],
+            "matches": open_matches,
+        },
+        "ruledOut": {"id": ro["id"], "title": ro["title"], "reason": ro["reason"]},
+        "findingCount": len(r["findings"]),
+        "openCount": len(r["open"]),
+        "ruledOutCount": len(r["ruledOut"]),
+        "verdictCounts": counts,
+        "precedents": [
+            {"id": p["id"], "verdict": p["verdict"], "note": p["note"]}
+            for p in r["precedents"]
+        ],
+    }
+
+
 def build_site_data(data, classes):
     """Everything the website renders, from the same parse as the doc pages."""
     # python -I drops the script's own directory from sys.path, and the test
@@ -523,6 +729,9 @@ def build_site_data(data, classes):
     return {
         "note": "Generated by tools/build_catalog.py from skills/iranti/references/. "
                 "Do not edit by hand.",
+        "example": build_example(),
+        "citedFrom": build_cited_from(data),
+        "changelog": build_changelog(),
         "totals": {
             "precedents": sum(len(l["entries"]) for l in data),
             "checks": sum(1 for l in data for e in l["entries"] if e["check"]),
@@ -531,8 +740,8 @@ def build_site_data(data, classes):
             "classes": len(classes),
         },
         "libraries": [
-            {"prefix": l["prefix"], "heading": l["heading"], "blurb": l["blurb"],
-             "file": l["file"], "count": len(l["entries"])}
+            {"prefix": l["prefix"], "heading": l["heading"], "short": l["short"],
+             "blurb": l["blurb"], "file": l["file"], "count": len(l["entries"])}
             for l in data
         ],
         "entries": [
@@ -587,10 +796,12 @@ LINK_MAP = {
     "docs/architecture.md": "/docs/architecture",
     "precedents.md": "/precedents",
     "docs/precedents.md": "/precedents",
-    "checks.md": "/checks",
-    "docs/checks.md": "/checks",
-    "index.html": "/checks",
-    "docs/index.html": "/checks",
+    # The site has no separate /checks page: each precedent carries its own
+    # check, so the three catalogues of the questions all land there.
+    "checks.md": "/precedents",
+    "docs/checks.md": "/precedents",
+    "index.html": "/precedents",
+    "docs/index.html": "/precedents",
 }
 
 BLOB = "https://github.com/akinsanmi60/iranti/blob/main/"
@@ -634,63 +845,175 @@ def build_docs():
         body = re.sub(r"\A#\s+.*?\n", "", body, count=1).lstrip("\n")
         body = rewrite_links(body, os.path.dirname(src))
         body = mdx_safe(body)
-        page = "---\ntitle: %s\ndescription: %s\n---\n\n%s" % (
-            title, desc.replace(":", " -"), body)
+        # `source` is the repo file this page was generated from, so the site
+        # can link to the thing you would actually edit rather than to the
+        # generated MDX, which a pull request must never touch by hand.
+        page = "---\ntitle: %s\ndescription: %s\nsource: %s\n---\n\n%s" % (
+            title, desc.replace(":", " -"), src, body)
         write("web/content/docs/%s.mdx" % slug, page)
         written.append((order, slug, title))
     return written
 
 
-def build_docs_index(totals):
+def build_docs_index(totals, version):
+    """The docs landing page: the overview the design lays out.
+
+    Its six sections — install, which command, the worked hunt, the verdict
+    model, the refusals, the scope — are a condensation of INSTALL.md,
+    SKILL.md, SECURITY.md and docs/architecture.md, each of which is still a
+    page of its own here. Nothing in it is new: it is the shortest honest
+    version of what those four files say, and every count comes from the data
+    rather than the keyboard. Each section links out to the page that carries
+    the long version.
+    """
+    n = totals["precedents"]
     return """---
-title: Iranti
-description: A security skill for AI coding agents - what it is, and what it refuses to do.
+title: How Iranti works.
+description: A bug-hunting method for smart contracts, packaged as a skill your AI coding agent loads. It remembers %d real incidents, refuses to call anything a finding without a passing exploit test, and reads the rules before it reads the code. This page describes version %s.
+source: skills/iranti/SKILL.md
 ---
 
-**ìrántí** — Yoruba: *memory*.
+## Install
 
-Iranti is a bug-hunting method for smart contracts, packaged as a skill an AI
-coding agent loads. It works on any repo, on any supported chain.
+Use the Claude Code plugin, or a copy install for any other agent. Iranti
+installs no tools of its own; it needs only the target chain's toolchain.
 
-Most agents hunt by pattern-matching against a vague memory of "common
-vulnerabilities" and then reporting whatever looks suspicious. That produces
-noise, and noise gets accounts banned from bounty platforms.
+### Claude Code plugin — recommended
 
-Iranti does three things differently.
+Gives you the skill, the five slash commands under `iranti:`, and in-place
+updates.
 
-**It remembers %d specific real incidents.** Each one carries a cited source, a
-reconstructed attack, and a generalised vulnerable pattern. Every precedent gets
-an explicit verdict — confirmed, ruled out, open, or n/a. Nothing is skipped
-silently. You can read all of them, with their sources, at
-[/precedents](/precedents) without installing anything.
+```
+/plugin marketplace add akinsanmi60/iranti
+/plugin install iranti@iranti-skills
+```
 
-**It refuses to call anything a finding without a passing exploit test.** "This
-looks odd" is not a finding. The test must show the attack succeeding on the
-current code and assert the damage.
+Check it took: `/iranti:scope` should ask you for a programme link rather than
+start reading code.
 
-**It reads the rules before it reads the code.** Scope, payout table, known
-issues and disclosure terms are filled in first — because an out-of-scope
-finding pays nothing, and a live test voids the bounty entirely.
+### Copy install
 
-## Start here
+For agents without a plugin system. List the paths first, then dry-run, then
+install.
 
-- [Install](/docs/install) — the plugin, or a copy install for another agent
-- [Usage](/docs/usage) — a worked hunt from scope through submission
-- [Architecture](/docs/architecture) — how the pieces fit, and why
-- [Security posture](/docs/security) — authorised use, and what it will not do
+```bash
+./scripts/install.sh --list
+./scripts/install.sh --all --dry-run
+./scripts/install.sh --all
+```
 
-## The catalogues
+| Agent | Directory | Where the path comes from |
+|---|---|---|
+| Claude Code | `~/.claude/skills/iranti` | **Verified** |
+| OpenCode | `~/.agents/skills/iranti` | OpenCode's own docs |
+| Codex CLI | `$CODEX_HOME/skills/iranti` | Community guides, corroborated locally |
+| Hermes | `~/.hermes/skills/iranti` | Community guides only |
 
-- [All %d precedents](/precedents) with their sources
-- [All %d checks](/checks) — the questions it puts to a codebase
+[The full install guide](/docs/install) carries Windows, uninstall, and why
+each path is only as sure as it says.
+
+## Which command
+
+| You want to | Run |
+|---|---|
+| The whole method, start to finish | `/iranti:hunt <target>` |
+| Read the rules and fill the engagement card | `/iranti:scope <programme>` |
+| Clone, build, map the attack surface | `/iranti:recon [target]` |
+| Put all %d precedents to a reconned target | `/iranti:sweep [W\\|U\\|P\\|D]` |
+| Write up a workspace that already has findings | `/iranti:report [workspace]` |
+
+On a copy install there are no slash commands: say the same thing in plain
+English and the skill loads from its description.
+
+## A worked hunt
+
+<Steps>
+<Step n="0" title="Scope, before any code">
+  Fill the engagement card: repo and exact commit, chains, programme, scope,
+  payout table, submission rules. It stops and asks rather than guess scope.
+</Step>
+<Step n="1–2" title="Workspace and recon">
+  Clone, build, and map the attack surface into a threat model.
+</Step>
+<Step n="3" title="Hypotheses and the precedent sweep">
+  One hypothesis per attack class, then all [%d precedents](/precedents) put to
+  the target, each with a verdict.
+</Step>
+<Step n="4" title="Exploit">
+  One test per hypothesis, named `test_<Severity>_<ShortName>`. It must show the
+  attack succeeding on the current code and assert the damage.
+</Step>
+<Step n="5" title="Confirm and grade">
+  Only passing tests are findings. Everything else stays open, with its missing
+  proof named.
+</Step>
+<Step n="6" title="Report">
+  A local report page, opened from disk and never published.
+</Step>
+<Step n="7" title="You submit">
+  Iranti writes the submission; you read it and send it.
+</Step>
+</Steps>
+
+[The long version](/docs/usage) walks one hunt from scope through submission.
+
+## The verdict model
+
+Every precedent gets exactly one verdict, and each carries a burden of proof.
+No blanks: %d rows, counted.
+
+| Verdict | Burden |
+|---|---|
+| confirmed | a passing exploit test, by path |
+| ruled out | the specific line or test that stops it |
+| open | a precise statement of the missing proof |
+| n/a | the named feature the target does not have |
+
+The two verdicts that mean "no" both cost something to write, which is what
+stops a sweep from becoming a way to move on. [Why it is built this
+way](/docs/architecture).
+
+## What it will not do
+
+For code you own or are permitted to attack: a bounty's in-scope assets, an
+audit contest inside its window, your own repos. These refusals are enforced in
+the method, every command and the report step.
+
+<Refusals>
+<Refusal title="No live networks">
+  Never deploys, broadcasts, signs or sends a state-changing transaction on any
+  chain.
+</Refusal>
+<Refusal title="No testing against a live deployment">
+  Fork locally and pin the block.
+</Refusal>
+<Refusal title="No submitting on your behalf">
+  Platforms ban accounts for unreviewed AI output.
+</Refusal>
+<Refusal title="No public disclosure">
+  Nothing leaves the programme's channel before it allows it.
+</Refusal>
+<Refusal title="No copied PoCs">
+  Precedents link public PoCs to show the shape; the test is written fresh.
+</Refusal>
+<Refusal title="No report is ever published">
+  A finding is the programme's to disclose, not yours.
+</Refusal>
+</Refusals>
+
+[The full list](/docs/security) gives every refusal with its reason.
 
 ## Honest scope
 
-Iranti is a **method and a reference library**, not a scanner. It does not run
-itself, it does not find bugs for you, and it performs no automated analysis.
-What it does is make an agent hunt systematically instead of impressionistically,
-and refuse to let unproven findings through. The judgement is still yours.
-""" % (totals["precedents"], totals["precedents"], totals["checks"])
+<Scope
+note="Out of scope by design: deliberate boundaries, not gaps."
+items={['Off-chain infrastructure', 'Key management and opsec', 'Formal verification', 'Economic and MEV modelling', 'Automated scanning', 'Submission and triage']}
+>
+  Iranti is a **method and a reference library**, not a scanner. It does not run
+  itself, it does not find bugs for you, and it performs no automated analysis.
+  The judgement is still yours.
+</Scope>
+""" % (n, version, n, n, n)
 
 
 def main():
@@ -706,7 +1029,10 @@ def main():
     write("web/data/library.json", json.dumps(site, ensure_ascii=False, indent=1) + "\n")
 
     pages = build_docs()
-    write("web/content/docs/index.mdx", build_docs_index(site["totals"]))
+    # The newest release with a date: "Unreleased" carries none and is not a
+    # version this page can claim to describe.
+    released = next(r["version"] for r in site["changelog"] if r.get("date"))
+    write("web/content/docs/index.mdx", build_docs_index(site["totals"], released))
     write("web/content/docs/meta.json", json.dumps(
         {"title": "Documentation",
          "pages": ["index"] + [slug for _o, slug, _t in sorted(pages)]},

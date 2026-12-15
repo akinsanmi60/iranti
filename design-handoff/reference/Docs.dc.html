@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iranti — Docs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f9f5ee}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:12px;box-shadow:0 0 0 1px rgb(23 16 7 / .08)}
+.t th,.t td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid rgb(23 16 7 / .08)}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t thead th{background:rgb(23 16 7 / .04)}
+@keyframes dRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="background: rgb(249 245 238); color: rgb(23 16 7); font-family: Montserrat, system-ui, sans-serif; min-height: 100vh">
+<dc-import name="SiteNav" active="docs" hint-size="100%,84px"></dc-import>
+
+<div style="max-width: 1040px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 40px) 120px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<main style="flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 18px; animation: {{rise}}">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #985506"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 5px; background: rgb(232 146 15); display: inline-block"></span>Docs</span>
+<h1 style="margin: 0; font-size: clamp(40px, 5vw, 60px); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em">How Iranti works.</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: rgb(23 16 7 / 0.7); max-width: 600px">A bug-hunting method for smart contracts, packaged as a skill your AI coding agent loads. It remembers 142 real incidents, refuses to call anything a finding without a passing exploit test, and reads the rules before it reads the code. This page describes version 1.0.0.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#hunt" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); text-decoration: none; font-weight: 700; font-size: 13.5px">A worked hunt →</a>
+<a href="https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/SKILL.md" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #ffffff; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.12); color: rgb(23 16 7); text-decoration: none; font-weight: 600; font-size: 13.5px">The skill on GitHub</a>
+</div>
+</header>
+
+<!-- Install -->
+<section id="install" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">Install</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">Use the Claude Code plugin, or a copy install for any other agent. Iranti installs no tools of its own; it needs only the target chain’s toolchain.</p>
+<div style="background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid rgb(23 16 7 / 0.07)">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 700">Claude Code plugin</h3><span style="padding: 2px 8px; border-radius: 999px; background: rgb(232 146 15 / 0.18); color: #985506; font-size: 11px; font-weight: 700">Recommended</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">Gives you the skill, the five slash commands under <code style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: rgb(23 16 7 / 0.06)">iranti:</code>, and in-place updates.</p>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 16px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); font-family: 'JetBrains Mono', monospace; font-size: 13px"><span style="flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap">/plugin marketplace add akinsanmi60/iranti</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 8px 12px 16px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); font-family: 'JetBrains Mono', monospace; font-size: 13px"><span style="flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap">/plugin install iranti@iranti-skills</span></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">Check it took: <code style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: rgb(23 16 7 / 0.06)">/iranti:scope</code> should ask you for a programme link rather than start reading code.</p>
+</div>
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 700">Copy install</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">For agents without a plugin system. List the paths first, then dry-run, then install.</p>
+<div style="padding: 14px 16px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.9; overflow-x: auto; white-space: nowrap"><div>./scripts/install.sh --list</div><div>./scripts/install.sh --all --dry-run</div><div>./scripts/install.sh --all</div></div>
+<div style="overflow-x: auto">
+<table class="t" style="font-size: 13.5px; line-height: 1.5; min-width: 520px">
+<thead><tr><th scope="col" style="width: 24%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Agent</th><th scope="col" style="width: 40%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Directory</th><th scope="col" style="width: 36%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Where the path comes from</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 700">Claude Code</th><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">~/.claude/skills/iranti</td><td><strong style="color: #15733f">Verified</strong></td></tr>
+<tr><th scope="row" style="font-weight: 700">OpenCode</th><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">~/.agents/skills/iranti</td><td>OpenCode’s own docs</td></tr>
+<tr><th scope="row" style="font-weight: 700">Codex CLI</th><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">$CODEX_HOME/skills/iranti</td><td>Community guides, corroborated locally</td></tr>
+<tr><th scope="row" style="font-weight: 700">Hermes</th><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">~/.hermes/skills/iranti</td><td>Community guides only</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Which command -->
+<section id="commands" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">Which command</h2>
+<div style="background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 8px; overflow-x: auto">
+<table class="t" style="font-size: 14px; line-height: 1.5; min-width: 520px; box-shadow: none">
+<thead><tr><th scope="col" style="width: 56%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">You want to</th><th scope="col" style="width: 44%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Run</th></tr></thead>
+<tbody>
+<tr><td>The whole method, start to finish</td><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">/iranti:hunt &lt;target&gt;</td></tr>
+<tr><td>Read the rules and fill the engagement card</td><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">/iranti:scope &lt;programme&gt;</td></tr>
+<tr><td>Clone, build, map the attack surface</td><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">/iranti:recon [target]</td></tr>
+<tr><td>Put all 142 precedents to a reconned target</td><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">/iranti:sweep [W|U|P|D]</td></tr>
+<tr><td>Write up a workspace that already has findings</td><td style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">/iranti:report [workspace]</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13.5px; color: rgb(23 16 7 / 0.64)">On a copy install there are no slash commands: say the same thing in plain English and the skill loads from its description.</p>
+</section>
+
+<!-- A worked hunt -->
+<section id="hunt" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">A worked hunt</h2>
+<div style="background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 8px 22px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+<div style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid rgb(23 16 7 / 0.07)">
+<span style="flex: 0 0 auto; width: 44px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #985506; padding-top: 3px">{{s.n}}</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">{{s.title}}</span><span style="font-size: 14px; line-height: 1.55; color: rgb(23 16 7 / 0.7)">{{s.body}}</span></div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<!-- The verdict model -->
+<section id="verdicts" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">The verdict model</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">Every precedent gets exactly one verdict, and each carries a burden of proof. No blanks: 142 rows, counted.</p>
+<div style="background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 8px; overflow-x: auto">
+<table class="t" style="font-size: 14px; line-height: 1.5; min-width: 420px; box-shadow: none">
+<thead><tr><th scope="col" style="width: 30%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Verdict</th><th scope="col" style="width: 70%; font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.66)">Burden</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span style="display: inline-block; padding: 3px 9px; border-radius: 6px; background: #15733f; color: #ffffff; font-size: 12px; font-weight: 600">confirmed</span></th><td>a passing exploit test, by path</td></tr>
+<tr><th scope="row"><span style="display: inline-block; padding: 3px 9px; border-radius: 6px; background: rgb(23 16 7 / 0.07); font-size: 12px; font-weight: 600">ruled out</span></th><td>the specific line or test that stops it</td></tr>
+<tr><th scope="row"><span style="display: inline-block; padding: 2px 8px; border-radius: 6px; border: 1.5px dashed #985506; color: #985506; font-size: 12px; font-weight: 600">open</span></th><td>a precise statement of the missing proof</td></tr>
+<tr><th scope="row"><span style="display: inline-block; padding: 3px 9px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.18); font-size: 12px; font-weight: 600">n/a</span></th><td>the named feature the target does not have</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- Security -->
+<section id="security" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">What it will not do</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(23 16 7 / 0.7)">For code you own or are permitted to attack: a bounty’s in-scope assets, an audit contest inside its window, your own repos. These refusals are enforced in the method, every command and the report step.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{refusals}}" as="r" hint-placeholder-count="6">
+<div style="flex: 1 1 260px; background: #ffffff; border-radius: 14px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14.5px; font-weight: 700"><span style="color: #985506">✕ </span>{{r.t}}</span><span style="font-size: 13.5px; line-height: 1.5; color: rgb(23 16 7 / 0.68)">{{r.b}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<!-- Honest scope -->
+<section id="scope" style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.035em">Honest scope</h2>
+<div style="background: #ffffff; border-radius: 18px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Iranti is a method and a reference library, not a scanner. It does not run itself, it does not find bugs for you, and it performs no automated analysis. The judgement is still yours.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Off-chain infrastructure</span><span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Key management and opsec</span><span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Formal verification</span><span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Economic and MEV modelling</span><span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Automated scanning</span><span style="padding: 6px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(23 16 7 / 0.14)">Submission and triage</span>
+</div>
+<span style="font-size: 13px; color: rgb(23 16 7 / 0.6)">Out of scope by design: deliberate boundaries, not gaps.</span>
+</div>
+</section>
+</main>
+
+<aside style="flex: 0 0 200px; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; font-size: 13px">
+<span style="font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.6); margin-bottom: 6px">On this page</span>
+<a href="#install" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(232 146 15); color: rgb(23 16 7); font-weight: 600; text-decoration: none">Install</a>
+<a href="#commands" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">Which command</a>
+<a href="#hunt" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">A worked hunt</a>
+<a href="#verdicts" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">The verdict model</a>
+<a href="#security" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">What it will not do</a>
+<a href="#scope" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">Honest scope</a>
+</aside>
+</div>
+<dc-import name="SiteFooter" hint-size="100%,660px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    return {
+      rise: reduce ? 'none' : 'dRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both',
+      steps: [
+        { n: '0', title: 'Scope, before any code', body: 'Fill the engagement card: repo and exact commit, chains, programme, scope, payout table, submission rules. It stops and asks rather than guess scope.' },
+        { n: '1–2', title: 'Workspace and recon', body: 'Clone, build, and map the attack surface into a threat model.' },
+        { n: '3', title: 'Hypotheses and the precedent sweep', body: 'One hypothesis per attack class, then all 142 precedents put to the target, each with a verdict.' },
+        { n: '4', title: 'Exploit', body: 'One test per hypothesis, named test_<Severity>_<ShortName>. It must show the attack succeeding on the current code and assert the damage.' },
+        { n: '5', title: 'Confirm and grade', body: 'Only passing tests are findings. Everything else stays open, with its missing proof named.' },
+        { n: '6', title: 'Report', body: 'A local report page, opened from disk and never published.' },
+        { n: '7', title: 'You submit', body: 'Iranti writes the submission; you read it and send it.' }
+      ],
+      refusals: [
+        { t: 'No live networks', b: 'Never deploys, broadcasts, signs or sends a state-changing transaction on any chain.' },
+        { t: 'No testing against a live deployment', b: 'Fork locally and pin the block.' },
+        { t: 'No submitting on your behalf', b: 'Platforms ban accounts for unreviewed AI output.' },
+        { t: 'No public disclosure', b: 'Nothing leaves the programme’s channel before it allows it.' },
+        { t: 'No copied PoCs', b: 'Precedents link public PoCs to show the shape; the test is written fresh.' },
+        { t: 'No report is ever published', b: 'A finding is the programme’s to disclose, not yours.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

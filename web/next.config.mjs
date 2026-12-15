@@ -12,6 +12,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const config = {
   reactStrictMode: true,
   turbopack: { root: here },
+  // /checks was a separate list of the same questions. Each precedent now
+  // carries its own check, so the route is gone and its links point there.
+  async redirects() {
+    return [{ source: '/checks', destination: '/precedents', permanent: true }];
+  },
   async rewrites() {
     return [
       {

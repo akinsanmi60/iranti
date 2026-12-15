@@ -350,11 +350,194 @@ check(
     "the hero chart would have nothing to draw",
 )
 
+# The landing page shows a hunt rather than describing one, and the hunt it
+# shows is the repo's own worked example. If these drift, the site is claiming
+# a result the repo cannot back.
+ex = site.get("example", {})
+report_path = ROOT / "examples" / "report.json"
+report = {}
+if report_path.exists():
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        report = {}
+
+check(
+    "the hunt the site shows is marked as an example",
+    report.get("example") is True,
+    "examples/report.json must carry example: true, or the site would present "
+    "a worked example as a real result",
+)
+check(
+    "site example matches examples/report.json",
+    bool(ex)
+    and ex.get("target") == report.get("target")
+    and ex.get("finding", {}).get("poc")
+    == (report.get("findings") or [{}])[0].get("poc"),
+    f"site shows {ex.get('finding', {}).get('poc')!r}",
+)
+check(
+    "site example carries both a proved and an unproved precedent",
+    bool(ex.get("finding", {}).get("poc"))
+    and bool(ex.get("open", {}).get("missing")),
+    "the proof panel needs a confirmed finding and an open one to contrast",
+)
+check(
+    "every example precedent carries one of the four verdicts",
+    bool(ex.get("precedents"))
+    and all(
+        p.get("verdict") in {"confirmed", "ruled out", "open", "n/a"}
+        for p in ex.get("precedents", [])
+    ),
+    "the sweep panels colour rows by verdict and would drop an unknown one",
+)
+check(
+    "site example counts are computed, not typed",
+    ex.get("findingCount") == len(report.get("findings") or [])
+    and ex.get("openCount") == len(report.get("open") or [])
+    and ex.get("ruledOutCount") == len(report.get("ruledOut") or []),
+    f"site shows {ex.get('findingCount')}/{ex.get('openCount')}/"
+    f"{ex.get('ruledOutCount')}",
+)
+
+# Every place the worked hunt appears on the site has to say so. These are the
+# components that render it; each must carry the word "example" where a reader
+# sees it, so a sample hunt is never read as a finding against live code.
+EXAMPLE_SURFACES = [
+    ("web/components/gallery.tsx", "the hero's Hunt and Report tabs"),
+    ("web/components/feature-cards.tsx", "the verdict and proved cards"),
+    ("web/components/example-section.tsx", "the Example section"),
+]
+for name, what in EXAMPLE_SURFACES:
+    path = ROOT / name
+    body = path.read_text(encoding="utf-8") if path.exists() else ""
+    check(
+        f"{what} label the hunt as an example",
+        "example" in body.lower(),
+        f"{name} renders examples/report.json and must show an example label",
+    )
+
+check(
+    "the landing page reads the example from the data, not from prose",
+    "from '@/lib/library'"
+    in (ROOT / "web/app/(home)/page.tsx").read_text(encoding="utf-8"),
+    "the hunt on the page has to come from the generated library.json",
+)
+
+# The citation row and the changelog page are generated too, so the same rule
+# holds for them: the site cannot show a count the repo does not produce.
+cited = site.get("citedFrom", {})
+check(
+    "site data carries the cited-from counts",
+    cited.get("uniqueSources", 0) > 0
+    and bool(cited.get("featured", {}).get("domain"))
+    and len(cited.get("rest", [])) == 5,
+    f"got {cited.get('uniqueSources')} sources, "
+    f"{len(cited.get('rest', []))} runners-up",
+)
+check(
+    "the most-cited domain really is the most cited",
+    bool(cited)
+    and all(
+        cited["featured"]["count"] >= d["count"] for d in cited.get("rest", [])
+    ),
+    "the featured row claims a lead the counts do not support",
+)
+
+changelog = site.get("changelog", [])
+check(
+    "site data carries the changelog",
+    len(changelog) > 0 and all(r.get("summary") for r in changelog),
+    "every release needs a summary paragraph for the release card",
+)
+check(
+    "every changelog release matches a heading in CHANGELOG.md",
+    all(
+        f"[{r['version']}]"
+        in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        for r in changelog
+    ),
+    "the page would show a release the file does not have",
+)
+check(
+    "/checks is gone and redirects to /precedents",
+    not (ROOT / "web/app/(home)/checks").exists()
+    and "'/checks'"
+    in (ROOT / "web/next.config.mjs").read_text(encoding="utf-8"),
+    "each precedent carries its own check now, so the old route must redirect",
+)
+
 for name in ("web/content/docs/index.mdx", "web/content/docs/install.mdx",
              "web/content/docs/usage.mdx", "web/content/docs/architecture.mdx",
              "web/content/docs/security.mdx", "web/content/docs/meta.json",
              "web/app/global.css", "web/README.md"):
     check(f"{name} exists", (ROOT / name).exists())
+
+# The palette lives in design-handoff/tokens.css and nowhere else. A colour
+# written into a component is right in one theme and wrong in the other, and
+# a token name with no definition compiles to nothing at all — Tailwind drops
+# an unknown utility silently, so neither failure shows up in a build.
+CSS = (ROOT / "web/app/global.css").read_text(encoding="utf-8")
+components = sorted(
+    p for p in (ROOT / "web").rglob("*.tsx")
+    if "node_modules" not in p.parts and ".next" not in p.parts
+)
+
+# No \b before rgb: a Tailwind arbitrary value writes its spaces as
+# underscores, so the literal arrives as "..._rgb(80_45_5_/_0.6)" and a word
+# boundary never matches between "_" and "r".
+LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgb\(\s*\d")
+offenders = []
+for path in components:
+    body = path.read_text(encoding="utf-8")
+    # <path d="M8 0C3.58…"> is geometry, not colour, and can hold anything.
+    body = re.sub(r'\sd="[^"]*"', " ", body)
+    # A numeric character entity is text: &#10003; is a tick, not #10003.
+    body = re.sub(r"&#\d+;", " ", body)
+    if LITERAL.search(body):
+        offenders.append(path.relative_to(ROOT).as_posix())
+check(
+    "no colour literals in components",
+    not offenders,
+    "these write a colour instead of naming a token: " + ", ".join(offenders),
+)
+
+declared = set(re.findall(r"--color-(ir-[a-z0-9-]+):", CSS))
+used = set(
+    re.findall(
+        r"\b(?:bg|text|border|divide|ring|decoration|fill|stroke|from|via|to|"
+        r"placeholder|outline|accent|caret)-(ir-[a-z0-9-]+?)(?:/[0-9.]+)?"
+        r"(?![\w-])",
+        "\n".join(p.read_text(encoding="utf-8") for p in components),
+    )
+)
+undefined = sorted(used - declared)
+check(
+    "every ir-* colour a component uses is defined in the theme",
+    not undefined,
+    "no --color-* for: " + ", ".join(undefined),
+)
+
+# The guard above only sees Tailwind utilities. An SVG attribute writes the
+# variable itself (fill="var(--color-amber)"), and when that name no longer
+# exists the attribute resolves to nothing: the shape paints black and neither
+# the build nor the browser says a word. That is exactly how the timeline's
+# dots went invisible on the dark panel after the tokens were renamed, so every
+# var(--…) a component names must be defined somewhere in the stylesheet.
+defined_vars = set(re.findall(r"(--[a-z0-9-]+)\s*:", CSS))
+named_vars = set()
+for path in components:
+    named_vars |= set(re.findall(r"var\(\s*(--[a-z0-9-]+)", path.read_text(encoding="utf-8")))
+# Tailwind defines --color-* and --radius-* from the @theme keys; the rest must
+# appear literally. --ir-font-next-* come from next/font at runtime.
+missing_vars = sorted(
+    v for v in named_vars - defined_vars if not v.startswith("--ir-font-next-")
+)
+check(
+    "every CSS variable a component names is defined",
+    not missing_vars,
+    "these resolve to nothing: " + ", ".join(missing_vars),
+)
 
 # A generated docs page that still points at a .md file would 404 on the site.
 stale_links = []

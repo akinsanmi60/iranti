@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iranti — site nav</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; padding: 20px 16px 0; box-sizing: border-box; font-family: Montserrat, system-ui, sans-serif">
+<nav style="max-width: 600px; margin: 0 auto; padding: 8px 8px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 16px; background: rgb(255 255 255 / 0.72); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgb(23 16 7 / 0.08), 0 10px 30px -18px rgb(80 45 5 / 0.35); color: rgb(23 16 7)">
+<a href="V3.dc.html" style="display: flex; align-items: center; gap: 8px; color: rgb(23 16 7); text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -0.03em"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: rgb(232 146 15); display: flex; align-items: center; justify-content: center; color: rgb(23 16 7); font-size: 13px; font-weight: 800">ì</span>iranti</a>
+<div style="display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 13px">
+<a href="Docs.dc.html" style="color: {{docsColor}}; font-weight: {{docsWeight}}; text-decoration: none">Docs</a>
+<a href="Precedents.dc.html" style="color: {{precColor}}; font-weight: {{precWeight}}; text-decoration: none">Precedents</a>
+<a href="Changelog.dc.html" style="color: {{logColor}}; font-weight: {{logWeight}}; text-decoration: none">Changelog</a>
+</div>
+<a href="https://github.com/akinsanmi60/iranti" style="display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); text-decoration: none; font-size: 13px; font-weight: 700">GitHub</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["docs","precedents","changelog","none"],"default":"none"},"$preview":{"width":1440,"height":84}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'none';
+    const c = (k) => a === k ? 'rgb(23 16 7)' : 'rgb(23 16 7 / 0.66)';
+    const w = (k) => a === k ? '700' : '500';
+    return { docsColor: c('docs'), docsWeight: w('docs'), precColor: c('precedents'), precWeight: w('precedents'), logColor: c('changelog'), logWeight: w('changelog') };
+  }
+}
+</script>
+</body>
+</html>

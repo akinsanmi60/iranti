@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iranti — Changelog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f9f5ee}
+@keyframes cRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="background: rgb(249 245 238); color: rgb(23 16 7); font-family: Montserrat, system-ui, sans-serif; min-height: 100vh">
+<dc-import name="SiteNav" active="changelog" hint-size="100%,84px"></dc-import>
+
+<div style="max-width: 1040px; margin: 0 auto; padding: 64px clamp(16px, 4vw, 40px) 120px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
+<main style="flex: 1 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-direction: column; gap: 18px; animation: {{rise}}">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #985506"><span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgb(232 146 15); box-sizing: border-box; display: inline-block"></span>Changelog</span>
+<h1 style="margin: 0; font-size: clamp(40px, 5vw, 60px); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em">What changed,<br>release by release.</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: rgb(23 16 7 / 0.7); max-width: 560px">Release notes for Iranti, newest first, in Keep a Changelog format. The current version is 1.0.0.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="https://github.com/akinsanmi60/iranti/blob/main/CHANGELOG.md" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: rgb(23 16 7); color: rgb(249 245 238); text-decoration: none; font-weight: 700; font-size: 13.5px">CHANGELOG.md</a>
+<a href="https://github.com/akinsanmi60/iranti/releases/tag/v1.0.0" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #ffffff; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.12); color: rgb(23 16 7); text-decoration: none; font-weight: 600; font-size: 13.5px">Releases on GitHub ↗</a>
+</div>
+</header>
+
+<!-- Unreleased -->
+<article id="unreleased" style="background: #ffffff; border-radius: 20px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 28px; display: flex; flex-direction: column; gap: 16px; animation: {{rise}}; animation-delay: 120ms">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">Unreleased</h2><span style="padding: 3px 9px; border-radius: 999px; border: 1.5px dashed #985506; color: #985506; font-size: 11.5px; font-weight: 700">Next</span></div>
+<p style="margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5">Slash commands, a website that can’t drift from the library, and every citation checked.</p>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(23 16 7 / 0.6)">Added</span>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.6; color: rgb(23 16 7 / 0.78)">
+<li><strong style="color: rgb(23 16 7)">Slash commands:</strong> <code style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: rgb(23 16 7 / 0.06)">/iranti:hunt</code> for the whole method, plus scope, recon, sweep and report to run any single step.</li>
+<li><strong style="color: rgb(23 16 7)">The website:</strong> Next.js and Fumadocs, generated from the libraries by <code style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: rgb(23 16 7 / 0.06)">tools/build_catalog.py</code>, so it cannot claim something the library does not say.</li>
+<li><strong style="color: rgb(23 16 7)">A citation verifier</strong> that resolves every cited source and runs weekly in CI.</li>
+<li><strong style="color: rgb(23 16 7)">101 structural checks</strong> in <code style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: rgb(23 16 7 / 0.06)">tests/validate.py</code>, covering all 142 precedent ids and cross-references.</li>
+<li><strong style="color: rgb(23 16 7)">The full precedent catalogue,</strong> readable without installing anything, and a rendered example report.</li>
+</ul>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(23 16 7 / 0.6)">Changed</span>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.6; color: rgb(23 16 7 / 0.78)">
+<li><strong style="color: rgb(23 16 7)">New social preview:</strong> a timeline of the library’s own incidents, with arcs joining the ones that repeat a root cause.</li>
+<li><strong style="color: rgb(23 16 7)">README split</strong> into Install, Usage and Architecture, with an explicit Scope section.</li>
+</ul>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(23 16 7 / 0.6)">Fixed</span>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.6; color: rgb(23 16 7 / 0.78)">
+<li><strong style="color: rgb(23 16 7)">Ten dead citations repaired:</strong> six now point at an archived snapshot, four at a live primary source.</li>
+<li><strong style="color: rgb(23 16 7)">P-28’s loss figure was wrong,</strong> and is corrected.</li>
+<li><strong style="color: rgb(23 16 7)">Every unverified claim resolved,</strong> and the “(unverified)” convention retired.</li>
+</ul>
+<a href="https://github.com/akinsanmi60/iranti/compare/v1.0.0...HEAD" style="align-self: flex-start; font-size: 13.5px; font-weight: 700; color: rgb(23 16 7)">Compare on GitHub</a>
+</article>
+
+<!-- 1.0.0 -->
+<article id="v100" style="background: #ffffff; border-radius: 20px; box-shadow: 0 0 0 1px rgb(23 16 7 / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em">1.0.0</h2><span style="font-size: 13px; color: rgb(23 16 7 / 0.6)">14 December 2026</span><span style="padding: 3px 9px; border-radius: 999px; background: rgb(232 146 15 / 0.2); color: #985506; font-size: 11.5px; font-weight: 700">Latest</span></div>
+<p style="margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5">First release: the method, 142 cited precedents, and four chain references.</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.6; color: rgb(23 16 7 / 0.78)">
+<li><strong style="color: rgb(23 16 7)">The method:</strong> engagement card → workspace → recon → one hypothesis per attack class → exploit → grade → report → hand back. A finding counts only when a local exploit test shows the attack succeeding and asserts the damage.</li>
+<li><strong style="color: rgb(23 16 7)">142 cited precedents</strong> in four libraries: W-01..W-35 wallets, U-01..U-32 upgrades, P-01..P-40 payments, D-01..D-35 agents.</li>
+<li><strong style="color: rgb(23 16 7)">Four chain references</strong> for EVM, TRON, Solana and TON, each with a table translating the EVM-written precedents.</li>
+<li><strong style="color: rgb(23 16 7)">Rules of engagement:</strong> venue, payout and disclosure rules, and a scam filter for sourcing targets.</li>
+<li><strong style="color: rgb(23 16 7)">Report template:</strong> a local page with a 142-row precedent coverage table, opened from disk and never published.</li>
+</ul>
+<div style="padding: 14px 16px; border-radius: 12px; background: rgb(232 146 15 / 0.1); font-size: 13.5px; line-height: 1.6"><strong>Notes on confidence.</strong> EVM and TRON are the most verified; TRON was checked on-chain in November 2026. Solana and TON are attack-class taxonomies, and TON is the least verified.</div>
+<a href="https://github.com/akinsanmi60/iranti/releases/tag/v1.0.0" style="align-self: flex-start; font-size: 13.5px; font-weight: 700; color: rgb(23 16 7)">Release on GitHub</a>
+</article>
+</main>
+
+<aside style="flex: 0 0 200px; position: sticky; top: 24px; display: flex; flex-direction: column; gap: 4px; padding-top: 8px; font-size: 13px">
+<span style="font-size: 12px; font-weight: 600; color: rgb(23 16 7 / 0.6); margin-bottom: 6px">Releases</span>
+<a href="#unreleased" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(232 146 15); color: rgb(23 16 7); font-weight: 600; text-decoration: none">Unreleased</a>
+<a href="#v100" style="padding: 5px 0 5px 12px; border-left: 2px solid rgb(23 16 7 / 0.1); color: rgb(23 16 7 / 0.66); text-decoration: none">1.0.0</a>
+</aside>
+</div>
+<dc-import name="SiteFooter" hint-size="100%,660px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    return { rise: reduce ? 'none' : 'cRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both' };
+  }
+}
+</script>
+</body>
+</html>

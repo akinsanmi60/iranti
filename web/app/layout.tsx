@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import { Inter, JetBrains_Mono, Newsreader } from 'next/font/google';
+import { JetBrains_Mono, Montserrat } from 'next/font/google';
 import './global.css';
 import { appName, appTagline } from '@/lib/shared';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
-const serif = Newsreader({
+// Montserrat is the brand face: it sets the body, and at 700 it sets the
+// headlines too, so the page speaks in one voice rather than two.
+const montserrat = Montserrat({
   subsets: ['latin'],
-  style: ['italic'],
-  weight: ['400'],
-  variable: '--font-serif',
+  style: ['normal', 'italic'],
+  variable: '--ir-font-next-sans',
+});
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--ir-font-next-mono',
 });
 
 // Set NEXT_PUBLIC_SITE_URL in Vercel once the domain is attached; until then
@@ -48,7 +51,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${mono.variable} ${serif.variable}`}
+      className={`${montserrat.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

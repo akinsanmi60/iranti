@@ -11,7 +11,8 @@
     "outOfScope": "Admin-key compromise, anything on the published known-issues list",
     "payout": "Critical up to $50,000 · High $10,000 · Medium $2,000 · Low $500",
     "rules": "PoC required on a local fork. KYC for payouts. 90-day disclosure.",
-    "deadline": ""
+    "deadline": "",
+    "chain": "EVM"
   },
   "summary": "Example of a finished hunt, to show the shape of the output. One high-severity finding with a passing exploit test, one open lead, one idea ruled out with the line that stops it, and a slice of the 142-precedent sweep. This is sample data, not a real engagement.",
   "findings": [
@@ -31,14 +32,25 @@
       "poc": "test/iranti/limits/test_High_BatchBypassesDailyCap.t.sol",
       "fix": "Record spend in a rolling-window total keyed by (key, token) and compare the running sum, counting every call in a batch.",
       "submittable": true,
-      "note": "Matches D-01 and W-04."
+      "note": "Matches D-01 and W-04.",
+      "proof": [
+        "cap 100 USDC / day",
+        "10 calls × 100 USDC → 1,000 USDC in one transaction"
+      ],
+      "proofNumbers": {
+        "cap": 100,
+        "calls": 10,
+        "perCall": 100,
+        "unit": "USDC"
+      }
     }
   ],
   "open": [
     {
       "id": "IR-2",
       "title": "Upgrade validates the target address but not its storage layout",
-      "missing": "A test deploying a layout-incompatible implementation and showing a live account reading a shifted slot."
+      "missing": "A test deploying a layout-incompatible implementation and showing a live account reading a shifted slot.",
+      "note": "Matches U-07 and U-14."
     }
   ],
   "ruledOut": [
