@@ -6,9 +6,35 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-The slash commands, and a weekly check that every cited source still resolves.
+The website, the slash commands, and a weekly check that every cited source
+still resolves.
 
 ### Added
+- **`web/` — the website.** Next.js 16 and Fumadocs, one site for the landing
+  page, the precedent catalogue, the changelog and the docs, deployed on Vercel
+  from the `web` root directory. Nothing on it is written twice:
+  `tools/build_catalog.py` emits `web/data/library.json` (every precedent,
+  check, attack class and the timeline) and `web/content/docs/*.mdx` (from the
+  repo's own INSTALL, USAGE, SECURITY and architecture), so the site cannot
+  claim something the library does not say. The hero chart and
+  `assets/social-preview.png` both read `tools/incidents.py`, so the page and
+  the link-preview card are the same picture by construction. The landing page
+  carries a live search over all 132 checks, so the library can be tried before
+  anything is installed. Every animation is CSS gated on `html.js` — with
+  JavaScript off the page renders in its final state — and
+  `prefers-reduced-motion: reduce` turns all of it off.
+- **`design-handoff/`** — the reference pages, the palette (`tokens.css`) and
+  the screenshots the site is built and measured against, in the repo so a later
+  visual change can be checked rather than argued about. The palette lives there
+  and nowhere else; `validate.py` rejects a colour literal or an undefined
+  `var(--…)` in a component, neither of which a build would catch.
+- **[`CONTRIBUTING.md`](CONTRIBUTING.md)** and a pull request template — what
+  qualifies as a precedent and what does not, the seven-part entry format, the
+  five generated files that must never be hand-edited, the two counters that are
+  not generated (`EXPECTED` in `validate.py`, and the prose counts in the
+  manifests, `SKILL.md` and `README.md`), and the checks to run before pushing.
+  The precedent issue template has invited submissions since the repo went
+  public with nothing to point them at.
 - **Slash commands** (`commands/`): `/iranti:hunt` for the whole method, plus
   `/iranti:scope`, `/iranti:recon`, `/iranti:sweep` and `/iranti:report` to run
   any single step. Each one names the reference files it needs.
@@ -22,7 +48,8 @@ The slash commands, and a weekly check that every cited source still resolves.
 - `tests/validate.py` — the structural checks covering the manifests, SKILL.md
   frontmatter, all 142 precedent ids, cross-reference resolution, chain
   references, the report template payload, licence files, internal links across
-  every document, and the three generated catalogue pages.
+  every document, the three generated catalogue pages, and the website's data,
+  generated docs and palette.
 - `examples/` — a rendered example report, so the output can be seen before
   installing.
 - `.github/` — CI running the validation suite, issue templates, and a template

@@ -226,7 +226,8 @@ section("Internal links")
 
 docs_md = sorted((ROOT / "docs").glob("*.md")) if (ROOT / "docs").exists() else []
 root_md = [ROOT / n for n in
-           ("README.md", "INSTALL.md", "USAGE.md", "SECURITY.md", "CHANGELOG.md", "NOTICE.md")]
+           ("README.md", "INSTALL.md", "USAGE.md", "SECURITY.md", "CHANGELOG.md",
+            "NOTICE.md", "CONTRIBUTING.md")]
 
 broken = []
 for md in list(SKILL.rglob("*.md")) + [p for p in root_md if p.exists()] + docs_md:

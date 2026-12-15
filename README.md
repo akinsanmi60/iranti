@@ -134,6 +134,7 @@ EVM-only without translating it first.
 | [docs/index.html](docs/index.html) | The same data with a search box and filters. Self-contained — open it from a clone, no server and no network |
 | [docs/architecture.md](docs/architecture.md) | Step-to-file map · precedent entry format · the verdict model · report pipeline · design decisions |
 | [SECURITY.md](SECURITY.md) | Authorised-use posture · every refusal the method enforces · out of scope · reporting a problem |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to send a precedent · the generated files you must not edit · the checks to run before pushing |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, and what was corrected |
 | [LICENSE](LICENSE) · [NOTICE.md](NOTICE.md) | Source-available terms · Strix attribution |
 
