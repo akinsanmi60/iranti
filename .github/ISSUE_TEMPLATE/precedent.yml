@@ -14,6 +14,11 @@ body:
         Please do **not** submit anything that is still under embargo, or any
         unreported vulnerability in live code. Report that to the project.
 
+        Happy to open a pull request instead? Read
+        [CONTRIBUTING.md](https://github.com/akinsanmi60/iranti/blob/main/CONTRIBUTING.md)
+        first — the catalogue pages are generated, and editing one by hand
+        fails CI.
+
   - type: input
     id: title
     attributes:
