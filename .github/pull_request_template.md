@@ -18,20 +18,21 @@ regenerated output.
 
 ## Checks
 
-Run from the repo root:
+From the repo root, generator **before** validator:
 
-- [ ] `python tests/validate.py` passes
 - [ ] `python tools/build_catalog.py` ran, and `git status` is clean afterwards
+- [ ] `python tests/validate.py` passes
 - [ ] No generated file was edited by hand — `docs/precedents.md`,
       `docs/checks.md`, `docs/index.html`, `web/data/library.json`,
-      `web/content/docs/*.mdx`
-- [ ] No count is typed into a page; every number comes from the data
+      `web/content/docs/*.mdx`, `web/content/docs/meta.json`
+- [ ] No count is typed into a site component or a generated page
 
-If `web/` changed:
+If `web/` changed — from `web/`, not the repo root:
 
-- [ ] `npm run types:check` and `npm run build` pass
-- [ ] No colour literal and no undefined `var(--…)` in a component — the palette
-      is `design-handoff/tokens.css` and nowhere else
+- [ ] `npm install`, then `npm run types:check` and `npm run build` pass
+- [ ] No colour literal and no undefined `var(--…)` in a component. Tokens are
+      defined in `web/app/global.css`; a new one goes there **and** in
+      `design-handoff/tokens.css`
 - [ ] Checked in both themes, and at 390px with no horizontal body scroll
 - [ ] Any departure from `design-handoff/` is named below, with the reason
 
@@ -42,11 +43,16 @@ If `web/` changed:
       PR, not a news summary
 - [ ] I read the source, or the entry states plainly what could not be confirmed
       and why
-- [ ] All seven fields are present, and **Target check** is a question about a
-      *new* target rather than a description of the original incident
-- [ ] `EXPECTED` in `tests/validate.py` is bumped
+- [ ] All six bullets are present, the first carrying source, date, loss and
+      severity, and **Target check** is a question about a *new* target rather
+      than a description of the original incident
+- [ ] The counters that fail the build are bumped: `EXPECTED` in
+      `tests/validate.py`, `var TOTAL` in `skills/iranti/report/template.html`,
+      and the guard plus literals in `tools/build_catalog.py`
 - [ ] The prose counts are updated: `.claude-plugin/plugin.json`,
-      `.claude-plugin/marketplace.json`, `skills/iranti/SKILL.md`, `README.md`
+      `.claude-plugin/marketplace.json`, `skills/iranti/SKILL.md` (description,
+      id ranges, row count), `README.md`, `web/README.md`,
+      `docs/architecture.md`
 - [ ] `CHANGELOG.md` has an entry under `## [Unreleased]`
 
 ## Notes for the reviewer
