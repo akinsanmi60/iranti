@@ -25,16 +25,18 @@ still resolves.
   `prefers-reduced-motion: reduce` turns all of it off.
 - **`design-handoff/`** — the reference pages, the palette (`tokens.css`) and
   the screenshots the site is built and measured against, in the repo so a later
-  visual change can be checked rather than argued about. The palette lives there
-  and nowhere else; `validate.py` rejects a colour literal or an undefined
-  `var(--…)` in a component, neither of which a build would catch.
+  visual change can be checked rather than argued about. `tokens.css` is the
+  handoff's copy of the palette and is merged into `web/app/global.css`, which
+  is what the site compiles and what `validate.py` resolves token names
+  against; it rejects a colour literal or an undefined `var(--…)` in a
+  component, neither of which a build would catch.
 - **[`CONTRIBUTING.md`](CONTRIBUTING.md)** and a pull request template — what
-  qualifies as a precedent and what does not, the seven-part entry format, the
-  five generated files that must never be hand-edited, the two counters that are
-  not generated (`EXPECTED` in `validate.py`, and the prose counts in the
-  manifests, `SKILL.md` and `README.md`), and the checks to run before pushing.
-  The precedent issue template has invited submissions since the repo went
-  public with nothing to point them at.
+  qualifies as a precedent and what does not, the entry format, the six
+  generated paths that must never be hand-edited and what each is generated
+  *from*, every counter the generator does not write — two of which fail the
+  build — and the checks to run before pushing, in the order that works. The
+  precedent issue template has invited submissions since the repo went public
+  with nothing to point them at.
 - **Slash commands** (`commands/`): `/iranti:hunt` for the whole method, plus
   `/iranti:scope`, `/iranti:recon`, `/iranti:sweep` and `/iranti:report` to run
   any single step. Each one names the reference files it needs.

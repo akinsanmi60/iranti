@@ -474,10 +474,13 @@ for name in ("web/content/docs/index.mdx", "web/content/docs/install.mdx",
              "web/app/global.css", "web/README.md"):
     check(f"{name} exists", (ROOT / name).exists())
 
-# The palette lives in design-handoff/tokens.css and nowhere else. A colour
-# written into a component is right in one theme and wrong in the other, and
-# a token name with no definition compiles to nothing at all — Tailwind drops
-# an unknown utility silently, so neither failure shows up in a build.
+# The palette lives in web/app/global.css, which is the stylesheet the site
+# compiles — design-handoff/tokens.css is the handoff's copy of it, merged in
+# rather than imported, so a token added only there is defined nowhere the
+# build can see. A colour written into a component is right in one theme and
+# wrong in the other, and a token name with no definition compiles to nothing
+# at all — Tailwind drops an unknown utility silently, so neither failure
+# shows up in a build.
 CSS = (ROOT / "web/app/global.css").read_text(encoding="utf-8")
 components = sorted(
     p for p in (ROOT / "web").rglob("*.tsx")

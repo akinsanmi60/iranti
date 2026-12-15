@@ -11,8 +11,8 @@ a rejected pull request; the second will save you a failing build.
 ## Licence, before anything else
 
 Iranti is **source-available, not open source** — see [LICENSE](LICENSE). You may
-install, use and modify it, including commercially; you may not redistribute or
-repackage it.
+install and use it, including commercially, and modify your own copy **so long
+as those modifications stay private**. You may not redistribute or repackage it.
 
 By opening a pull request you agree that your contribution may be included in
 the work and distributed under that licence, and you confirm that it is yours to
@@ -22,16 +22,25 @@ be written from it.
 
 ## The one rule: never edit a generated file
 
-Five paths in this repo are **written by a script**. A pull request that edits
-one by hand will fail CI, and the fix is never to edit it again.
+Six paths in this repo are **written by a script**. A pull request that edits one
+by hand will fail CI, and the fix is never to edit it again.
 
 | Do not edit | Edit this instead |
 |---|---|
 | `docs/precedents.md` | `skills/iranti/references/precedents-*.md` |
-| `docs/checks.md` | the same four libraries |
-| `docs/index.html` | the same four libraries |
-| `web/data/library.json` | the same four libraries |
+| `docs/checks.md` | the four libraries, and `references/attack-classes.md` |
+| `docs/index.html` | the four libraries |
+| `web/data/library.json` | the four libraries, `attack-classes.md`, `examples/report.json`, `CHANGELOG.md`, `tools/incidents.py` |
 | `web/content/docs/*.mdx` | `INSTALL.md`, `USAGE.md`, `SECURITY.md`, `docs/architecture.md` |
+| `web/content/docs/meta.json` | nothing — the generator writes the page order |
+
+`web/data/library.json` has the widest set of sources, which is easy to forget:
+it carries the changelog and the timeline as well as the libraries, so editing
+`CHANGELOG.md` alone is enough to make it stale.
+
+One page is a special case. **`web/content/docs/index.mdx` has no source file** —
+it is written as a string inside `tools/build_catalog.py`, because it condenses
+four documents rather than reproducing one. Change it there.
 
 After changing a source file, regenerate from the repo root:
 
@@ -41,11 +50,13 @@ python tools/build_catalog.py
 
 Commit the regenerated files together with your change.
 [`.github/workflows/validate.yml`](.github/workflows/validate.yml) re-runs the
-generator and fails on any diff, so a stale page cannot merge.
+generator and diffs the whole of `web/content/docs`, so a stale page cannot
+merge.
 
-The same principle applies to numbers. **No count is ever typed into a page.**
-If you find yourself writing "142" into a component or a doc, stop — it comes
-from the data, and the data comes from the libraries.
+The same principle applies to numbers, with one boundary worth stating exactly.
+**No count is ever typed into the site's components or into a generated page** —
+those read it from the data. A handful of hand-written files *do* carry the
+totals in prose, and the next section lists every one of them.
 
 ## Adding a precedent
 
@@ -86,13 +97,17 @@ keeping the id — `validate.py` checks that every stub resolves.
 
 ### The format
 
-Seven parts, in this order, as a flat list under an `### <id> <one-line title>`
-heading. Copy the shape of a neighbouring entry:
+Six bullets, in this order, as a flat list under an `### <id> <one-line title>`
+heading. The first bullet carries three of the seven fields
+[`docs/architecture.md`](docs/architecture.md) describes — source, date and
+severity — pipe-delimited on one line, and the generator splits them back apart
+for the catalogue's "When / loss" column. Copy the shape of a neighbouring
+entry:
 
 ```markdown
 ### W-36 One line: what broke, and in what
 
-- Source: <url> , <url> | Mon YYYY | Severity: <as the source rates it, or "not rated">
+- Source: <url> , <url> | Mon YYYY | Loss: ~$X (omit if none) | Severity: <as the source rates it, or "not rated">
 - Root cause: What was actually wrong in the code, not what the headline said.
 - Attack steps:
   1. …
@@ -107,40 +122,59 @@ heading. Copy the shape of a neighbouring entry:
 consumes, and the only reason the entry is worth storing. Write it as a question
 about *the target*, not about the original victim.
 
-### The two counters you must bump
+### The counters you must bump
 
-Adding or removing an entry changes numbers that are not generated:
+The precedent total is hard-coded in several places that the generator does not
+write. **Two of them fail the build**, so a change that misses them cannot
+merge:
 
 1. `EXPECTED` in [`tests/validate.py`](tests/validate.py) — the per-library
-   totals. Validation fails loudly if you forget, which is the point.
-2. The precedent and check counts written in prose:
-   `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
-   `skills/iranti/SKILL.md` (the `description`) and `README.md`. Nothing checks
-   these, so they are the ones that go stale. `python tools/build_catalog.py`
-   prints the true totals.
+   totals. Validation fails loudly, which is the point.
+2. `var TOTAL = <n>` in `skills/iranti/report/template.html` — `validate.py`
+   asserts the report page states the same total.
+3. The guard and the literals in [`tools/build_catalog.py`](tools/build_catalog.py)
+   — it **exits 1** on any total but the expected one, and prints the number
+   into `docs/precedents.md` and `docs/checks.md`. CI runs it unguarded, so a
+   missed literal fails the job even when every file was written correctly.
+4. The counts written in prose, which nothing checks and which are the ones that
+   go stale: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`,
+   `skills/iranti/SKILL.md` (the description, the id ranges, and the row count),
+   `README.md`, `web/README.md` and `docs/architecture.md`. That last one
+   matters most — it is the source for a generated page, so a stale count there
+   reaches the public site.
+
+`python tools/build_catalog.py` prints the true totals.
 
 ## Before you push
 
-Four commands, in this order, from the repo root:
+Four commands. **Order matters**: `validate.py` checks that every id appears in
+the catalogue pages, which it cannot until the generator has written them.
 
 ```bash
-python tests/validate.py          # structure, ids, manifests, links, tokens
+# from the repo root
 python tools/build_catalog.py     # then: git status should be clean
-cd web && npm run types:check
+python tests/validate.py          # structure, ids, manifests, links, tokens
+
+# from web/ — there is no package.json at the repo root
+cd web
+npm install                       # Node 22.18+
+npm run types:check
 npm run build
 ```
 
 `validate.py` is strict on purpose. It checks all precedent ids and that every
-cross-reference resolves, the plugin manifests, `SKILL.md`'s frontmatter, every
-internal link in every document, the report template's payload, and the licence
-files.
+cross-reference resolves, the plugin manifests, `SKILL.md`'s frontmatter, the
+report template's payload, the licence files, and relative links in the skill,
+`docs/` and the root documents — not `commands/`, `examples/`, `web/` or
+`design-handoff/`, so check links there yourself.
 
 `tests/verify_citations.py` resolves every cited source. It runs weekly in CI
 rather than on every push, because external sites flake and that should never
-block a merge — but if you are adding a source, run it locally on your entry:
+block a merge — but if you are adding a source, run it locally. `--library`
+narrows it to the one you touched:
 
 ```bash
-python tests/verify_citations.py --workers 8 --timeout 20
+python tests/verify_citations.py --library W --workers 8 --timeout 20
 ```
 
 ## Working on the site
@@ -151,11 +185,16 @@ conventions, whose APIs differ from most training data.
 
 Two rules beyond the generated-file rule:
 
-- **The palette lives only in `design-handoff/tokens.css`.** A colour literal in
-  a component is correct in one theme and wrong in the other, and a `var(--…)`
-  with no definition resolves to nothing — Tailwind drops an unknown utility
-  silently and an SVG `fill` paints black, so neither failure shows up in a
-  build. `validate.py` rejects both.
+- **Every colour is a token, and the tokens live in `web/app/global.css`.** That
+  is the stylesheet the site compiles, and the only file `validate.py` resolves
+  token names against. `design-handoff/tokens.css` is the handoff's copy of the
+  palette — it is *merged into* `global.css`, not imported by it, so a token
+  added only there is defined nowhere the build can see. Change both: the
+  handoff is the reference, `global.css` is what runs.
+- A colour literal in a component is correct in one theme and wrong in the
+  other, and a `var(--…)` with no definition resolves to nothing — Tailwind
+  drops an unknown utility silently and an SVG `fill` paints black, so neither
+  failure shows up in a build. `validate.py` rejects both.
 - **`design-handoff/` is the reference.** The pages, tokens and screenshots the
   site is measured against are in the repo so a visual change can be checked
   rather than argued about. If a change departs from it, say so in the PR and
