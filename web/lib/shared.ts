@@ -13,6 +13,11 @@ export const gitConfig = {
 
 export const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
+/** A file in the repo, at the branch the site is built from. */
+export function blobUrl(path: string): string {
+  return `${repoUrl}/blob/${gitConfig.branch}/${path}`;
+}
+
 export const installCommands = [
   '/plugin marketplace add akinsanmi60/iranti',
   '/plugin install iranti@iranti-skills',

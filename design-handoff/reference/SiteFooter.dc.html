@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iranti — site footer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes sfEmber{0%,100%{transform:translateX(-50%) scale(1);opacity:.85}50%{transform:translateX(-47%) scale(1.08);opacity:1}}
+</style>
+</helmet>
+<footer style="position: relative; overflow: hidden; background: rgb(23 16 7); color: rgb(249 245 238); font-family: Montserrat, system-ui, sans-serif">
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: -540px; width: 1700px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 190 100), rgb(232 146 15 / 0.75) 38%, rgb(232 146 15 / 0)); transform: translateX(-50%); animation: {{ember}}; pointer-events: none"></div>
+<div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 96px clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 64px">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: clamp(34px, 4vw, 48px); font-weight: 700; letter-spacing: -0.045em; line-height: 1">Install Iranti</h2>
+<p style="margin: 0; font-size: 15px; color: rgb(249 245 238 / 0.72)">Run these in Claude Code.</p>
+<div style="align-self: flex-start; max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 12px; background: rgb(249 245 238); color: rgb(23 16 7); box-sizing: border-box">
+<div style="min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; white-space: nowrap"><div><span style="opacity: 0.45">$ </span>/plugin marketplace add akinsanmi60/iranti</div><div><span style="opacity: 0.45">$ </span>/plugin install iranti@iranti-skills</div></div>
+<button aria-label="{{copyAria}}" onClick="{{copy}}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 9px; background: rgb(23 16 7 / 0.08); color: rgb(23 16 7); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 64px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 140px"><span style="font-weight: 700">Resources</span><a href="Docs.dc.html" style="color: rgb(249 245 238 / 0.72); text-decoration: none">Documentation</a><a href="Changelog.dc.html" style="color: rgb(249 245 238 / 0.72); text-decoration: none">Changelog</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 140px"><span style="font-weight: 700">Library</span><a href="Precedents.dc.html" style="color: rgb(249 245 238 / 0.72); text-decoration: none">Precedents</a><a href="https://github.com/akinsanmi60/iranti" style="color: rgb(249 245 238 / 0.72); text-decoration: none">GitHub</a></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-top: 24px; border-top: 1px solid rgb(249 245 238 / 0.14); font-size: 13px; color: rgb(249 245 238 / 0.72)">
+<span>Source-available. Free to use commercially; keep your bounties.</span>
+<span>© 2026 Iranti · <a href="#" style="color: rgb(249 245 238); text-underline-offset: 3px">License</a> · <a href="#" style="color: rgb(249 245 238); text-underline-offset: 3px">Security</a></span>
+</div>
+<div aria-hidden="true" style="margin-top: 32px; margin-bottom: -0.2em; font-size: clamp(110px, 24vw, 340px); font-weight: 700; letter-spacing: -0.05em; line-height: 0.8; text-align: center; white-space: nowrap; background: linear-gradient(to bottom, rgb(249 245 238) 30%, rgb(249 245 238 / 0.96) 55%, rgb(255 214 160) 100%); -webkit-background-clip: text; background-clip: text; color: transparent">iranti</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":660}}'>
+class Component extends DCLogic {
+  state = { copied: false };
+  renderVals() {
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    return {
+      ember: reduce ? 'none' : 'sfEmber 9s ease-in-out infinite',
+      copyAria: this.state.copied ? 'Copied' : 'Copy install commands',
+      copy: () => {
+        try { navigator.clipboard.writeText('/plugin marketplace add akinsanmi60/iranti\n/plugin install iranti@iranti-skills'); } catch (e) {}
+        this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2000);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

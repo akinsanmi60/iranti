@@ -1,48 +1,146 @@
 ---
-title: Iranti
-description: A security skill for AI coding agents - what it is, and what it refuses to do.
+title: How Iranti works.
+description: A bug-hunting method for smart contracts, packaged as a skill your AI coding agent loads. It remembers 142 real incidents, refuses to call anything a finding without a passing exploit test, and reads the rules before it reads the code. This page describes version 1.0.0.
+source: skills/iranti/SKILL.md
 ---
 
-**ìrántí** — Yoruba: *memory*.
+## Install
 
-Iranti is a bug-hunting method for smart contracts, packaged as a skill an AI
-coding agent loads. It works on any repo, on any supported chain.
+Use the Claude Code plugin, or a copy install for any other agent. Iranti
+installs no tools of its own; it needs only the target chain's toolchain.
 
-Most agents hunt by pattern-matching against a vague memory of "common
-vulnerabilities" and then reporting whatever looks suspicious. That produces
-noise, and noise gets accounts banned from bounty platforms.
+### Claude Code plugin — recommended
 
-Iranti does three things differently.
+Gives you the skill, the five slash commands under `iranti:`, and in-place
+updates.
 
-**It remembers 142 specific real incidents.** Each one carries a cited source, a
-reconstructed attack, and a generalised vulnerable pattern. Every precedent gets
-an explicit verdict — confirmed, ruled out, open, or n/a. Nothing is skipped
-silently. You can read all of them, with their sources, at
-[/precedents](/precedents) without installing anything.
+```
+/plugin marketplace add akinsanmi60/iranti
+/plugin install iranti@iranti-skills
+```
 
-**It refuses to call anything a finding without a passing exploit test.** "This
-looks odd" is not a finding. The test must show the attack succeeding on the
-current code and assert the damage.
+Check it took: `/iranti:scope` should ask you for a programme link rather than
+start reading code.
 
-**It reads the rules before it reads the code.** Scope, payout table, known
-issues and disclosure terms are filled in first — because an out-of-scope
-finding pays nothing, and a live test voids the bounty entirely.
+### Copy install
 
-## Start here
+For agents without a plugin system. List the paths first, then dry-run, then
+install.
 
-- [Install](/docs/install) — the plugin, or a copy install for another agent
-- [Usage](/docs/usage) — a worked hunt from scope through submission
-- [Architecture](/docs/architecture) — how the pieces fit, and why
-- [Security posture](/docs/security) — authorised use, and what it will not do
+```bash
+./scripts/install.sh --list
+./scripts/install.sh --all --dry-run
+./scripts/install.sh --all
+```
 
-## The catalogues
+| Agent | Directory | Where the path comes from |
+|---|---|---|
+| Claude Code | `~/.claude/skills/iranti` | **Verified** |
+| OpenCode | `~/.agents/skills/iranti` | OpenCode's own docs |
+| Codex CLI | `$CODEX_HOME/skills/iranti` | Community guides, corroborated locally |
+| Hermes | `~/.hermes/skills/iranti` | Community guides only |
 
-- [All 142 precedents](/precedents) with their sources
-- [All 132 checks](/checks) — the questions it puts to a codebase
+[The full install guide](/docs/install) carries Windows, uninstall, and why
+each path is only as sure as it says.
+
+## Which command
+
+| You want to | Run |
+|---|---|
+| The whole method, start to finish | `/iranti:hunt <target>` |
+| Read the rules and fill the engagement card | `/iranti:scope <programme>` |
+| Clone, build, map the attack surface | `/iranti:recon [target]` |
+| Put all 142 precedents to a reconned target | `/iranti:sweep [W\|U\|P\|D]` |
+| Write up a workspace that already has findings | `/iranti:report [workspace]` |
+
+On a copy install there are no slash commands: say the same thing in plain
+English and the skill loads from its description.
+
+## A worked hunt
+
+<Steps>
+<Step n="0" title="Scope, before any code">
+  Fill the engagement card: repo and exact commit, chains, programme, scope,
+  payout table, submission rules. It stops and asks rather than guess scope.
+</Step>
+<Step n="1–2" title="Workspace and recon">
+  Clone, build, and map the attack surface into a threat model.
+</Step>
+<Step n="3" title="Hypotheses and the precedent sweep">
+  One hypothesis per attack class, then all [142 precedents](/precedents) put to
+  the target, each with a verdict.
+</Step>
+<Step n="4" title="Exploit">
+  One test per hypothesis, named `test_<Severity>_<ShortName>`. It must show the
+  attack succeeding on the current code and assert the damage.
+</Step>
+<Step n="5" title="Confirm and grade">
+  Only passing tests are findings. Everything else stays open, with its missing
+  proof named.
+</Step>
+<Step n="6" title="Report">
+  A local report page, opened from disk and never published.
+</Step>
+<Step n="7" title="You submit">
+  Iranti writes the submission; you read it and send it.
+</Step>
+</Steps>
+
+[The long version](/docs/usage) walks one hunt from scope through submission.
+
+## The verdict model
+
+Every precedent gets exactly one verdict, and each carries a burden of proof.
+No blanks: 142 rows, counted.
+
+| Verdict | Burden |
+|---|---|
+| confirmed | a passing exploit test, by path |
+| ruled out | the specific line or test that stops it |
+| open | a precise statement of the missing proof |
+| n/a | the named feature the target does not have |
+
+The two verdicts that mean "no" both cost something to write, which is what
+stops a sweep from becoming a way to move on. [Why it is built this
+way](/docs/architecture).
+
+## What it will not do
+
+For code you own or are permitted to attack: a bounty's in-scope assets, an
+audit contest inside its window, your own repos. These refusals are enforced in
+the method, every command and the report step.
+
+<Refusals>
+<Refusal title="No live networks">
+  Never deploys, broadcasts, signs or sends a state-changing transaction on any
+  chain.
+</Refusal>
+<Refusal title="No testing against a live deployment">
+  Fork locally and pin the block.
+</Refusal>
+<Refusal title="No submitting on your behalf">
+  Platforms ban accounts for unreviewed AI output.
+</Refusal>
+<Refusal title="No public disclosure">
+  Nothing leaves the programme's channel before it allows it.
+</Refusal>
+<Refusal title="No copied PoCs">
+  Precedents link public PoCs to show the shape; the test is written fresh.
+</Refusal>
+<Refusal title="No report is ever published">
+  A finding is the programme's to disclose, not yours.
+</Refusal>
+</Refusals>
+
+[The full list](/docs/security) gives every refusal with its reason.
 
 ## Honest scope
 
-Iranti is a **method and a reference library**, not a scanner. It does not run
-itself, it does not find bugs for you, and it performs no automated analysis.
-What it does is make an agent hunt systematically instead of impressionistically,
-and refuse to let unproven findings through. The judgement is still yours.
+<Scope
+note="Out of scope by design: deliberate boundaries, not gaps."
+items={['Off-chain infrastructure', 'Key management and opsec', 'Formal verification', 'Economic and MEV modelling', 'Automated scanning', 'Submission and triage']}
+>
+  Iranti is a **method and a reference library**, not a scanner. It does not run
+  itself, it does not find bugs for you, and it performs no automated analysis.
+  The judgement is still yours.
+</Scope>

@@ -1,0 +1,81 @@
+/*
+ * Iranti — design tokens for the v3 (tasteskill.dev format) redesign.
+ * Drop into web/app/global.css (Tailwind v4). Every colour is a variable that
+ * flips between themes; components never use a literal.
+ *
+ * Kept from the current system: the ink channel triple, derived alphas, the
+ * warm card shadow, Montserrat + JetBrains Mono, the 1080px measure.
+ * Changed / added: see HANDOFF.md §2 for the reason behind each line.
+ */
+
+:root {
+  /* channel triples — everything else derives from these */
+  --ir-ink: 23 16 7;            /* warm near-black (unchanged) */
+  --ir-paper: 249 245 238;      /* NEW: the background as a triple */
+  --ir-dk: 23 16 7;             /* NEW: constant dark surface (hero sky, nav pill, dark panels, footer) — same in both themes */
+  --ir-lt: 249 245 238;         /* NEW: constant light text on --ir-dk */
+  --ir-accent-rgb: 232 146 15;  /* bright amber, for glows and washes only (unchanged) */
+
+  --ir-bg: rgb(var(--ir-paper));
+  --ir-panel: #ffffff;
+  --ir-sunk: rgb(var(--ir-ink) / 0.045);         /* NEW: third surface */
+  --ir-fg: rgb(var(--ir-ink));
+  --ir-dim: rgb(var(--ir-ink) / 0.64);
+  --ir-faint: rgb(var(--ir-ink) / 0.60);         /* CHANGED from .46 (3.08:1 failed AA) */
+  --ir-line: rgb(var(--ir-ink) / 0.09);
+  --ir-line-strong: rgb(var(--ir-ink) / 0.16);   /* NEW: pills, inputs, object outlines */
+  --ir-accent: #985506;                          /* CHANGED from #a35c08: AA on paper, sunk and white */
+  --ir-ok: #15733f;                              /* a proved finding */
+  --ir-ok-bright: #4cc47e;                       /* PASS text / chips on --ir-dk */
+
+  /* shadows (card shadow unchanged) */
+  --ir-shadow-card: 0 0 0 1px rgb(var(--ir-ink) / .05),
+                    0 1px 2px rgb(var(--ir-ink) / .04),
+                    0 18px 40px -28px rgb(80 45 5 / .25);
+  --ir-shadow-shot: 0 0 0 1px rgb(var(--ir-lt) / .08),
+                    0 50px 120px -30px rgb(var(--ir-accent-rgb) / .55),
+                    0 30px 60px -30px rgb(0 0 0 / .5);
+
+  /* radii */
+  --ir-r-pill: 999px;
+  --ir-r-btn: 12px;
+  --ir-r-card: 20px;
+  --ir-r-shot: 18px;
+  --ir-r-showcase: 26px;
+
+  /* type */
+  --ir-font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --ir-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --ir-track-display: -0.045em;   /* h1/h2 */
+  --ir-track-h3: -0.035em;
+  --ir-measure: 1080px;           /* page max-width */
+  --ir-content: 880px;            /* landing card column */
+
+  /* motion */
+  --ir-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ir-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dark {
+  --ir-ink: 242 239 232;
+  --ir-paper: 11 9 6;
+  --ir-panel: #17120c;            /* NEW: one step above dark paper */
+  --ir-accent: #e8920f;           /* CHANGED: #a35c08 is 3.87:1 on #0b0906 */
+  --ir-ok: #4cc47e;               /* CHANGED: #15733f is 3.37:1 on #0b0906 */
+  /* --ir-dk / --ir-lt stay as in :root: dark surfaces stay dark in both themes */
+}
+
+@theme inline {
+  --color-ir-bg: var(--ir-bg);
+  --color-ir-panel: var(--ir-panel);
+  --color-ir-sunk: var(--ir-sunk);
+  --color-ir-fg: var(--ir-fg);
+  --color-ir-dim: var(--ir-dim);
+  --color-ir-faint: var(--ir-faint);
+  --color-ir-line: var(--ir-line);
+  --color-ir-line-strong: var(--ir-line-strong);
+  --color-ir-accent: var(--ir-accent);
+  --color-ir-ok: var(--ir-ok);
+  --font-sans: var(--ir-font-sans);
+  --font-mono: var(--ir-font-mono);
+}

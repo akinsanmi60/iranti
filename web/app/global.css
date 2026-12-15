@@ -2,50 +2,230 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* ---------------------------------------------------------------- tokens
-   Carried from assets/social-preview.png so the site and the link card are
-   the same object. Dark is the design; light is a faithful inversion. */
-@theme {
-  /* The names stay fixed; the values follow the theme, so `text-bone` means
-     "the reading colour" rather than "off-white". */
-  --color-ground: var(--ir-bg);
-  --color-raise: var(--ir-panel);
-  --color-bone: var(--ir-fg);
-  --color-dim: var(--ir-dim);
-  --color-faint: var(--ir-faint);
-  --color-line: var(--ir-line);
-  --color-amber: var(--ir-accent);
+/* The palette itself needs no `dark:` variant — it swaps custom properties, so
+   a component names one token and gets the right value in either theme. The
+   one thing that cannot work that way is a pair of icons where only one may be
+   visible, so the variant is defined for that: it keys off the class
+   next-themes writes on <html> before first paint, which is why the toggle can
+   show the correct icon with no JavaScript state and no blank first frame. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+/* ---------------------------------------------------------------- tokens
+   The utility names from design-handoff/tokens.css. `inline` matters: it makes
+   each utility compile to var(--ir-…) rather than to the value read at build
+   time, so one definition follows the theme instead of being frozen light.
+
+   Every colour a component uses is one of these. A literal in a component is
+   a bug — it will be right in one theme and wrong in the other. */
+@theme inline {
+  --color-ir-bg: var(--ir-bg);
+  --color-ir-panel: var(--ir-panel);
+  --color-ir-sunk: var(--ir-sunk);
+  --color-ir-fg: var(--ir-fg);
+  --color-ir-dim: var(--ir-dim);
+  --color-ir-faint: var(--ir-faint);
+  --color-ir-line: var(--ir-line);
+  --color-ir-line-strong: var(--ir-line-strong);
+  --color-ir-accent: var(--ir-accent);
+  /* The verdict colours. Only two carry a hue: a proved finding and a refused
+     one. Ruled out and n/a stay in the greys on purpose — they are the common
+     case, and colouring them would make an ordinary sweep look alarming. */
+  --color-ir-ok: var(--ir-ok);
+  --color-ir-ok-bright: var(--ir-ok-bright);
+
+  /* The two constant surfaces, so a component on the hero sky or the footer
+     can name its ground instead of reaching for rgb(var(--ir-dk)). */
+  --color-ir-dk: rgb(var(--ir-dk));
+  --color-ir-lt: rgb(var(--ir-lt));
+  --color-ir-well: rgb(var(--ir-well));
+  /* Ink that stays put, for the sheets that stay light in both themes. */
+  --color-ir-accent-ink: var(--ir-accent-ink);
+  --color-ir-ok-ink: var(--ir-ok-ink);
+  /* The bright amber, for glows and washes only — never for type, which is
+     what --color-ir-accent is for. */
+  --color-ir-glow: rgb(var(--ir-accent-rgb));
+  --color-ir-sun: rgb(var(--ir-sun));
+  /* Window chrome on the product shot: the same three in both themes. */
+  --color-ir-win-close: rgb(var(--ir-win-close));
+  --color-ir-win-min: rgb(var(--ir-win-min));
+  --color-ir-win-max: rgb(var(--ir-win-max));
+
+  --font-sans: var(--ir-font-sans);
+  --font-mono: var(--ir-font-mono);
+  --font-display: var(--ir-font-sans);
+
+  /* The designer's radius scale, as utilities. Without these a component
+     reaches for Tailwind's own scale (rounded-2xl is 16px where the card token
+     says 20px) or writes the pixel value inline, and the shapes drift apart. */
+  --radius-ir-pill: var(--ir-r-pill);
+  --radius-ir-btn: var(--ir-r-btn);
+  --radius-ir-card: var(--ir-r-card);
+  --radius-ir-shot: var(--ir-r-shot);
+  --radius-ir-showcase: var(--ir-r-showcase);
+
+  --ease-out-expo: var(--ir-ease);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* Dark is the design — it is where the amber and the bone came from — but the
-   docs follow the reader's choice, so the landing has to as well, or the nav
-   bar ends up light on a black page. */
+/* Light is the design: warm paper, warm ink, the accent carrying the brand.
+   Dark follows the reader's choice.
+
+   Two rules hold the palette together:
+
+   1. Everything derives from a few channel triples. Secondary text and
+      hairlines are the ink colour at reduced alpha, never a separate grey — a
+      grey picked by eye drifts off the page's temperature; ink at 64% cannot.
+   2. --ir-dk and --ir-lt do NOT flip. The hero sky, the nav pill, the dark
+      feature panels and the footer are dark surfaces in both themes, so their
+      foreground has to stay light in both.
+
+   Contrast was measured, not guessed: --ir-faint is ink/.60 because ink/.46 is
+   3.08:1 on paper and fails AA; the accent and the green each take a separate
+   dark-theme value for the same reason. See design-handoff/HANDOFF.md §2. */
 :root {
-  --ir-bg: #fbfaf8;
+  --ir-ink: 23 16 7;
+  --ir-paper: 249 245 238;
+  --ir-dk: 23 16 7;
+  --ir-lt: 249 245 238;
+  /* A well sunk into the dark ground: the app window on the showcase panel.
+     Darker than --ir-dk on purpose, so the window reads as a hole in the
+     panel rather than a card lying on it. */
+  --ir-well: 14 10 6;
+  --ir-accent-rgb: 232 146 15;
+  --ir-sun: 255 196 110;
+  --ir-showcase: 120 62 14;
+  --ir-horizon: 92 44 8;
+  --ir-win-close: 255 95 87;
+  --ir-win-min: 254 188 46;
+  --ir-win-max: 40 200 64;
+
+  /* Ink for the constant light sheets: the mocks that sit on a coloured
+     ground, and the report sheet. Those surfaces are the same paper in both
+     themes, so their foreground has to be too — --ir-accent and --ir-ok swap
+     with the theme, and on a sheet that never swaps the dark amber would come
+     out bright and the deep green would come out mint, neither of which holds
+     AA on paper. Defined here only, and never in a dark block, which is what
+     makes them constant. */
+  --ir-accent-ink: #985506;
+  --ir-ok-ink: #15733f;
+
+  --ir-bg: rgb(var(--ir-paper));
   --ir-panel: #ffffff;
-  --ir-fg: #17161d;
-  --ir-dim: #58536a;
-  --ir-faint: #8a8499;
-  --ir-line: #e5e2ea;
-  --ir-accent: #8a5e0c;
+  --ir-sunk: rgb(var(--ir-ink) / 0.045);
+  --ir-fg: rgb(var(--ir-ink));
+  --ir-dim: rgb(var(--ir-ink) / 0.64);
+  --ir-faint: rgb(var(--ir-ink) / 0.6);
+  --ir-line: rgb(var(--ir-ink) / 0.09);
+  --ir-line-strong: rgb(var(--ir-ink) / 0.16);
+  --ir-accent: #985506;
+  --ir-ok: #15733f;
+  --ir-ok-bright: #4cc47e;
+
+  --ir-shadow-card: 0 0 0 1px rgb(var(--ir-ink) / 0.05),
+    0 1px 2px rgb(var(--ir-ink) / 0.04), 0 18px 40px -28px rgb(80 45 5 / 0.25);
+  --ir-shadow-lift: 0 0 0 1px rgb(var(--ir-ink) / 0.08),
+    0 1px 2px rgb(var(--ir-ink) / 0.05), 0 24px 44px -26px rgb(80 45 5 / 0.34);
+  --ir-shadow-shot: 0 0 0 1px rgb(var(--ir-lt) / 0.08),
+    0 50px 120px -30px rgb(var(--ir-accent-rgb) / 0.55),
+    0 30px 60px -30px rgb(0 0 0 / 0.5);
+  /* A sheet lifted off a coloured ground. Deeper and browner than the card
+     shadow because it falls on the peach plate rather than on the page, and
+     constant across themes for the same reason the sheets themselves are. */
+  --ir-shadow-sheet: 0 20px 40px -20px rgb(80 45 5 / 0.4);
+  /* The selected library tab on /precedents: the card is inked, so it needs a
+     shadow that reads under ink rather than the card's faint one. */
+  --ir-shadow-tab: 0 14px 30px -16px rgb(80 45 5 / 0.6);
+  /* Two plain drops on a light ground: the terminal in the worked example and
+     the selected row of the install picker. */
+  --ir-shadow-drop: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+  --ir-shadow-hair: 0 1px 2px rgb(0 0 0 / 0.06);
+
+  --ir-r-pill: 999px;
+  --ir-r-btn: 12px;
+  --ir-r-card: 20px;
+  --ir-r-shot: 18px;
+  --ir-r-showcase: 26px;
+
+  --ir-track-display: -0.045em;
+  --ir-track-h3: -0.035em;
+  /* Wider than the handoff's 1080/880. On a 1900px screen that column left a
+     third of the window empty on each side, so the whole scale moves together
+     rather than one section being widened against the others. The two widths
+     below were literals in components; they are tokens so "the layout" stays
+     one knob instead of four places to remember. */
+  --ir-measure: 1280px; /* page column: inner pages, footer, hero outer */
+  --ir-content: 1040px; /* landing section column */
+  --ir-w-shot: 1120px; /* the product shot in the hero */
+  --ir-w-panel: 1080px; /* the dark showcase panel */
+
+  --ir-font-sans: var(--ir-font-next-sans), ui-sans-serif, system-ui, sans-serif;
+  --ir-font-mono: var(--ir-font-next-mono), ui-monospace, SFMono-Regular,
+    Consolas, monospace;
+
+  --ir-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ir-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The dark values, written once and applied from two places: the reader's
+   system setting, and an explicit choice. The media query is guarded against
+   an explicit *light* choice so the toggle wins both ways, and it carries the
+   theme before any JavaScript has run. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme='light']) {
+    --ir-ink: 242 239 232;
+    --ir-paper: 11 9 6;
+    --ir-panel: #17120c;
+    --ir-accent: #e8920f;
+    --ir-ok: #4cc47e;
+    color-scheme: dark;
+
+    --ir-shadow-card: 0 0 0 1px rgb(var(--ir-ink) / 0.08),
+      0 18px 40px -28px rgb(0 0 0 / 0.7);
+    --ir-shadow-lift: 0 0 0 1px rgb(var(--ir-ink) / 0.12),
+      0 24px 44px -26px rgb(0 0 0 / 0.8);
+    --ir-shadow-tab: 0 14px 30px -16px rgb(0 0 0 / 0.7);
+  }
 }
 
 :root.dark,
 :root[data-theme='dark'] {
-  --ir-bg: #0a090d;
-  --ir-panel: #15131c;
-  --ir-fg: #f2efe8;
-  --ir-dim: #8a8499;
-  --ir-faint: #4c4858;
-  --ir-line: #2b2936;
-  --ir-accent: #e0a33e;
+  --ir-ink: 242 239 232;
+  --ir-paper: 11 9 6;
+  --ir-panel: #17120c;
+  --ir-accent: #e8920f;
+  --ir-ok: #4cc47e;
+  color-scheme: dark;
+
+  --ir-shadow-card: 0 0 0 1px rgb(var(--ir-ink) / 0.08),
+    0 18px 40px -28px rgb(0 0 0 / 0.7);
+  --ir-shadow-lift: 0 0 0 1px rgb(var(--ir-ink) / 0.12),
+    0 24px 44px -26px rgb(0 0 0 / 0.8);
+  --ir-shadow-tab: 0 14px 30px -16px rgb(0 0 0 / 0.7);
+}
+
+/* Paper has tooth. One fixed noise layer over the whole page, cheap and
+   resolution-independent, keeps large flat areas from looking like plastic. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 html {
   scrollbar-gutter: stable;
+}
+
+/* Fumadocs paints the body its own neutral grey — #f5f5f5 light, #121212
+   dark. Every .ir shell covers it, so it only showed in the scrollbar gutter
+   and on overscroll, but a cold grey is the wrong colour for this paper
+   anywhere it appears. The page's own ground is warm in both themes. */
+body {
+  background: var(--ir-bg);
+  color: var(--ir-fg);
 }
 
 html > body[data-scroll-locked] {
@@ -61,12 +241,55 @@ html > body[data-scroll-locked] {
 }
 
 .ir-ink {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--ir-font-sans);
   font-style: italic;
 }
 
 .ir-mono {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--ir-font-mono);
+}
+
+/* The display face is the brand face at weight and scale: Montserrat set
+   large, tracked in, and led tight. */
+.ir-display {
+  font-family: var(--ir-font-sans);
+  font-weight: 700;
+  /* The designer's display tracking, not a number of my own: at -0.032em the
+     h1 runs wide enough that "Your agent has never" wraps at 1440px, which is
+     the break the reference does not have. */
+  letter-spacing: var(--ir-track-display);
+  line-height: 1.02;
+}
+
+.ir-display em {
+  font-style: italic;
+  color: var(--ir-accent);
+}
+
+/* Small caps apparatus: record ids, column heads, plate captions. Everything
+   that labels rather than reads. */
+.ir-tag {
+  font-family: var(--ir-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* A command block reads as a terminal in either theme, so it keeps its own
+   dark ground instead of following the page — the design's rgb(23 16 7) on
+   rgb(249 245 238), which is exactly what --ir-dk and --ir-lt hold and what
+   every other constant-dark surface here already uses. It was three one-off
+   literals (#15120c / #f4f1e8 / #2a251b), a different dark from the rest of
+   the site; in dark theme #15120c also sat a hair off --ir-panel's #17120c,
+   so the blocks dissolved into the card they were on.
+
+   The inset hairline is not in the design, which only ever puts a terminal on
+   white paper. It is what keeps the block an object in dark theme, where the
+   ground behind it is nearly the same colour. */
+.ir-term {
+  background: rgb(var(--ir-dk));
+  color: rgb(var(--ir-lt));
+  box-shadow: inset 0 0 0 1px rgb(var(--ir-lt) / 0.1);
 }
 
 /* --------------------------------------------------------- the entrance
@@ -76,8 +299,9 @@ html > body[data-scroll-locked] {
 
 @keyframes ir-word {
   0% {
-    translate: 0 110%;
-    rotate: 6deg;
+    translate: 0 60%;
+    filter: blur(8px);
+    opacity: 0;
   }
 }
 
@@ -112,58 +336,47 @@ html > body[data-scroll-locked] {
   }
 }
 
-@keyframes ir-dot {
+/* An incident landing on the axis.
+
+   The dot is a positioned element centred on its own date with
+   `translate(-50%, 50%)`, and that translate is repeated in every keyframe
+   here on purpose: an animation's `transform` replaces the element's, so a
+   bare `scale()` would drop the centring and the dot would spring in from the
+   wrong place. The overshoot past 1 is what makes these read as incidents
+   arriving rather than as a list fading up. */
+@keyframes ir-pop {
   0% {
     opacity: 0;
-    transform: scale(0.1);
+    transform: translate(-50%, 50%) scale(0);
   }
   70% {
     opacity: 1;
-    transform: scale(1.18);
+    transform: translate(-50%, 50%) scale(1.25);
   }
   to {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes ir-ring {
-  0%,
-  55% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
+    transform: translate(-50%, 50%) scale(1);
   }
 }
 
 /* ambient: slow enough to read as a living surface, not as motion */
-@keyframes ir-breathe {
-  to {
-    opacity: 0.85;
-    translate: 2% -3%;
-    scale: 1.07;
-  }
-}
-
 html.js .ir-veil {
   animation: ir-veil 1s var(--ease-out-quart) backwards;
 }
 
 /* masked per-word swing-up: the outer span clips, the inner one pivots on
    its bottom-left corner, so each word rolls up into its slot */
+/* The mask has to be bigger than the glyphs or it crops them: the serif's
+   descenders drop below the baseline, and its italic overhangs to the right.
+   Padding opens the box, the matching negative margin keeps the metrics. */
 .ir-word {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+  padding-right: 0.07em;
+  margin-right: -0.07em;
 }
 
 .ir-word > span {
@@ -172,8 +385,8 @@ html.js .ir-veil {
 }
 
 html.js .ir-word > span {
-  animation: ir-word 0.95s var(--ease-out-expo) backwards;
-  animation-delay: calc(0.1s + var(--w, 0) * 42ms + var(--l, 0) * 55ms);
+  animation: ir-word 0.9s var(--ir-ease) backwards;
+  animation-delay: calc(0.25s + var(--w, 0) * 60ms);
 }
 
 html.js .ir-rise {
@@ -181,58 +394,50 @@ html.js .ir-rise {
   animation-delay: calc(var(--d, 0) * 1ms);
 }
 
-html.js .ir-glow {
-  animation: ir-breathe 18s ease-in-out 1.2s infinite alternate;
+/* The same arrival at a speed that suits a disclosure. 0.8s is right for a
+   page settling under the reader; a panel opening under their cursor needs to
+   be finished by the time they look at it. */
+html.js .ir-rise-quick {
+  animation: ir-rise 0.45s var(--ease-out-expo) backwards;
 }
 
-/* the timeline draws after the headline has landed */
-html.js .ir-axis {
-  stroke-dasharray: var(--len);
-  animation: ir-draw 1.1s var(--ease-out-expo) 0.3s backwards;
+/* A path drawing itself. The arcs carry pathLength="1" and a dash of 1, so
+   one unit of dashoffset is the whole curve however wide the panel stretches
+   it; each arc sets its own delay inline, from the data. */
+html.js .ir-draw {
+  --len: 1;
+  animation: ir-draw 1.4s var(--ease-out-expo) backwards;
 }
 
-html.js .ir-arc {
-  stroke-dasharray: var(--len);
-  animation: ir-draw 1.5s var(--ease-out-expo) backwards;
-  animation-delay: calc(1.15s + var(--i, 0) * 180ms);
+/* The dots. Each sets its own delay inline so they land in date order, left to
+   right, which is the chart's argument: this kept happening. */
+html.js .ir-pop {
+  animation: ir-pop 0.6s var(--ir-ease-spring) backwards;
 }
 
-html.js .ir-arc-label {
-  animation: ir-rise-soft 0.7s var(--ease-out-expo) backwards;
-  animation-delay: calc(1.75s + var(--i, 0) * 180ms);
+/* Sections below the fold arrive as they are scrolled to, driven by the
+   scroll position itself rather than by a script: §7 asks for motion in CSS
+   only, and a scroll-linked animation tracks the scrubbing of a trackpad in a
+   way an observer that fires once cannot.
+
+   The end state is the default, so a browser without scroll-driven animations
+   — which is what the @supports guard tests — simply shows the section, as §7
+   requires. Nothing here hides content that the reader would otherwise see. */
+@keyframes ir-reveal {
+  from {
+    opacity: 0;
+    translate: 0 64px;
+  }
 }
 
-html.js .ir-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ir-dot 0.5s var(--ease-out-expo) backwards;
-  animation-delay: calc(0.55s + var(--i, 0) * 34ms);
-}
-
-html.js .ir-caught {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ir-ring 1.4s var(--ease-out-expo) 0.55s backwards;
-}
-
-html.js .ir-tick {
-  animation: ir-rise 0.6s var(--ease-out-expo) backwards;
-  animation-delay: calc(0.8s + var(--i, 0) * 26ms);
-}
-
-/* sections below the fold arrive as they are scrolled to */
-html.js [data-reveal] {
-  opacity: 0;
-  translate: 0 18px;
-  transition:
-    opacity 0.7s var(--ease-out-expo),
-    translate 0.7s var(--ease-out-expo);
-  transition-delay: calc(var(--d, 0) * 1ms);
-}
-
-html.js [data-reveal][data-shown] {
-  opacity: 1;
-  translate: 0 0;
+@supports (animation-timeline: view()) {
+  html.js [data-reveal] {
+    animation: ir-reveal linear both;
+    animation-timeline: view();
+    /* Fully arrived by the time the section is 30% into the viewport, so it
+       is settled well before the reader reaches it. */
+    animation-range: entry 0% entry 30%;
+  }
 }
 
 /* Motion is decoration here; the page says the same thing without it. */
@@ -249,8 +454,520 @@ html.js [data-reveal][data-shown] {
     translate: 0 0;
   }
 
-  html.js .ir-axis,
-  html.js .ir-arc {
+  /* With the animation off the dashoffset sits at 0, which already draws the
+     whole curve; clearing the dash as well means no stop along it can show. */
+  html.js .ir-draw {
     stroke-dasharray: none;
   }
+}
+
+/* ------------------------------------------------- atmosphere and arrival
+   Two glow layers drift on different, co-prime-ish periods (16s and 22s) so
+   the light never repeats a pose; the shorter one breathes, the longer one
+   wanders further. Both are decorative and sit behind everything. */
+
+@keyframes ir-sunrise {
+  0% {
+    opacity: 0.2;
+    translate: 0 38%;
+    scale: 0.78;
+  }
+}
+
+@keyframes ir-breathe {
+  to {
+    opacity: 0.86;
+    translate: 2.5% -4%;
+    scale: 1.08;
+  }
+}
+
+@keyframes ir-ember {
+  50% {
+    translate: -14% -8%;
+    scale: 1.12;
+  }
+  to {
+    translate: 14% 2%;
+    scale: 0.94;
+  }
+}
+
+/* The product shot arrives from well below — far enough that it reads as
+   movement rather than a nudge. */
+@keyframes ir-arrive {
+  0% {
+    opacity: 0;
+    translate: 0 120px;
+  }
+}
+
+html.js .ir-sunrise {
+  animation:
+    ir-sunrise 1.4s var(--ease-out-expo) backwards,
+    ir-breathe 16s ease-in-out 1.4s infinite alternate;
+}
+
+html.js .ir-ember {
+  animation:
+    ir-sunrise 1.4s var(--ease-out-expo) backwards,
+    ir-ember 22s ease-in-out 1.4s infinite alternate;
+}
+
+html.js .ir-arrive {
+  animation: ir-arrive 1.2s var(--ease-out-expo) 0.28s backwards;
+}
+
+/* ------------------------------------------------------------- the hero
+   The sky is one gradient from ink through ember to paper, with a soft sun
+   core sitting in it. Both are dark surfaces in both themes, so everything
+   drawn on them uses --ir-lt rather than the page foreground.
+
+   Note every fade ends at the same hue with zero alpha, never at the keyword
+   `transparent`: that keyword means transparent *black*, and the browser
+   interpolates through it, painting a grey rectangle across the element. */
+
+.ir-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1120px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--ir-dk)) 0%,
+    rgb(var(--ir-dk)) 26%,
+    rgb(var(--ir-horizon)) 44%,
+    rgb(var(--ir-accent-rgb)) 62%,
+    rgb(var(--ir-paper)) 86%
+  );
+}
+
+.ir-sun {
+  position: absolute;
+  top: 520px;
+  left: 50%;
+  width: 1200px;
+  height: 460px;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--ir-sun) / 0.75),
+    rgb(var(--ir-sun) / 0)
+  );
+}
+
+@keyframes ir-sun {
+  to {
+    scale: 1.08;
+    opacity: 1;
+  }
+}
+
+html.js .ir-sun {
+  opacity: 0.85;
+  animation: ir-sun 6s ease-in-out 1.2s infinite alternate;
+}
+
+@keyframes ir-sky-in {
+  0% {
+    opacity: 0;
+    translate: 0 16%;
+  }
+}
+
+html.js .ir-sky {
+  animation: ir-sky-in 1.6s var(--ir-ease) backwards;
+}
+
+@keyframes ir-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+}
+
+html.js .ir-drop {
+  animation: ir-drop 0.8s var(--ir-ease) backwards;
+}
+
+/* The product shot: a dark slab lit from behind by the sun it sits in. */
+.ir-shot {
+  background: rgb(var(--ir-dk));
+  border-radius: var(--ir-r-shot);
+  box-shadow: var(--ir-shadow-shot);
+}
+
+/* A tab's panel wipes in from the right rather than cross-fading, so the
+   change reads as a new sheet rather than a flicker. */
+@keyframes ir-wipe {
+  0% {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+html.js .ir-wipe {
+  animation: ir-wipe 0.7s var(--ir-ease);
+}
+
+@keyframes ir-line-in {
+  0% {
+    opacity: 0;
+    translate: -10px 0;
+  }
+}
+
+html.js .ir-line-in {
+  animation: ir-line-in 0.5s var(--ir-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* An open finding is unresolved, and the dot says so without a word. */
+@keyframes ir-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+html.js .ir-pulse {
+  animation: ir-pulse 1.4s ease-in-out infinite;
+}
+
+/* Crosshairs in the corners of a feature panel: a drawing's registration
+   marks, not an icon. Decorative, so they are aria-hidden in the markup. */
+.ir-cross {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  opacity: 0.35;
+}
+
+.ir-cross::before,
+.ir-cross::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+}
+
+.ir-cross::before {
+  inset: 50% 0 auto;
+  height: 1px;
+  translate: 0 -50%;
+}
+
+.ir-cross::after {
+  inset: 0 50% auto auto;
+  width: 1px;
+  translate: 50% 0;
+  height: 100%;
+}
+
+/* The EXAMPLE stamp. It is never decoration: it is the page saying out loud
+   that the hunt below it is examples/report.json and not a real engagement. */
+.ir-stamp {
+  font-family: var(--ir-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgb(var(--ir-accent-rgb));
+  border: 1.5px solid rgb(var(--ir-accent-rgb) / 0.55);
+  border-radius: 4px;
+  padding: 4px 9px;
+  rotate: -9deg;
+}
+
+/* ------------------------------------------------------------- the docs
+   One rule set for MDX prose, because the content is generated from the
+   repo's own markdown and cannot carry classes of its own. Anything that
+   needs a box — tables, code blocks, quotes — is overridden per element in
+   components/mdx.tsx. */
+
+.ir-prose {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ir-dim);
+}
+
+.ir-prose > :first-child {
+  margin-top: 0;
+}
+
+.ir-prose h2 {
+  font-family: var(--ir-font-sans);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: var(--ir-track-h3);
+  color: var(--ir-fg);
+  margin: 2.75rem 0 1rem;
+  scroll-margin-top: 5rem;
+}
+
+.ir-prose > h2:first-child {
+  margin-top: 0;
+}
+
+.ir-prose h3 {
+  font-family: var(--ir-font-sans);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: var(--ir-track-h3);
+  color: var(--ir-fg);
+  margin: 2rem 0 0.6rem;
+  scroll-margin-top: 5rem;
+}
+
+.ir-prose h4 {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ir-fg);
+  margin: 1.5rem 0 0.4rem;
+  scroll-margin-top: 5rem;
+}
+
+.ir-prose p,
+.ir-prose ul,
+.ir-prose ol {
+  margin: 1rem 0;
+}
+
+.ir-prose ul,
+.ir-prose ol {
+  padding-left: 1.25rem;
+}
+
+/* Inside a docs card the block sets its own rhythm with flex gaps, so the
+   paragraph MDX hands it must not bring a prose margin along as well. Two
+   class names deep, which is what it takes to beat `.ir-prose p` — the
+   utility equivalent ties on specificity and loses to the unlayered rule. */
+.ir-prose .ir-flat > :where(p, ul, ol) {
+  margin: 0;
+}
+
+.ir-prose ul {
+  list-style: disc;
+}
+
+.ir-prose ol {
+  list-style: decimal;
+}
+
+.ir-prose li {
+  margin: 0.4rem 0;
+}
+
+.ir-prose li::marker {
+  color: var(--ir-faint);
+}
+
+.ir-prose strong {
+  font-weight: 600;
+  color: var(--ir-fg);
+}
+
+.ir-prose a {
+  color: var(--ir-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--ir-line-strong);
+  text-underline-offset: 3px;
+}
+
+.ir-prose a:hover {
+  text-decoration-color: var(--ir-accent);
+}
+
+/* Fumadocs wraps each heading in its own anchor link so the heading can be
+   linked to. That anchor is not prose, so it does not take the underline. */
+.ir-prose :is(h1, h2, h3, h4, h5, h6) a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Inside a table a wrapped identifier reads as two, and the table already
+   scrolls in its own box, so code in a cell stays on one line. */
+.ir-prose td code,
+.ir-prose th code {
+  white-space: nowrap;
+}
+
+/* Inline code only: a <code> inside a <pre> keeps the terminal's own ground. */
+.ir-prose :not(pre) > code {
+  font-family: var(--ir-font-mono);
+  font-size: 0.88em;
+  background: var(--ir-sunk);
+  border: 1px solid var(--ir-line);
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: var(--ir-fg);
+}
+
+.ir-prose hr {
+  border: 0;
+  border-top: 1px solid var(--ir-line);
+  margin: 2.5rem 0;
+}
+
+.ir-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* A box that scrolls on its own so the page never does. */
+.ir-scroll-x {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+
+/* A list that scrolls inside a box of fixed height. `contain` stops the page
+   from scrolling on once the list reaches its end, so a reader flicking
+   through results does not get thrown down the page. The bar is drawn in the
+   panel's own light rather than the browser's default, which on a dark ground
+   arrives as a bright slab. */
+.ir-scroll-y {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ir-lt) / 0.22) transparent;
+}
+
+/* --------------------------------------------------------- the buttons
+   Two only: a filled one for the thing to do next, an outlined one for the
+   alternative. Every page header pairs them in that order. */
+
+.ir-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.1rem;
+  border-radius: var(--ir-r-btn);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    opacity 0.2s var(--ease-out-quart),
+    background-color 0.2s var(--ease-out-quart);
+}
+
+.ir-btn-dark {
+  background: var(--ir-fg);
+  color: var(--ir-bg);
+}
+
+.ir-btn-dark:hover {
+  opacity: 0.85;
+}
+
+.ir-btn-outline {
+  color: var(--ir-fg);
+  box-shadow: inset 0 0 0 1px var(--ir-line-strong);
+}
+
+.ir-btn-outline:hover {
+  background: var(--ir-sunk);
+}
+
+/* ------------------------------------------------------------ the nav
+   Two grounds, one shape. The dark variant rides the hero sky and pins its
+   type to --ir-lt, which does not flip with the theme. */
+
+.ir-nav {
+  position: relative;
+  z-index: 20;
+}
+
+.ir-nav-dark {
+  background: rgb(var(--ir-dk) / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(var(--ir-lt) / 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.ir-nav-light {
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.08);
+  backdrop-filter: blur(10px);
+}
+
+/* In dark the frosted white would be a slab, so the pill lifts off the page
+   with ink at low alpha instead. */
+:root.dark .ir-nav-light,
+:root[data-theme='dark'] .ir-nav-light {
+  background: rgb(var(--ir-ink) / 0.07);
+}
+
+/* --------------------------------------------------------- the footer
+   A dark surface in both themes, with the wordmark running off the bottom
+   edge. The ember behind it is the same light as the hero sun, 1700px wide
+   and centred below the page so only its top arc shows. */
+
+.ir-footer {
+  background: rgb(var(--ir-dk));
+}
+
+.ir-footer-ember {
+  position: absolute;
+  bottom: -520px;
+  left: 50%;
+  width: 1700px;
+  height: 900px;
+  translate: -50% 0;
+  pointer-events: none;
+  /* Three stops, not two: a pale hot core, the accent holding most of the
+     width, then out to nothing. A straight accent-to-transparent fade reads
+     as a brown smudge — the lighter centre is what makes it read as light. */
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--ir-sun)),
+    rgb(var(--ir-accent-rgb) / 0.75) 38%,
+    rgb(var(--ir-accent-rgb) / 0)
+  );
+}
+
+/* Note the gradient fades to the accent at zero alpha, not to `transparent`:
+   the keyword means transparent *black*, which the browser interpolates
+   through, painting a grey rectangle over the footer. */
+@keyframes ir-drift {
+  to {
+    translate: -47% 0;
+    scale: 1.08;
+  }
+}
+
+html.js .ir-footer-ember {
+  animation: ir-drift 9s ease-in-out infinite alternate;
+}
+
+.ir-wordmark {
+  font-size: clamp(110px, 24vw, 340px);
+  letter-spacing: -0.05em;
+  /* Cropped: the glyphs' lower third sits past the page edge. */
+  margin-bottom: -0.2em;
+  /* Holds the light almost flat for the top half, then warms only where the
+     ember behind it is: the word looks lit from below rather than tinted. */
+  background: linear-gradient(
+    180deg,
+    rgb(var(--ir-lt)) 30%,
+    rgb(var(--ir-lt) / 0.96) 55%,
+    rgb(255 214 160) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cards carry the warm layered shadow rather than a flat border. */
+.ir-card {
+  background: var(--ir-panel);
+  border-radius: 16px;
+  box-shadow: var(--ir-shadow-card);
+  transition: box-shadow 0.2s var(--ease-out-quart);
+}
+
+.ir-card-lift:hover {
+  box-shadow: var(--ir-shadow-lift);
 }

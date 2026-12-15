@@ -1,14 +1,18 @@
-'use client';
-
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 /**
- * Marks a section as "shown" once it has been scrolled to, so the sections
- * below the fold arrive the same way the hero did. The CSS does the moving;
- * this only sets an attribute, and it unobserves itself afterwards so nothing
- * re-animates on the way back up.
+ * Marks a section so it arrives as the reader scrolls to it.
  *
- * If IntersectionObserver is unavailable the section is simply shown.
+ * There is no script here on purpose. §7 asks for motion in CSS only, and the
+ * movement is a scroll-linked `animation-timeline: view()` in global.css, so
+ * this component's whole job is to carry the attribute that the rule hangs
+ * off. Where scroll-driven animations are unsupported the section renders in
+ * its end state, which is what §7 asks for; previously an IntersectionObserver
+ * set `data-shown`, which meant the content started hidden and stayed hidden
+ * if the script never ran.
+ *
+ * `delay` is kept so call sites read the same, and is exposed to CSS as --d
+ * for the few places that still stagger on a time rather than on scroll.
  */
 export function Reveal({
   children,
@@ -19,38 +23,11 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      el.setAttribute('data-shown', '');
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.setAttribute('data-shown', '');
-          io.unobserve(entry.target);
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
-    );
-
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
     <div
-      ref={ref}
-      data-reveal=""
-      style={{ ['--d' as string]: delay }}
+      data-reveal
       className={className}
+      style={delay ? ({ ['--d' as string]: delay } as React.CSSProperties) : undefined}
     >
       {children}
     </div>

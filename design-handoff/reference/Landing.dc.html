@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iranti — v3, Taste format</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes v3Sunrise{from{opacity:0;transform:translateY(16%)}to{opacity:1;transform:none}}
+@keyframes v3Breathe{0%,100%{transform:translateX(-50%) scale(1);opacity:.85}50%{transform:translateX(-50%) scale(1.08);opacity:1}}
+@keyframes v3Drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes v3Rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes v3Word{from{opacity:0;transform:translateY(60%);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes v3Arrive{from{opacity:0;transform:translateY(120px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes v3Swap{from{opacity:0;clip-path:inset(0 0 0 100%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes v3Line{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes v3Pop{0%{opacity:0;transform:translate(-50%,50%) scale(0)}70%{opacity:1;transform:translate(-50%,50%) scale(1.25)}100%{opacity:1;transform:translate(-50%,50%) scale(1)}}
+@keyframes v3Draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes v3Reveal{from{opacity:0;transform:translateY(64px)}to{opacity:1;transform:none}}
+@keyframes v3Ember{0%,100%{transform:translateX(-50%) scale(1);opacity:.85}50%{transform:translateX(-47%) scale(1.08);opacity:1}}
+@keyframes v3Pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes v3Word2{from{transform:translateY(55%);opacity:.7}to{transform:none;opacity:1}}
+</style>
+</helmet>
+<div style="--ir-ink: {{t.ink}}; --ir-paper: {{t.paper}}; --ir-panel: {{t.panel}}; --ir-accent: {{t.accent}}; --ir-accent-rgb: 232 146 15; --ir-ok: {{t.ok}}; --dk: 23 16 7; --lt: 249 245 238; background: rgb(var(--ir-paper)); color: rgb(var(--ir-ink)); font-family: Montserrat, system-ui, sans-serif; min-height: 100vh; overflow-x: clip">
+
+<!-- ================= HERO: sunrise, pill nav, tabs, product shot -->
+<section style="position: relative; overflow: hidden; padding: 0 clamp(16px, 4vw, 40px) 96px">
+<div aria-hidden="true" style="position: absolute; inset: 0 0 auto 0; height: 1120px; background: linear-gradient(to bottom, rgb(var(--dk)) 0%, rgb(var(--dk)) 26%, rgb(92 44 8) 44%, rgb(var(--ir-accent-rgb)) 62%, rgb(var(--ir-paper)) 86%); animation: {{m.sunrise}}; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 520px; width: 1200px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 196 110 / 0.75), rgb(var(--ir-accent-rgb) / 0)); animation: {{m.breathe}}; pointer-events: none"></div>
+
+<nav style="position: relative; max-width: 600px; margin: 20px auto 0; padding: 8px 8px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 16px; background: rgb(var(--dk) / 0.82); box-shadow: inset 0 0 0 1px rgb(var(--lt) / 0.1); color: rgb(var(--lt)); animation: {{m.drop}}">
+<a href="#top" style="display: flex; align-items: center; gap: 8px; color: rgb(var(--lt)); text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -0.03em"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 7px; background: rgb(var(--ir-accent-rgb)); display: flex; align-items: center; justify-content: center; color: rgb(var(--dk)); font-size: 13px; font-weight: 800">ì</span>iranti</a>
+<div style="display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 13px; font-weight: 500">
+<a href="Docs.dc.html" style="color: rgb(var(--lt) / 0.8); text-decoration: none">Docs</a><a href="Precedents.dc.html" style="color: rgb(var(--lt) / 0.8); text-decoration: none">Precedents</a><a href="Changelog.dc.html" style="color: rgb(var(--lt) / 0.8); text-decoration: none">Changelog</a>
+</div>
+<a href="https://github.com/akinsanmi60/iranti" style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(var(--lt)); color: rgb(var(--dk)); text-decoration: none; font-size: 13px; font-weight: 700">GitHub</a>
+</nav>
+
+<div style="position: relative; max-width: 880px; margin: 0 auto; padding-top: clamp(56px, 7vw, 88px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; color: rgb(var(--lt))">
+<a href="#" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: rgb(var(--lt) / 0.1); box-shadow: inset 0 0 0 1px rgb(var(--lt) / 0.14); color: rgb(var(--lt)); text-decoration: none; font-size: 13px; font-weight: 500; animation: {{m.rise}}; animation-delay: 150ms"><span style="padding: 3px 8px; border-radius: 999px; background: rgb(var(--ir-accent-rgb)); color: rgb(var(--dk)); font-weight: 700; font-size: 12px">ìrántí</span>Yoruba for memory →</a>
+<h1 style="margin: 0; font-size: clamp(44px, 6vw, 84px); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em">
+<span style="display: inline-block; animation: {{m.word}}; animation-delay: 250ms">Your</span> <span style="display: inline-block; animation: {{m.word}}; animation-delay: 310ms">agent</span> <span style="display: inline-block; animation: {{m.word}}; animation-delay: 370ms">has</span> <span style="display: inline-block; animation: {{m.word}}; animation-delay: 430ms">never</span><br><span style="display: inline-block; animation: {{m.word}}; animation-delay: 490ms">seen</span> <span style="display: inline-block; animation: {{m.word}}; animation-delay: 550ms">a</span> <span style="display: inline-block; animation: {{m.word}}; animation-delay: 610ms">hack.</span>
+</h1>
+<p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: rgb(var(--lt) / 0.82); animation: {{m.rise}}; animation-delay: 700ms">Iranti gives your agent a memory of 142 real smart-contract hacks, each cited, and a question to put to your code for every one. Nothing is a finding until an exploit test passes.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: {{m.rise}}; animation-delay: 800ms">
+<div style="display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 5px 5px 5px 16px; border-radius: 12px; background: rgb(var(--dk)); box-shadow: inset 0 0 0 1px rgb(var(--lt) / 0.12); box-sizing: border-box">
+<code style="min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: rgb(var(--lt)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="opacity: 0.5">$ </span>/plugin marketplace add akinsanmi60/iranti</code>
+<button aria-label="{{copyAria}}" onClick="{{copyCC}}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 9px; background: rgb(var(--lt) / 0.1); color: rgb(var(--lt)); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{copiedOk}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{copyIdle}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></sc-if>
+</button>
+</div>
+<a href="Docs.dc.html" style="display: flex; align-items: center; min-height: 50px; padding: 0 20px; border-radius: 12px; background: rgb(var(--lt)); color: rgb(var(--dk)); text-decoration: none; font-weight: 700; font-size: 14px">Read the method →</a>
+</div>
+</div>
+
+<!-- tabbed product shots -->
+<div style="position: relative; max-width: 1000px; margin: 56px auto 0; display: flex; flex-direction: column; align-items: center; gap: 22px; animation: {{m.arrive}}">
+<div role="tablist" aria-label="What Iranti does" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 12px; background: rgb(var(--lt) / 0.22); backdrop-filter: blur(8px)">
+<sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: {{tb.bg}}; color: {{tb.fg}}; font-family: Montserrat, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer">{{tb.label}}</button>
+</sc-for>
+</div>
+<div style="width: 100%; border-radius: 18px; background: rgb(var(--dk)); color: rgb(var(--lt)); box-shadow: 0 0 0 1px rgb(var(--lt) / 0.08), 0 50px 120px -30px rgb(var(--ir-accent-rgb) / 0.55), 0 30px 60px -30px rgb(0 0 0 / 0.5); overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgb(var(--lt) / 0.08)">
+<div style="display: flex; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgb(var(--lt) / 0.6)">{{shotTitle}}</span>
+<span style="padding: 3px 8px; border-radius: 6px; border: 1px solid rgb(var(--ir-accent-rgb) / 0.6); color: rgb(var(--ir-accent-rgb)); font-family: 'JetBrains Mono', monospace; font-size: 11px">example</span>
+</div>
+<div style="position: relative; min-height: 330px">
+
+<sc-if value="{{tabSweep}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 26px 28px; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.6; display: flex; flex-direction: column; gap: 14px; animation: {{m.swap}}; overflow-x: auto">
+<sc-for list="{{sessionA}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 18px; animation: {{m.line}}; animation-delay: {{s.delay}}ms">
+<span style="flex: 0 0 220px; color: rgb(var(--ir-accent-rgb))">› {{s.cmd}}</span>
+<span style="flex: 1 1 300px; color: rgb(var(--lt) / 0.86)">{{s.out}}</span>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding-left: clamp(0px, 17vw, 238px); animation: {{m.line}}; animation-delay: 1150ms">
+<span style="padding: 4px 9px; border-radius: 6px; background: #4cc47e; color: rgb(var(--dk))">W-04 confirmed</span>
+<span style="padding: 4px 9px; border-radius: 6px; background: #4cc47e; color: rgb(var(--dk))">D-01 confirmed</span>
+<span style="padding: 3px 8px; border-radius: 6px; border: 1.5px dashed rgb(var(--ir-accent-rgb)); color: rgb(var(--ir-accent-rgb))">U-17 open</span>
+<span style="padding: 3px 8px; border-radius: 6px; border: 1.5px dashed rgb(var(--ir-accent-rgb)); color: rgb(var(--ir-accent-rgb))">D-12 open</span>
+<span style="padding: 4px 9px; border-radius: 6px; background: rgb(var(--lt) / 0.08); color: rgb(var(--lt) / 0.7)">11 ruled out</span>
+<span style="padding: 4px 9px; border-radius: 6px; background: rgb(var(--lt) / 0.08); color: rgb(var(--lt) / 0.7)">4 n/a</span>
+</div>
+<sc-for list="{{sessionB}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 18px; animation: {{m.line}}; animation-delay: {{s.delay}}ms">
+<span style="flex: 0 0 220px; color: rgb(var(--ir-accent-rgb))">› {{s.cmd}}</span>
+<span style="flex: 1 1 300px; color: rgb(var(--lt) / 0.86)">{{s.out}}</span>
+</div>
+</sc-for>
+
+</div>
+</sc-if>
+
+<sc-if value="{{tabTimeline}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 28px; animation: {{m.swap}}; overflow-x: auto">
+<div style="position: relative; min-width: 760px; height: 360px">
+<sc-for list="{{arcs}}" as="a" hint-placeholder-count="3">
+<svg aria-hidden="true" viewBox="0 0 1000 360" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><path d="{{a.d}}" pathLength="1" fill="none" stroke="rgb(var(--ir-accent-rgb) / 0.85)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="1" style="animation: {{m.draw}}; animation-delay: {{a.delay}}ms"></path></svg>
+<div style="position: absolute; left: {{a.mid}}%; top: {{a.labelTop}}px; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgb(var(--ir-accent-rgb)); white-space: nowrap; animation: {{m.line}}; animation-delay: {{a.delay}}ms">{{a.label}}</div>
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; top: 240px; height: 1px; background: rgb(var(--lt) / 0.16)"></div>
+<sc-for list="{{events}}" as="e" hint-placeholder-count="18">
+<div title="{{e.label}}" style="position: absolute; left: {{e.left}}%; bottom: {{e.bottom}}px; width: {{e.size}}px; height: {{e.size}}px; border-radius: 50%; background: {{e.fill}}; box-shadow: {{e.shadow}}; transform: translate(-50%, 50%); animation: {{m.pop}}; animation-delay: {{e.delay}}ms"></div>
+</sc-for>
+<sc-for list="{{majors}}" as="mj" hint-placeholder-count="8">
+<div style="position: absolute; left: {{mj.left}}%; top: {{mj.top}}px; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: rgb(var(--lt) / 0.72); white-space: nowrap">{{mj.text}}</div>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; text-align: center; font-size: 13px; color: rgb(var(--lt) / 0.7)">Every dot is a real incident in the library, placed by date and sized by loss.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{tabRecord}}" hint-placeholder-val="{{ false }}">
+<div style="padding: clamp(24px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: 28px; align-items: center; animation: {{m.swap}}">
+<div style="flex: 1 1 340px; min-width: 0; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 16px; transform: rotate(-1.5deg)">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 500">U-05</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; opacity: 0.7">1 Aug 2022</span></div>
+<div style="font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em">Nomad bridge: upgrade initialized trusted root to 0x00</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px"><span style="padding: 4px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--dk) / 0.2)">immunefi.com</span><span style="padding: 4px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--dk) / 0.2)">halborn.com</span><span style="padding: 4px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--dk) / 0.2)">cloud.google.com</span></div>
+<div style="font-size: 34px; font-weight: 700; letter-spacing: -0.04em; color: #985506">~$190M</div>
+</div>
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgb(var(--ir-accent-rgb))">U-05 → asked of your code</span>
+<div style="font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em">Do any initializers write sentinel or default values into allow-lists, nonce maps, or trusted-signer maps? Does a zero or default value ever mean “allowed”?</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabReport}}" hint-placeholder-val="{{ false }}">
+<div style="padding: clamp(24px, 4vw, 48px); display: flex; justify-content: center; animation: {{m.swap}}">
+<article style="position: relative; width: 100%; max-width: 620px; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 12px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="position: absolute; top: 24px; right: 22px; border: 2.5px solid #985506; color: #985506; border-radius: 7px; padding: 4px 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; transform: rotate(6deg)">EXAMPLE</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; opacity: 0.7">ExampleAccount · commit 0000000</span>
+<div style="font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; padding-right: 110px">IR-1 — Batching bypasses the session-key daily cap</div>
+<div style="display: flex; flex-direction: column; font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(var(--dk) / 0.12)"><span style="opacity: 0.7">Severity</span><strong>High · proved · submittable</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(var(--dk) / 0.12)"><span style="opacity: 0.7">Location</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: right; overflow-wrap: anywhere">src/modules/SpendLimit.sol:112-139</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(var(--dk) / 0.12)"><span style="opacity: 0.7">Test</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: right; overflow-wrap: anywhere">test_High_BatchBypassesDailyCap.t.sol</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(var(--dk) / 0.12); border-bottom: 1px solid rgb(var(--dk) / 0.12)"><span style="opacity: 0.7">Matches</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #985506">D-01 · W-04</span></div>
+</div>
+</article>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= CITED FROM (sponsors format) -->
+<section style="max-width: 880px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; align-items: center; gap: 18px">
+<span style="font-size: 14px; font-weight: 500; color: rgb(var(--ir-ink) / 0.64)">Cited from</span>
+<div style="width: 100%; background: var(--ir-panel); border-radius: 18px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 16px; padding: 22px 26px; border-bottom: 1px solid rgb(var(--ir-ink) / 0.07)">
+<span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: rgb(var(--ir-ink)); color: rgb(var(--ir-paper)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">R</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 18px; font-weight: 700">rekt.news</span><span style="font-size: 14px; color: rgb(var(--ir-ink) / 0.64)">The most-cited source in the library, linked from 20 records.</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap">
+<sc-for list="{{sources}}" as="sr" hint-placeholder-count="5">
+<div style="flex: 1 1 120px; padding: 20px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset -1px 0 0 rgb(var(--ir-ink) / 0.06)">
+<span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: rgb(var(--ir-ink) / 0.07); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">{{sr.mark}}</span>
+<span style="font-size: 14px; font-weight: 700">{{sr.name}}</span>
+<span style="font-size: 13px; color: rgb(var(--ir-ink) / 0.64)">{{sr.count}} records</span>
+</div>
+</sc-for>
+</div>
+</div>
+<a href="Precedents.dc.html" style="display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--ir-panel); box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.08); color: rgb(var(--ir-ink)); text-decoration: none; font-size: 13px">237 linked sources in all. <strong>Browse the precedents →</strong></a>
+</section>
+
+<!-- ================= HOW IT WORKS: 4 split cards -->
+<section style="max-width: 880px; margin: 0 auto; padding: clamp(88px, 10vw, 128px) clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0 0 28px; text-align: center; font-size: clamp(32px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">How your agent works with Iranti</h2>
+
+<!-- 1 · peach, mock left -->
+<div style="display: flex; flex-wrap: wrap; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">
+<div style="position: relative; flex: 1 1 380px; min-height: 340px; padding: 36px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgb(var(--ir-accent-rgb) / 0.42), rgb(var(--ir-accent-rgb) / 0.1) 75%); box-sizing: border-box">
+<span aria-hidden="true" style="position: absolute; left: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; left: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span>
+<div style="width: 100%; max-width: 340px; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 12px; box-shadow: 0 20px 40px -20px rgb(80 45 5 / 0.4); padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px">
+<div style="display: flex; justify-content: space-between; opacity: 0.7"><span>Precedent library</span><span>142 records</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgb(var(--dk) / 0.06); font-family: 'JetBrains Mono', monospace; font-size: 11.5px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>initializ</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #985506; width: 34px">U-05</span><span style="flex: 1; font-weight: 600; line-height: 1.3">Nomad bridge: upgrade initialized trusted root to 0x00</span><span style="padding: 2px 6px; border-radius: 5px; background: rgb(var(--ir-accent-rgb) / 0.18); color: #985506; font-size: 10.5px; white-space: nowrap">~$190M</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #985506; width: 34px">U-09</span><span style="flex: 1; font-weight: 600; line-height: 1.3">Punk Protocol: initialize() missing modifier</span><span style="padding: 2px 6px; border-radius: 5px; background: rgb(var(--ir-accent-rgb) / 0.18); color: #985506; font-size: 10.5px; white-space: nowrap">~$8.95M</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #985506; width: 34px">U-13</span><span style="flex: 1; font-weight: 600; line-height: 1.3">Furucombo: delegatecall into an uninitialized Aave proxy</span><span style="padding: 2px 6px; border-radius: 5px; background: rgb(var(--ir-accent-rgb) / 0.18); color: #985506; font-size: 10.5px; white-space: nowrap">~$14M</span></div>
+<div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgb(var(--dk) / 0.1); font-size: 11px"><span style="color: #15733f; font-weight: 600">✓ 3 sources each</span><span style="opacity: 0.6">W · U · P · D</span></div>
+</div>
+</div>
+<div style="flex: 1 1 320px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; box-sizing: border-box">
+<h3 style="margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.035em">A memory of real hacks</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)">142 incidents, from Parity in 2017 to Bankr in 2026. Each is cited to its postmortem or audit, with the attack reconstructed and the pattern generalised.</p>
+</div>
+</div>
+
+<!-- 2 · dark, mock right -->
+<div style="display: flex; flex-wrap: wrap; flex-direction: row-reverse; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">
+<div style="position: relative; flex: 1 1 380px; min-height: 340px; padding: 36px; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 90% 60% at 50% 115%, rgb(var(--ir-accent-rgb) / 0.7), rgb(var(--dk)) 70%); box-sizing: border-box">
+<span aria-hidden="true" style="position: absolute; left: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; left: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span>
+<div style="width: 100%; max-width: 340px; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; font-size: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px"><span style="opacity: 0.7">Precedent sweep</span><span style="display: flex; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10px"><span style="padding: 2px 6px; border-radius: 4px; background: rgb(var(--dk) / 0.07)">EVM</span><span style="padding: 2px 6px; border-radius: 4px; background: rgb(var(--dk) / 0.07)">19</span></span></div>
+<sc-for list="{{sweepRows}}" as="w" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid rgb(var(--dk) / 0.08); animation: {{m.line}}; animation-timeline: {{m.tl}}; animation-range: {{w.range}}">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500; text-decoration: {{w.strike}}">{{w.id}}</span><span style="font-size: 11px; opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.note}}</span></div>
+<span style="flex: 0 0 auto; padding: 3px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 600; background: {{w.bg}}; color: {{w.fg}}; border: {{w.border}}">{{w.verdict}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgb(var(--dk) / 0.1); font-size: 11px; font-weight: 600"><span>Round 1</span><span style="color: #15733f">2 confirmed · 2 open · 11 ruled out</span></div>
+</div>
+</div>
+<div style="flex: 1 1 320px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; box-sizing: border-box">
+<h3 style="margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.035em">Every precedent gets a verdict</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)">Your agent puts each record’s question to your code and answers it: confirmed, ruled out, open or n/a. Each verdict names its proof, the line that stops it, or the proof that’s missing.</p>
+</div>
+</div>
+
+<!-- 3 · peach, mock left: proof chart -->
+<div style="display: flex; flex-wrap: wrap; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">
+<div style="position: relative; flex: 1 1 380px; min-height: 340px; padding: 36px; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgb(var(--ir-accent-rgb) / 0.42), rgb(var(--ir-accent-rgb) / 0.1) 75%); box-sizing: border-box">
+<span aria-hidden="true" style="position: absolute; left: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; left: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.7)">+</span>
+<div style="width: 100%; max-width: 340px; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 12px; box-shadow: 0 20px 40px -20px rgb(80 45 5 / 0.4); padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 12px">
+<div style="display: flex; justify-content: space-between; opacity: 0.7"><span>IR-1 · exploit test</span><span style="color: #15733f; font-weight: 700; opacity: 1">PASS</span></div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; padding: 8px; border-radius: 8px; background: rgb(var(--dk) / 0.05)"><div style="opacity: 0.65; font-size: 10.5px">Daily cap</div><div style="font-size: 18px; font-weight: 700">100</div><div style="font-size: 10px; opacity: 0.6">USDC</div></div>
+<div style="flex: 1; padding: 8px; border-radius: 8px; background: rgb(var(--dk) / 0.05)"><div style="opacity: 0.65; font-size: 10.5px">Calls</div><div style="font-size: 18px; font-weight: 700">10</div><div style="font-size: 10px; opacity: 0.6">× 100 USDC</div></div>
+<div style="flex: 1; padding: 8px; border-radius: 8px; background: rgb(var(--dk) / 0.05)"><div style="opacity: 0.65; font-size: 10.5px">Moved</div><div style="font-size: 18px; font-weight: 700; color: #985506">1,000</div><div style="font-size: 10px; opacity: 0.6">in one tx</div></div>
+</div>
+<div style="position: relative; height: 110px; display: flex; align-items: flex-end; gap: 5px; padding-top: 18px">
+<div style="position: absolute; left: 0; right: 0; bottom: 11px; border-top: 1.5px dashed #15733f"></div>
+<span style="position: absolute; left: 0; bottom: 14px; font-size: 9.5px; color: #15733f; font-weight: 600">cap</span>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="10">
+<div style="flex: 1; height: {{b.h}}%; border-radius: 4px 4px 0 0; background: {{b.c}}; animation: {{m.grow}}; animation-timeline: {{m.tl}}; animation-range: entry 10% cover 45%; transform-origin: bottom"></div>
+</sc-for>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; opacity: 0.7; overflow-wrap: anywhere">test_High_BatchBypassesDailyCap</div>
+</div>
+</div>
+<div style="flex: 1 1 320px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; box-sizing: border-box">
+<h3 style="margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.035em">Proved, or it isn’t a finding</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)">A finding needs a local exploit test that passes and asserts the damage. Here, ten batched calls move 1,000 USDC past a 100 USDC daily cap.</p>
+</div>
+</div>
+
+<!-- 4 · dark, mock right: the submission -->
+<div style="display: flex; flex-wrap: wrap; flex-direction: row-reverse; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); overflow: hidden; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">
+<div style="position: relative; flex: 1 1 380px; min-height: 340px; padding: 36px; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 90% 60% at 50% 115%, rgb(var(--ir-accent-rgb) / 0.7), rgb(var(--dk)) 70%); box-sizing: border-box">
+<span aria-hidden="true" style="position: absolute; left: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; top: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; left: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span><span aria-hidden="true" style="position: absolute; right: 12px; bottom: 6px; font-size: 16px; color: rgb(255 255 255 / 0.5)">+</span>
+<div style="position: relative; width: 100%; max-width: 320px; background: rgb(var(--lt)); color: rgb(var(--dk)); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; transform: rotate(-2deg)">
+<div style="position: absolute; top: 14px; right: 12px; border: 2px solid #985506; color: #985506; border-radius: 6px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; transform: rotate(6deg); animation: {{m.stamp}}; animation-timeline: {{m.tl}}; animation-range: entry 15% cover 50%">EXAMPLE</div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; opacity: 0.7">IR-1 · High · proved</span>
+<div style="font-size: 15px; font-weight: 700; line-height: 1.25; padding-right: 70px">Batching bypasses the session-key daily cap</div>
+<div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgb(var(--dk) / 0.1)"><span style="opacity: 0.65">Where</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px">SpendLimit.sol:112-139</span></div>
+<div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgb(var(--dk) / 0.1)"><span style="opacity: 0.65">Impact</span><strong>1,000 USDC past cap</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgb(var(--dk) / 0.1)"><span style="opacity: 0.65">Matches</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #985506">D-01 · W-04</span></div>
+</div>
+</div>
+<div style="flex: 1 1 320px; padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 12px; box-sizing: border-box">
+<h3 style="margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.035em">It writes the report</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)">Location, test, amounts, and the precedents it matches. Open leads and ruled-out paths come too. You hold the account, and you submit.</p>
+</div>
+</div>
+</section>
+
+<!-- ================= EXAMPLE: engagement card branches into proved / open -->
+<section style="max-width: 880px; margin: 0 auto; padding: clamp(96px, 11vw, 136px) clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<h2 style="margin: 0; font-size: clamp(32px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.04em">Example</h2>
+<span style="font-size: 14px; color: rgb(var(--ir-ink) / 0.64)">examples/report.json · a sample hunt, not a real engagement</span>
+<div style="width: 100%; max-width: 600px; margin-top: 12px; background: var(--ir-panel); border-radius: 16px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
+<span style="font-size: 12px; font-weight: 600; color: rgb(var(--ir-ink) / 0.64)">Engagement card</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">ExampleAccount. In scope: Account.sol, Factory.sol and modules/SpendLimit.sol. Out of scope: admin-key compromise and the known-issues list. Critical up to $50,000, High $10,000. PoC required on a local fork.</p>
+</div>
+<div aria-hidden="true" style="width: 1.5px; height: 18px; background: rgb(var(--ir-ink) / 0.18)"></div><div aria-hidden="true" style="width: 52%; height: 20px; margin-top: -16px; border: 1.5px solid rgb(var(--ir-ink) / 0.18); border-bottom: 0; border-radius: 14px 14px 0 0"></div>
+<div style="width: 100%; display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<span style="padding: 6px 12px; border-radius: 999px; background: rgb(var(--ir-ink)); color: rgb(var(--ir-paper)); font-size: 12px; font-weight: 600">Proved · IR-1 High</span>
+<div style="width: 100%; min-height: 230px; border-radius: 16px; background: rgb(var(--dk)); color: rgb(var(--lt)); padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.7; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5)">
+<span style="color: rgb(var(--lt) / 0.6); overflow-wrap: anywhere">test/iranti/limits/test_High_BatchBypassesDailyCap.t.sol</span>
+<span>cap 100 USDC / day</span>
+<span>10 calls × 100 USDC → <span style="color: rgb(var(--ir-accent-rgb))">1,000 USDC in one transaction</span></span>
+<span style="font-size: 16px; color: #4cc47e">[PASS] matches D-01 · W-04</span>
+</div>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<span style="padding: 5px 11px; border-radius: 999px; border: 1.5px dashed var(--ir-accent); color: var(--ir-accent); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: var(--ir-accent); animation: {{m.pulse}}"></span>Open · IR-2</span>
+<div style="width: 100%; min-height: 230px; border-radius: 16px; background: var(--ir-panel); border: 1.5px dashed rgb(var(--ir-ink) / 0.25); padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 17px; font-weight: 700; line-height: 1.35">Upgrades validate the target address but not its storage layout.</span>
+<span style="font-size: 14px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)"><strong style="color: var(--ir-accent)">Missing proof:</strong> a test deploying a layout-incompatible implementation and showing a live account reading a shifted slot.</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgb(var(--ir-ink) / 0.6)">matches U-17 · D-12</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= INSTALL -->
+<section style="max-width: 880px; margin: 0 auto; padding: clamp(96px, 11vw, 136px) clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<h2 style="margin: 0 0 14px; font-size: clamp(32px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.04em">Install Iranti</h2>
+<div style="width: 100%; max-width: 640px; background: var(--ir-panel); border-radius: 16px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 16px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+<div role="tablist" aria-label="Install route" style="align-self: flex-start; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(var(--ir-ink) / 0.06)">
+<sc-for list="{{routes}}" as="r" hint-placeholder-count="2">
+<button role="tab" aria-selected="{{r.on}}" onClick="{{r.pick}}" style="min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: {{r.bg}}; box-shadow: {{r.shadow}}; color: rgb(var(--ir-ink)); font-family: Montserrat, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer">{{r.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; color: rgb(var(--ir-ink) / 0.7)">{{route.note}}</p>
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 10px; background: rgb(var(--dk)); color: rgb(var(--lt))">
+<div style="flex: 1; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; white-space: nowrap"><div><span style="opacity: 0.5">$ </span>{{route.l1}}</div><div><span style="opacity: 0.5">$ </span>{{route.l2}}</div></div>
+<button aria-label="{{copyAria}}" onClick="{{copyRoute}}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 8px; background: rgb(var(--lt) / 0.1); color: rgb(var(--lt)); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></button>
+</div>
+</div>
+<div style="width: 100%; max-width: 640px; display: flex; flex-wrap: wrap; background: var(--ir-panel); border-radius: 16px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06); overflow: hidden">
+<div style="flex: 1 1 110px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: inset -1px 0 0 rgb(var(--ir-ink) / 0.06)"><span style="font-size: 13px; font-weight: 700">Claude Code</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgb(var(--ir-ink) / 0.64)">~/.claude/skills</span></div>
+<div style="flex: 1 1 110px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: inset -1px 0 0 rgb(var(--ir-ink) / 0.06)"><span style="font-size: 13px; font-weight: 700">Codex CLI</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgb(var(--ir-ink) / 0.64)">$CODEX_HOME/skills</span></div>
+<div style="flex: 1 1 110px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: inset -1px 0 0 rgb(var(--ir-ink) / 0.06)"><span style="font-size: 13px; font-weight: 700">OpenCode</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgb(var(--ir-ink) / 0.64)">~/.agents/skills</span></div>
+<div style="flex: 1 1 110px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center"><span style="font-size: 13px; font-weight: 700">Hermes</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgb(var(--ir-ink) / 0.64)">~/.hermes/skills</span></div>
+</div>
+<span style="font-size: 13px; color: rgb(var(--ir-ink) / 0.64)">EVM exploit tests run in Foundry. Chains: EVM · TRON · Solana · TON.</span>
+</section>
+
+<!-- ================= DARK SHOWCASE (TasteCode format): ask it -->
+<section style="max-width: 920px; margin: 0 auto; padding: clamp(96px, 11vw, 136px) clamp(16px, 4vw, 40px) 0">
+<div style="position: relative; overflow: hidden; border-radius: 26px; background: radial-gradient(ellipse 80% 50% at 85% 0%, rgb(92 44 8), rgb(var(--dk)) 60%); color: rgb(var(--lt)); padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px) 0; animation: {{m.reveal}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: -220px; width: 900px; height: 360px; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--ir-accent-rgb) / 0.9), rgb(var(--ir-accent-rgb) / 0)); animation: {{m.ember}}; pointer-events: none"></div>
+<div style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 12px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 7px; background: rgb(var(--lt) / 0.1); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 11px">?</span>Questions</span>
+<h2 style="margin: 0; font-size: clamp(30px, 3.4vw, 42px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05">Ask it what it would ask you</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: rgb(var(--lt) / 0.72); max-width: 460px">Type what your contract does and read the questions back. All 132 questions, searched in your browser.</p>
+</div>
+<div style="display: flex; gap: 10px">
+<a href="Precedents.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: rgb(var(--lt)); color: rgb(var(--dk)); text-decoration: none; font-weight: 700; font-size: 13.5px">Browse the precedents ↗</a>
+<a href="https://github.com/akinsanmi60/iranti" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: rgb(var(--lt) / 0.08); box-shadow: inset 0 0 0 1px rgb(var(--lt) / 0.16); color: rgb(var(--lt)); text-decoration: none; font-weight: 600; font-size: 13.5px">Source</a>
+</div>
+</div>
+<div style="position: relative; margin-top: 32px; border-radius: 14px 14px 0 0; background: rgb(14 10 6); box-shadow: 0 0 0 1px rgb(var(--lt) / 0.08); display: flex; flex-wrap: wrap; min-height: 320px">
+<div style="flex: 1 1 180px; padding: 16px; border-right: 1px solid rgb(var(--lt) / 0.08); display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<div style="display: flex; gap: 6px; margin-bottom: 10px"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--lt) / 0.2)"></span></div>
+<span style="font-size: 11px; color: rgb(var(--lt) / 0.6); text-transform: uppercase; letter-spacing: 0.08em">Libraries</span>
+<div style="display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 7px; background: rgb(var(--lt) / 0.08)"><span>Wallets</span><span style="color: rgb(var(--lt) / 0.6)">35</span></div>
+<div style="display: flex; justify-content: space-between; padding: 6px 8px"><span>Upgrades</span><span style="color: rgb(var(--lt) / 0.6)">32</span></div>
+<div style="display: flex; justify-content: space-between; padding: 6px 8px"><span>Payments</span><span style="color: rgb(var(--lt) / 0.6)">40</span></div>
+<div style="display: flex; justify-content: space-between; padding: 6px 8px"><span>Agents</span><span style="color: rgb(var(--lt) / 0.6)">35</span></div>
+</div>
+<div style="flex: 3 1 420px; min-width: 0; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<label style="position: relative; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 10px; background: rgb(var(--lt) / 0.06); box-shadow: inset 0 0 0 1px rgb(var(--lt) / 0.12)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color: rgb(var(--ir-accent-rgb))"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search the checks</span>
+<input value="{{shownQuery}}" onChange="{{onQuery}}" onFocus="{{stopDemo}}" placeholder="session key, CREATE2, permit…" style="flex: 1; min-width: 0; min-height: 48px; border: 0; outline: 0; background: transparent; color: rgb(var(--lt)); font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 600">
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: rgb(var(--lt) / 0.55); white-space: nowrap">demo</span></sc-if>
+</label>
+<sc-for list="{{results}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; gap: 14px; padding: 12px 14px; border-radius: 10px; background: rgb(var(--lt) / 0.04); animation: {{m.result}}">
+<span style="flex: 0 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: rgb(var(--ir-accent-rgb))">{{r.id}}</span>
+<span style="font-size: 14px; line-height: 1.45">{{r.check}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= FAQ: two-column card -->
+<section style="max-width: 880px; margin: 0 auto; padding: clamp(96px, 11vw, 136px) clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; align-items: center; gap: 32px">
+<h2 style="margin: 0; font-size: clamp(32px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.04em">Common questions</h2>
+<div style="width: 100%; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 12px clamp(8px, 2vw, 20px); display: flex; flex-wrap: wrap; box-sizing: border-box">
+<sc-for list="{{faq}}" as="f" hint-placeholder-count="8">
+<div style="flex: 1 1 320px; min-width: 0; padding: 18px 16px; box-sizing: border-box">
+<h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 700">{{f.q}}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: rgb(var(--ir-ink) / 0.66)">{{f.a}}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+<!-- ================= LICENSE (support format) -->
+<section style="max-width: 880px; margin: 0 auto; padding: clamp(96px, 11vw, 136px) clamp(16px, 4vw, 40px) clamp(96px, 11vw, 136px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<h2 style="margin: 0; font-size: clamp(32px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.04em">Free to use. Keep your bounties.</h2>
+<p style="margin: 0; font-size: 15px; color: rgb(var(--ir-ink) / 0.66)">Source-available, not open source. Workflow shape adapted from Strix (Apache-2.0).</p>
+<a href="#" style="margin-top: 6px; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: rgb(var(--ir-ink)); color: rgb(var(--ir-paper)); text-decoration: none; font-weight: 700; font-size: 13.5px">Read the license</a>
+<div style="width: 100%; margin-top: 28px; background: var(--ir-panel); border-radius: 20px; box-shadow: 0 0 0 1px rgb(var(--ir-ink) / 0.06), 0 18px 40px -28px rgb(80 45 5 / 0.25); padding: 24px; display: flex; flex-direction: column; gap: 14px; text-align: left; box-sizing: border-box">
+<span style="font-size: 14px; font-weight: 700">You can</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 7px 12px; border-radius: 999px; background: rgb(var(--ir-ink) / 0.05); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-ok); font-weight: 700">✓</span>Use it commercially</span>
+<span style="padding: 7px 12px; border-radius: 999px; background: rgb(var(--ir-ink) / 0.05); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-ok); font-weight: 700">✓</span>Hunt paid bounties</span>
+<span style="padding: 7px 12px; border-radius: 999px; background: rgb(var(--ir-ink) / 0.05); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-ok); font-weight: 700">✓</span>Keep your earnings</span>
+<span style="padding: 7px 12px; border-radius: 999px; background: rgb(var(--ir-ink) / 0.05); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-ok); font-weight: 700">✓</span>Modify your own copy</span>
+</div>
+<span style="margin-top: 8px; font-size: 14px; font-weight: 700">You can’t</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px">
+<span style="padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--ir-ink) / 0.14); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-accent); font-weight: 700">✕</span>Redistribute it</span>
+<span style="padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--ir-ink) / 0.14); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-accent); font-weight: 700">✕</span>Sell or repackage it</span>
+<span style="padding: 7px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--ir-ink) / 0.14); display: flex; align-items: center; gap: 6px"><span style="color: var(--ir-accent); font-weight: 700">✕</span>Use it as AI training data</span>
+</div>
+</div>
+</section>
+
+<!-- ================= FOOTER: dark, ember, wordmark -->
+<footer style="position: relative; overflow: hidden; background: rgb(var(--dk)); color: rgb(var(--lt))">
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: -520px; width: 1700px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 190 100), rgb(var(--ir-accent-rgb) / 0.75) 38%, rgb(var(--ir-accent-rgb) / 0)); transform: translateX(-50%); animation: {{m.ember}}; pointer-events: none"></div>
+<div style="position: relative; max-width: 1080px; margin: 0 auto; padding: clamp(72px, 9vw, 120px) clamp(16px, 4vw, 40px) 0; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px 64px">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: clamp(36px, 4vw, 52px); font-weight: 700; letter-spacing: -0.045em; line-height: 1">Install Iranti</h2>
+<p style="margin: 0; font-size: 15px; color: rgb(var(--lt) / 0.72)">Run these in Claude Code.</p>
+<div style="align-self: flex-start; max-width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 12px; background: rgb(var(--lt)); color: rgb(var(--dk)); box-sizing: border-box">
+<div style="min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; white-space: nowrap"><div><span style="opacity: 0.45">$ </span>/plugin marketplace add akinsanmi60/iranti</div><div><span style="opacity: 0.45">$ </span>/plugin install iranti@iranti-skills</div></div>
+<button aria-label="{{copyAria}}" onClick="{{copyCC}}" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 9px; background: rgb(var(--dk) / 0.08); color: rgb(var(--dk)); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 64px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 140px"><span style="font-weight: 700">Resources</span><a href="Docs.dc.html" style="color: rgb(var(--lt) / 0.72); text-decoration: none">Documentation</a><a href="Changelog.dc.html" style="color: rgb(var(--lt) / 0.72); text-decoration: none">Changelog</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 140px"><span style="font-weight: 700">Library</span><a href="Precedents.dc.html" style="color: rgb(var(--lt) / 0.72); text-decoration: none">Precedents</a><a href="https://github.com/akinsanmi60/iranti" style="color: rgb(var(--lt) / 0.72); text-decoration: none">GitHub</a></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding-top: 24px; border-top: 1px solid rgb(var(--lt) / 0.14); font-size: 13px; color: rgb(var(--lt) / 0.72)">
+<span>Source-available. Free to use commercially; keep your bounties.</span>
+<span>© 2026 Iranti · <a href="#" style="color: rgb(var(--lt)); text-underline-offset: 3px">License</a> · <a href="#" style="color: rgb(var(--lt)); text-underline-offset: 3px">Security</a></span>
+</div>
+<div aria-hidden="true" style="margin-top: clamp(24px, 5vw, 64px); margin-bottom: -0.2em; font-size: clamp(110px, 27vw, 380px); font-weight: 700; letter-spacing: -0.05em; line-height: 0.8; text-align: center; white-space: nowrap; background: linear-gradient(to bottom, rgb(var(--lt)) 30%, rgb(var(--lt) / 0.96) 55%, rgb(255 214 160) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: {{m.foot}}; animation-timeline: {{m.tl}}; animation-range: entry 0% cover 30%">iranti</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":8200}}'>
+class Component extends DCLogic {
+  state = { copied: 'idle', tab: 'sweep', picked: false, demo: true, typed: '', userQuery: '', route: 'cc' };
+  reduce() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  componentDidMount() {
+    if (this.reduce()) { this.setState({ typed: 'session key' }); return; }
+    const order = ['sweep', 'timeline', 'record', 'report'];
+    this.tabTimer = setInterval(() => { if (!this.state.picked) this.setState({ tab: order[(order.indexOf(this.state.tab) + 1) % 4] }); }, 7000);
+    const terms = ['session key', 'CREATE2', 'permit', 'guardian', 'paymaster'];
+    let ti = 0, ci = 0, dir = 1, hold = 0;
+    this.typeTimer = setInterval(() => {
+      if (!this.state.demo) return;
+      const w = terms[ti];
+      if (hold > 0) { hold--; return; }
+      ci += dir;
+      if (ci >= w.length) { dir = -1; hold = 22; }
+      if (ci <= 0) { dir = 1; ti = (ti + 1) % terms.length; hold = 4; }
+      this.setState({ typed: w.slice(0, Math.max(0, ci)) });
+    }, 85);
+  }
+  componentWillUnmount() { clearInterval(this.tabTimer); clearInterval(this.typeTimer); }
+  copyText(text) {
+    const done = (s) => { this.setState({ copied: s }); setTimeout(() => this.setState({ copied: 'idle' }), 2000); };
+    try { navigator.clipboard.writeText(text).then(() => done('copied'), () => done('failed')); } catch (err) { done('failed'); }
+  }
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const t = dark
+      ? { ink: '242 239 232', paper: '11 9 6', panel: '#17120c', accent: '#e8920f', ok: '#4cc47e' }
+      : { ink: '23 16 7', paper: '249 245 238', panel: '#ffffff', accent: '#985506', ok: '#15733f' };
+    const reduce = this.reduce();
+    const E = 'cubic-bezier(0.16, 1, 0.3, 1)', N = 'none';
+    const m = reduce
+      ? { tl: 'auto', sunrise: N, breathe: N, drop: N, rise: N, word: N, arrive: N, swap: N, line: N, pop: N, draw: N, reveal: N, ember: N, pulse: N, foot: N, stamp: N, grow: N, result: N }
+      : { tl: 'view()', sunrise: 'v3Sunrise 1.6s ' + E + ' both', breathe: 'v3Breathe 6s ease-in-out 1.2s infinite', drop: 'v3Drop 0.8s ' + E + ' both', rise: 'v3Rise 0.9s ' + E + ' both', word: 'v3Word 0.9s ' + E + ' both', arrive: 'v3Arrive 1.2s ' + E + ' 0.9s both', swap: 'v3Swap 0.7s ' + E + ' both', line: 'v3Line 0.5s ' + E + ' both', pop: 'v3Pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both', draw: 'v3Draw 1.4s ' + E + ' both', reveal: 'v3Reveal linear both', ember: 'v3Ember 9s ease-in-out infinite', pulse: 'v3Pulse 1.4s ease-in-out infinite', foot: 'v3Word2 linear both', stamp: 'v3Rise linear both', grow: 'v3Rise linear both', result: 'v3Rise 0.45s ' + E + ' both' };
+
+    const tabDefs = [['sweep', 'Hunt', 'iranti · ExampleAccount · hunt'], ['timeline', 'Timeline', 'iranti · 142 precedents · timeline'], ['record', 'Record', 'iranti · precedents · U-05'], ['report', 'Report', 'iranti · report · IR-1']];
+    const tabs = tabDefs.map(([id, label]) => {
+      const on = this.state.tab === id;
+      return { label, on: on ? 'true' : 'false', bg: on ? 'rgb(var(--lt))' : 'transparent', fg: on ? 'rgb(var(--dk))' : 'rgb(var(--lt))', pick: () => this.setState({ tab: id, picked: true }) };
+    });
+    const shotTitle = tabDefs.find((d) => d[0] === this.state.tab)[2];
+    const session = [
+      ['/iranti:scope', 'engagement card · ExampleAccount · 3 files in scope · PoC on a local fork'],
+      ['/iranti:recon', 'recon and threat model written'],
+      ['/iranti:sweep', '19 precedents · one verdict each'],
+      ['forge test', '[PASS] test_High_BatchBypassesDailyCap · 1,000 USDC past a 100 USDC cap'],
+      ['/iranti:report', 'IR-1 High · proved · submittable  ·  IR-2 open · missing proof named']
+    ].map(([cmd, out], i) => ({ cmd, out, delay: 300 + i * 280 + (i >= 3 ? 700 : 0) }));
+    const sessionA = session.slice(0, 3), sessionB = session.slice(3);
+
+    // timeline from web/data/library.json → timeline
+    const ev = [[2017,7,'Parity #1',34,1],[2017,11,'Parity #2',150,1],[2021,2,'Furucombo',14,0],[2021,3,'PAID',27.4,0],[2022,2,'Wormhole',0,1],[2022,3,'Ronin',620,1],[2022,4,'Beanstalk',182,0],[2022,6,'Harmony',100,0],[2022,8,'Nomad',190,1],[2022,9,'Wintermute',160,0],[2022,10,'Transit',21,0],[2022,10,'TempleDAO',2.3,0],[2023,5,'Tornado',2.2,0],[2023,7,'Multichain',0,0],[2024,1,'Socket',3.3,0],[2024,7,'LI.FI',10,1],[2025,4,'UPCX',70,1],[2026,5,'Bankr',0.17,1]];
+    const pos = (y, mo) => 3 + (((y - 2017) * 12 + (mo - 1)) / 112) * 94;
+    const placed = [];
+    const events = ev.map(([y, mo, label, loss, major], i) => {
+      const size = Math.max(10, Math.round(9 + Math.sqrt(loss) * 1.8));
+      const x = pos(y, mo) * 10;
+      let off = 0;
+      for (let k = 0; k < 40; k++) {
+        const cand = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 6;
+        if (cand < -26) continue;
+        if (placed.every((p) => Math.hypot(p.x - x, p.y - cand) >= (p.r + size / 2) + 3)) { off = cand; break; }
+      }
+      placed.push({ x, y: off, r: size / 2 });
+      return { label, left: pos(y, mo).toFixed(2), size, bottom: 120 + off, delay: 200 + i * 55,
+        fill: major ? 'rgb(var(--ir-accent-rgb))' : 'rgb(var(--lt) / 0.4)',
+        shadow: major ? '0 0 22px rgb(var(--ir-accent-rgb) / 0.7), 0 0 0 3px rgb(var(--dk))' : '0 0 0 3px rgb(var(--dk))' };
+    });
+    const rows = [-1, -1, -1];
+    const majors = ev.filter((e) => e[4]).map(([y, mo, label]) => {
+      const left = pos(y, mo), text = label + ' ’' + String(y).slice(2), w = (text.length * 7.2 + 12) / 7.6;
+      let row = rows.findIndex((end) => left - w / 2 > end); if (row < 0) row = 2;
+      rows[row] = left + w / 2;
+      return { left: left.toFixed(2), text, top: 284 + row * 18 };
+    });
+    const arcs = [[2017,7,2022,8,168,'Uninitialised implementation'],[2022,3,2025,4,108,'Key or delegation left live'],[2022,10,2024,7,50,'Router holds the approvals']].map(([y1,m1,y2,m2,h,label], i) => {
+      const a = pos(y1, m1) * 10, b = pos(y2, m2) * 10, hh = h * 1.15, c = 240 - hh * 1.33;
+      return { d: 'M ' + a + ' 240 C ' + a + ' ' + c + ', ' + b + ' ' + c + ', ' + b + ' 240', mid: ((a + b) / 20).toFixed(2), labelTop: Math.round(240 - hh - 24), label, delay: 1300 + i * 300 };
+    });
+
+    const sources = [['G', 'github.com', 18], ['C', 'code4rena.com', 15], ['S', 'SlowMist', 13], ['H', 'halborn.com', 11], ['B', 'theblock.co', 10]].map(([mark, name, count]) => ({ mark, name, count }));
+    const V = { c: ['confirmed', '#15733f', '#ffffff', '0'], o: ['open', 'transparent', '#985506', '1.5px dashed #985506'], r: ['ruled out', 'rgb(23 16 7 / 0.07)', 'rgb(23 16 7 / 0.7)', '0'] };
+    const sweepRows = [['W-04', 'P-256 high-s malleability', 'c'], ['D-01', 'Session cap per-tx, not cumulative', 'c'], ['U-17', 'Arbitrary call drains approvals', 'o'], ['D-12', 'Expiry boundary mismatch', 'o'], ['U-05', 'Initializer writes 0x00 as trusted', 'r']].map(([id, note, k], i) => ({ id, note, verdict: V[k][0], bg: V[k][1], fg: V[k][2], border: V[k][3], strike: k === 'r' ? 'line-through' : 'none', range: 'entry ' + (15 + i * 6) + '% cover ' + (30 + i * 4) + '%' }));
+    const bars = [1,2,3,4,5,6,7,8,9,10].map((n) => ({ h: n * 10, c: n === 1 ? '#15733f' : n === 10 ? '#e8920f' : 'rgb(232 146 15 / 0.35)' }));
+
+    const sample = [
+      ['D-01', 'Is every spender or agent limit a cumulative counter written in the same call that moves funds?'],
+      ['W-32', 'For session keys and delegated signers, is authorisation keyed on the wallet whose funds move?'],
+      ['W-14', 'Is every init argument of the target’s factory inside the CREATE2 salt, or fixed?'],
+      ['U-32', 'Is the CREATE2 salt derived inside the factory from authenticated inputs, never raw user input?'],
+      ['W-30', 'Does the target ever call permit on a token that has no permit?'],
+      ['W-18', 'For recovery, guardian and owner-change flows, does cancel invalidate the signature?'],
+      ['W-20', 'Can the wallet, factory or zero address be registered as owner or guardian?'],
+      ['W-12', 'Does every signed payload have its own EIP-712 typehash, so a paymaster signature can’t be reused?'],
+      ['U-19', 'With relayers and paymasters, is tx.origin ever used for auth or fee attribution?']
+    ];
+    const shownQuery = this.state.demo ? this.state.typed : this.state.userQuery;
+    const q = shownQuery.trim().toLowerCase();
+    const results = q.length < 2 ? sample.slice(0, 3).map(([id, check]) => ({ id, check })) : sample.filter(([id, c]) => (id + ' ' + c).toLowerCase().includes(q)).slice(0, 3).map(([id, check]) => ({ id, check }));
+
+    const faq = [
+      ['What is Iranti?', 'A skill for AI coding agents: a method and a library of 142 cited smart-contract incidents, each with a question to put to your code.'],
+      ['Is it a scanner?', 'No. It runs no automated analysis of its own. Your agent does the work, with the library and the method.'],
+      ['What counts as a finding?', 'Only what a passing local exploit test proves. Everything else comes back open, with the missing proof named.'],
+      ['Has it found real bugs?', 'It hasn’t been credited with a disclosed finding yet. What it offers is the method and the library.'],
+      ['How do I start a hunt?', 'Run /iranti:scope, then /iranti:recon, /iranti:sweep and /iranti:report, in that order.'],
+      ['Which chains?', 'EVM natively. TRON was verified on-chain in Nov 2026. Solana and TON are covered by attack class, and TON is the least verified.'],
+      ['What doesn’t it do?', 'Formal verification, economic modelling, triage or submission. You hold the account, and you submit.'],
+      ['Where do the precedents come from?', 'Public postmortems and audit reports. Every record names its source, and 237 are linked web pages.']
+    ].map(([q2, a]) => ({ q: q2, a }));
+
+    const routeDefs = { cc: ['Claude Code', 'Add the marketplace, then install the plugin.', '/plugin marketplace add akinsanmi60/iranti', '/plugin install iranti@iranti-skills'], copy: ['Copy install', 'From a clone of the repo: list the paths it knows, then install to all of them.', './scripts/install.sh --list', './scripts/install.sh --all'] };
+    const routes = Object.keys(routeDefs).map((k) => {
+      const on = this.state.route === k;
+      return { label: routeDefs[k][0], on: on ? 'true' : 'false', bg: on ? 'var(--ir-panel)' : 'transparent', shadow: on ? '0 1px 3px rgb(0 0 0 / 0.12)' : 'none', pick: () => this.setState({ route: k }) };
+    });
+    const rd = routeDefs[this.state.route];
+
+    return {
+      t, m, tabs, shotTitle, sessionA, sessionB, events, majors, arcs, sources, sweepRows, bars, results, faq, routes,
+      route: { note: rd[1], l1: rd[2], l2: rd[3] },
+      tabSweep: this.state.tab === 'sweep', tabTimeline: this.state.tab === 'timeline', tabRecord: this.state.tab === 'record', tabReport: this.state.tab === 'report',
+      shownQuery, demo: this.state.demo,
+      copyAria: this.state.copied === 'copied' ? 'Copied' : 'Copy install command',
+      copiedOk: this.state.copied === 'copied', copyIdle: this.state.copied !== 'copied',
+      stopDemo: () => { if (this.state.demo) this.setState({ demo: false, userQuery: '' }); },
+      onQuery: (e) => this.setState({ demo: false, userQuery: e.target.value }),
+      copyCC: () => this.copyText('/plugin marketplace add akinsanmi60/iranti\n/plugin install iranti@iranti-skills'),
+      copyRoute: () => this.copyText(rd[2] + '\n' + rd[3])
+    };
+  }
+}
+</script>
+</body>
+</html>

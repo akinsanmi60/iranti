@@ -1,186 +1,102 @@
-import {
-  VIEW,
-  eventsByArea,
-  radius,
-  staggerIndex,
-  timeline,
-  xAt,
-  years,
-} from '@/lib/timeline';
+import { BOX, arcs, dots, majorLabels } from '@/lib/timeline';
 
 /**
  * The hero chart. Every dot is a real incident from the precedent libraries,
  * placed by its own date and sized by its own loss; the arcs join incidents
- * that repeat a root cause. One incident is drawn as a dashed ring: the only
- * one here that was caught before anyone lost money.
+ * that repeat a root cause.
  *
- * It is a server component. The entrance is CSS — the axis and arcs draw
- * themselves with stroke-dashoffset, the dots pop in date order — so this
- * ships no JavaScript at all.
+ * Only the arcs are SVG. The dots and the labels are positioned elements,
+ * which is what lets a dot carry a pixel diameter and a glow that does not
+ * scale with the box: the chart stretches horizontally with the panel while a
+ * 10px dot stays 10px and the 3px ring that separates overlapping dots stays
+ * 3px. Drawn inside one stretched SVG they would smear into ellipses.
+ *
+ * It is a server component. The entrance is CSS — the arcs draw themselves
+ * with stroke-dashoffset, the dots pop in date order — so this ships no
+ * JavaScript at all.
  */
 export function Timeline() {
-  const labelled = eventsByArea.filter((e) => e.major);
-  const rows = placeLabels(labelled.map((e) => ({ ...e, x: xAt(e.year, e.month) })));
-
   return (
-    <svg
-      viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
-      className="w-full h-auto select-none"
+    <div
+      className="relative min-w-[760px]"
+      style={{ height: BOX.h }}
       role="img"
       aria-label="A timeline of real smart-contract incidents from 2017 to 2026. Each dot is one incident, sized by its loss. Arcs join incidents that share a root cause: Parity to Nomad for an uninitialised implementation, Ronin to UPCX for a key or delegation left live, and Transit to LI.FI for a router holding the approvals."
     >
-      {/* recurrence arcs */}
-      {timeline.arcs.map((arc, i) => {
-        const xa = xAt(arc.from.year, arc.from.month);
-        const xb = xAt(arc.to.year, arc.to.month);
-        const xm = (xa + xb) / 2;
-        const h = arc.height * 0.62;
-        return (
-          <g key={arc.label} style={{ ['--i' as string]: i }}>
-            <path
-              className="ir-arc"
-              style={{ ['--len' as string]: 1 }}
-              pathLength={1}
-              d={`M ${xa.toFixed(1)} ${VIEW.base} Q ${xm.toFixed(1)} ${(
-                VIEW.base -
-                2 * h
-              ).toFixed(1)} ${xb.toFixed(1)} ${VIEW.base}`}
-              fill="none"
-              stroke="var(--color-amber)"
-              strokeOpacity={0.5}
-              strokeWidth={1.4}
-            />
-            <text
-              className="ir-arc-label"
-              x={xm}
-              y={VIEW.base - h - 9}
-              fill="var(--color-amber)"
-              textAnchor="middle"
-              fontSize={13.5}
-              fontWeight={600}
-            >
-              {arc.label}
-            </text>
-          </g>
-        );
-      })}
-
-      {/* the axis */}
-      <line
-        className="ir-axis"
-        style={{ ['--len' as string]: 1 }}
-        pathLength={1}
-        x1={VIEW.left}
-        y1={VIEW.base}
-        x2={VIEW.right}
-        y2={VIEW.base}
-        stroke="var(--color-line)"
-        strokeWidth={1.3}
-      />
-
-      {years.map((y, i) => (
-        <g key={y} className="ir-tick" style={{ ['--i' as string]: i }}>
-          <line
-            x1={xAt(y)}
-            y1={VIEW.base}
-            x2={xAt(y)}
-            y2={VIEW.base + 5}
-            stroke="var(--color-line)"
-            strokeWidth={1.2}
-          />
-          <text
-            x={xAt(y)}
-            y={VIEW.base + 100}
-            fill="var(--color-faint)"
-            textAnchor="middle"
-            fontSize={12}
-            className="ir-mono"
+      {arcs.map((a) => (
+        <div key={a.label}>
+          {/* preserveAspectRatio="none" stretches the curve across whatever
+              width the panel has, and non-scaling-stroke keeps the line 1.5px
+              while it does. overflow is visible because an arc's crown rises
+              above the box when the panel is narrow. */}
+          <svg
+            aria-hidden
+            viewBox={`0 0 ${BOX.w} ${BOX.h}`}
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full overflow-visible"
           >
-            {y}
-          </text>
-        </g>
+            <path
+              className="ir-draw"
+              d={a.d}
+              pathLength={1}
+              fill="none"
+              stroke="rgb(var(--ir-accent-rgb) / 0.85)"
+              strokeWidth={1.5}
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray={1}
+              style={{ animationDelay: `${a.delay}ms` }}
+            />
+          </svg>
+
+          <div
+            className="ir-mono ir-line-in absolute -translate-x-1/2 whitespace-nowrap text-[12px] text-ir-accent"
+            style={{ left: `${a.mid}%`, top: a.labelTop, animationDelay: `${a.delay}ms` }}
+          >
+            {a.label}
+          </div>
+        </div>
       ))}
 
-      {/* incidents, big first so the small ones stay visible */}
-      {eventsByArea.map((e) => {
-        const cx = xAt(e.year, e.month);
-        const r = radius(e.lossM);
-        const caught = e.label === timeline.caughtFirst;
-        if (caught) {
-          return (
-            <g key={e.label}>
-              <circle cx={cx} cy={VIEW.base} r={r} fill="var(--color-ground)" />
-              <circle
-                className="ir-caught"
-                cx={cx}
-                cy={VIEW.base}
-                r={r}
-                fill="none"
-                stroke="var(--color-amber)"
-                strokeWidth={1.7}
-                strokeDasharray="3 2.2"
-              />
-            </g>
-          );
-        }
-        return (
-          <circle
-            key={e.label}
-            className="ir-dot"
-            style={{ ['--i' as string]: staggerIndex(e) }}
-            cx={cx}
-            cy={VIEW.base}
-            r={r}
-            fill="var(--color-bone)"
-            fillOpacity={0.9}
-          />
-        );
-      })}
+      {/* The axis. Drawn at the same y the arcs land on, and left unanimated:
+          it is the ground the rest arrives onto, so it is there first. */}
+      <div
+        className="absolute inset-x-0 h-px bg-ir-lt/16"
+        style={{ top: BOX.base }}
+      />
 
-      {/* labels for the incidents worth naming */}
-      {rows.map(({ e, x, level }) => {
-        const caught = e.label === timeline.caughtFirst;
-        const y = VIEW.base + 26 + level * 22;
-        return (
-          <g
-            key={`lab-${e.label}`}
-            className="ir-tick"
-            style={{ ['--i' as string]: staggerIndex(e) + 4 }}
-          >
-            <line
-              x1={x}
-              y1={VIEW.base + radius(e.lossM) + 3}
-              x2={x}
-              y2={y - 10}
-              stroke="var(--color-line)"
-              strokeWidth={1}
-            />
-            <text
-              x={x}
-              y={y}
-              fill={caught ? 'var(--color-amber)' : 'var(--color-bone)'}
-              textAnchor="middle"
-              fontSize={12.5}
-              fontWeight={600}
-            >
-              {caught ? `${e.label} — caught first` : e.label}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+      {dots.map((d) => (
+        <div
+          key={d.label}
+          title={d.label}
+          className="ir-pop absolute rounded-full"
+          style={{
+            left: `${d.left}%`,
+            bottom: d.bottom,
+            width: d.size,
+            height: d.size,
+            // Amber marks the incidents the page goes on to name; the rest sit
+            // at 40% of the light ground, present but not competing. Every dot
+            // carries a 3px ring in the panel's own colour, which is what keeps
+            // the nudged cluster of 2022 reading as separate incidents instead
+            // of one blob.
+            background: d.major ? 'rgb(var(--ir-accent-rgb))' : 'rgb(var(--ir-lt) / 0.4)',
+            boxShadow: d.major
+              ? '0 0 22px rgb(var(--ir-accent-rgb) / 0.7), 0 0 0 3px rgb(var(--ir-dk))'
+              : '0 0 0 3px rgb(var(--ir-dk))',
+            animationDelay: `${d.delay}ms`,
+          }}
+        />
+      ))}
+
+      {majorLabels.map((m) => (
+        <div
+          key={m.text}
+          className="ir-mono absolute -translate-x-1/2 whitespace-nowrap text-[11.5px] text-ir-lt/72"
+          style={{ left: `${m.left}%`, top: m.top }}
+        >
+          {m.text}
+        </div>
+      ))}
+    </div>
   );
-}
-
-/** Drop each label on the highest free row, so nothing collides. */
-function placeLabels<T extends { label: string; x: number }>(items: T[]) {
-  const sorted = [...items].sort((a, b) => a.x - b.x);
-  const rowEnds = [-Infinity, -Infinity, -Infinity];
-  return sorted.map((e) => {
-    const half = e.label.length * 3.9 + 10;
-    let level = rowEnds.findIndex((end) => e.x - half > end);
-    if (level === -1) level = rowEnds.length - 1;
-    rowEnds[level] = e.x + half;
-    return { e, x: e.x, level };
-  });
 }

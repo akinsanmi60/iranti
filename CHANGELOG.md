@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+The slash commands, and a weekly check that every cited source still resolves.
+
 ### Added
 - **Slash commands** (`commands/`): `/iranti:hunt` for the whole method, plus
   `/iranti:scope`, `/iranti:recon`, `/iranti:sweep` and `/iranti:report` to run
@@ -14,26 +16,13 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   libraries and reports dead links, separating genuine rot (404/410, dead host)
   from sites that merely refuse automated clients (401/403/429). Runs weekly in
   CI rather than on every push, so an external site flaking never blocks a merge.
-- **`web/` — the website.** Next.js 16 and Fumadocs, one site for the landing
-  page, both catalogues and the docs, deployed on Vercel from the `web` root
-  directory. Nothing on it is written twice: `tools/build_catalog.py` emits
-  `web/data/library.json` (every precedent, check, attack class and the
-  timeline) and `web/content/docs/*.mdx` (from the repo's own INSTALL, USAGE,
-  SECURITY and architecture), so the site cannot claim something the library
-  does not say. The hero chart and `assets/social-preview.png` both read
-  `tools/incidents.py`, so the page and the link-preview card are the same
-  picture by construction. The landing page carries a live search over all 132
-  checks, so the library can be tried before anything is installed. Every
-  animation is CSS gated on `html.js` — with JavaScript off the page renders in
-  its final state — and `prefers-reduced-motion: reduce` turns all of it off.
 - `tools/incidents.py` — the dated incidents and the recurring root causes,
-  extracted so the image generator and the site read one definition instead of
-  two copies. Verified to produce a byte-identical social preview.
-- `tests/validate.py` — 101 structural checks covering the manifests, SKILL.md
+  extracted so the image generator reads one definition instead of two copies.
+  Verified to produce a byte-identical social preview.
+- `tests/validate.py` — the structural checks covering the manifests, SKILL.md
   frontmatter, all 142 precedent ids, cross-reference resolution, chain
   references, the report template payload, licence files, internal links across
-  every document, the three generated catalogue pages, and the website's data
-  and generated docs.
+  every document, and the three generated catalogue pages.
 - `examples/` — a rendered example report, so the output can be seen before
   installing.
 - `.github/` — CI running the validation suite, issue templates, and a template
