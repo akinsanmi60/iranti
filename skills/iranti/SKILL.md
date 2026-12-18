@@ -56,6 +56,7 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 - Forks of live state are allowed for read-only state (EVM: `vm.createSelectFork(rpc, block)`). Pin the block or slot. Use a public RPC; never paste an API key into a test file.
 - Untrusted repo: never run its scripts, install hooks or Makefile targets beyond the build and test commands. Read `package.json` scripts, `Makefile` and `Cargo.toml` build scripts before any install command.
 - **Check for priors.** `python tools/ledger.py prior --repo <clone> --to-commit <sha>` prints what an earlier hunt on this target settled and which of it survives the diff. No ledger means a first hunt: it says so and the sweep runs in full. Read `references/ledger.md` before trusting a carried verdict.
+- **Check this copy is current.** `python tools/check_version.py` prints nothing when it is, and one line naming the newer release when it is not. The precedent libraries are what rots: a target check written against an older dependency keeps being asked. It asks GitHub about Iranti's own repo and nothing else, sends nothing about the target, caches for a day, and exits 0 whatever happens — a version check never stops a hunt. Offline or air-gapped, `--offline` checks only that this copy's own version files agree.
 
 ## Step 2: recon
 

@@ -161,8 +161,11 @@ EVM-only without translating it first.
 | `commands/` | Slash commands for the whole method or any single step |
 | `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
 | `web/` | The website — Next.js + Fumadocs. Builds from the generated data, never from hand-copied text. Not yet deployed |
+| `VERSION` | The one place this copy's version is written; `plugin.json` and the CHANGELOG are checked against it |
 | `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
-| `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
+| `tools/check_version.py` | Says when this copy is behind the latest release. Asks about this repo only, sends nothing about the target, never fails a hunt |
+| `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue, version |
+| `tests/test_version.py` | That the self-update check cannot break a hunt — network stubbed |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 
 ## Rules it will not break

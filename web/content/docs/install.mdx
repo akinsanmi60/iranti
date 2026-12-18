@@ -115,12 +115,45 @@ dependencies of its own. What it needs is whatever the **target's** chain needs:
 | Solana / SVM | Rust toolchain, `cargo`, and Anchor if the target uses it |
 | TON | the target's own sandbox harness |
 
-The two test suites in `tests/` need Python 3 and nothing else.
+The test suites in `tests/` need Python 3 and nothing else.
+
+## Staying current
+
+```bash
+python tools/check_version.py
+```
+
+Silent when this copy is current; one line naming the newer release when it is
+not. Step 1 of a hunt runs it.
+
+A copy-installed Iranti has no updater — it sits at whatever version it was on
+the day you cloned it, and the part that rots is the precedent libraries: a
+target check written against an older dependency keeps being asked long after
+the answer changed. Nothing in a hunt mentions a version, so without this there
+is no way to notice.
+
+What it does and does not do:
+
+- It asks GitHub for the latest release of **this** repository, hard-coded.
+  No argument redirects it.
+- It sends nothing about what you are hunting — no target, no commit, no
+  findings, no paths. The User-Agent is the fixed string
+  `iranti-version-check`, never your name or address.
+- It caches for a day in `~/.iranti/version-check.json` (override with
+  `IRANTI_CACHE`), which holds a timestamp and a version string and nothing
+  else.
+- It exits 0 whatever happens. No network, a rate limit, a mangled response —
+  all of them are silent. A version check that breaks a run would be worse
+  than an old copy.
+- `--offline` skips the network and only checks that this copy's own version
+  files agree with each other.
 
 ## Verify the clone before you trust it
 
 ```bash
 python tests/validate.py           # structural checks: ids, manifests, links
+python tests/test_ledger.py        # the ledger's carry-forward rules
+python tests/test_version.py       # the self-update check, network stubbed
 python tests/verify_citations.py   # resolves every cited source
 ```
 

@@ -10,8 +10,9 @@ Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes over
 up to three blind passes, a ledger carries what an earlier hunt settled into
 the next one, four gates say how close an open lead is, a sourced submission
 gate separates a found bug from a payable one, and the hand-back is an index
-to the report rather than a copy of it. The website, the slash commands, and a
-weekly check that every cited source still resolves.
+to the report rather than a copy of it. A copy that has fallen behind now says
+so. The website, the slash commands, and a weekly check that every cited
+source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -25,6 +26,31 @@ weekly check that every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **`VERSION`, and a self-update check that cannot break a hunt.** A
+  copy-installed skill has no updater: it sits at whatever version it was on
+  the day it was cloned, and nothing in a hunt mentions a version, so there is
+  no moment at which the hunter would notice. The part that rots is the
+  precedent libraries — a target check written against an older dependency
+  keeps being asked long after the answer changed, with the same confidence as
+  a current one. `VERSION` is now the single place the version is written, and
+  `validate.py` checks `.claude-plugin/plugin.json` and the newest CHANGELOG
+  release heading against it, which catches the likelier bug: a release tagged
+  with a manifest nobody bumped makes every installed copy report the wrong
+  version forever. `tools/check_version.py` runs in step 1 and obeys three
+  rules, each because it runs *during a hunt*. **It never fails one** — no
+  network, a rate limit, a mangled payload, an unwritable cache or a `VERSION`
+  nobody can parse all exit 0, and `tests/test_version.py` injects every one
+  of those failures to prove it rather than asserting it in a comment. **It
+  sends nothing** — a bare GET to the releases API of one hard-coded
+  repository with the fixed generic User-Agent `iranti-version-check`, never
+  the user's name or address; no target, commit, finding or path goes with it,
+  and `validate.py` greps the file for any other host. **It checks Iranti,
+  never the target** — the URL is a module constant and no argument redirects
+  it, which the tests assert by confirming argparse refuses one. The day-long
+  cache at `~/.iranti/version-check.json` holds a timestamp and a version
+  string and nothing else, so unlike the ledger it is not sensitive. Output is
+  silent when current and one line when behind: step 1 of a hunt is not where
+  a banner belongs.
 - **Output discipline: the coverage table goes in the file, not the reply.** A
   finished hunt holds 142 precedent rows, every ruled-out citation, every open
   lead and every finding, and until now nothing said which of it belonged in

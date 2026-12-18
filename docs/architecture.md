@@ -41,7 +41,7 @@ docs/index.html                the same data, searchable, self-contained
 | Step | What happens | Reads |
 |---|---|---|
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
-| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt | `ledger.md` |
+| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt; check this copy of Iranti is current | `ledger.md`, `tools/check_version.py` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
 | 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library, over one to three blind passes | `attack-classes.md`, `sweep.md`, `multi-pass.md`, `proof-gates.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
@@ -334,12 +334,46 @@ gate 3 quietly becomes "likely exploitable". The verdict in the reply is the
 verdict in `report.json`, in the same words. Rules in
 [`output-discipline.md`](../skills/iranti/references/output-discipline.md).
 
+## Staying current
+
+A copy-installed skill has no updater. It sits at whatever version it was on
+the day it was cloned, and nothing in a hunt mentions a version, so there is no
+moment at which the hunter would notice. The part that rots is the precedent
+libraries: a target check written against an older dependency keeps being asked
+long after the answer changed, and it is asked with the same confidence as a
+current one.
+
+`VERSION` is the single place the version is written. `plugin.json` and the
+newest CHANGELOG release heading are checked against it in `validate.py` —
+which catches the likelier bug, a release tagged with a manifest nobody bumped,
+because that one makes every installed copy report the wrong version forever.
+
+`tools/check_version.py` runs in step 1 and obeys three rules, each because it
+runs *during a hunt*:
+
+1. **It never fails one.** No network, a rate limit, a mangled payload, an
+   unwritable cache, a `VERSION` nobody can parse — every path exits 0 and
+   most say nothing. A version check that breaks a run is worse than an old
+   copy, and `test_version.py` injects each of those failures to prove it.
+2. **It sends nothing.** A bare GET to the releases API of one hard-coded
+   repository, with a fixed generic User-Agent. No target, no commit, no
+   findings, no paths, no identity. The request says someone ran Iranti and
+   nothing else. `validate.py` greps the file for any other host.
+3. **It checks Iranti, never the target.** The URL is a module constant and no
+   argument redirects it — the test asserts argparse refuses one.
+
+It is also quiet by design. Silent when current, one line when behind. Step 1
+of a hunt is not where a banner belongs, and the same reasoning as
+[`output-discipline.md`](../skills/iranti/references/output-discipline.md)
+applies: the reader came for the hunt's output, not the tool's.
+
 ## What keeps it honest
 
 | Check | Runs | Covers |
 |---|---|---|
 | `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
 | `tests/test_ledger.py` | every push, CI | the carry-forward rules: what expires, what is re-asked, that a damaged ledger is refused rather than guessed at, that a tab in a note cannot break the format |
+| `tests/test_version.py` | every push, CI | that the self-update check cannot break a hunt: no network, a dead host, a raising fetch, a corrupt cache and an unparseable `VERSION` all exit 0; the URL is this repo and no argument redirects it; the network is stubbed, never called |
 | `tools/render_report.py --check` | inside `validate.py`, CI | `examples/report.html` is still `examples/report.json` rendered through the current template |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
 | `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
