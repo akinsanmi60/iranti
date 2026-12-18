@@ -66,6 +66,12 @@ offered.
   admin, front-runner, sequencer — and what each wants.
 - Saves all of that as `sweep/brief.md` in the workspace. Step 3's lanes read
   that one file; without it each lane reconstructs the target from scratch.
+- Runs `python tools/check_version.py`. It prints nothing if your copy of
+  Iranti is current and one line if a newer release exists — the precedent
+  libraries are what goes stale, and a target check written against an older
+  dependency keeps being asked. It asks about Iranti's own repo and nothing
+  else, sends nothing about your target, and exits 0 whatever happens. See
+  [Staying current](INSTALL.md#staying-current).
 
 ### Step 3 — hypotheses and the precedent sweep
 

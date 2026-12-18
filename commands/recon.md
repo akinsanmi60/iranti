@@ -9,7 +9,10 @@ Follow steps 1 and 2 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
 
 1. Clone at the exact commit into a dated hunt workspace, outside any of your
    own product repos. Build it and run the target's own tests first — a hunt on
-   code that does not build proves nothing.
+   code that does not build proves nothing. Run `python tools/check_version.py`
+   while you are there: silent if this copy of Iranti is current, one line if a
+   newer release exists. It asks about Iranti's own repo only, sends nothing
+   about the target, and exits 0 whatever happens.
 2. Read the README, docs, previous audit reports and the known-issues list. A
    bug already in a published audit pays nothing.
 3. Map every externally reachable entry point: caller, state changed, money

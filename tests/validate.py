@@ -83,6 +83,51 @@ if plugin and market:
             not str(plugin.get("name", "")).startswith(bad),
         )
 
+# --------------------------------------------------------------------- version
+section("Version")
+
+# The version is written in three places and a release bumps all three. The
+# likelier bug is not an old install but a new release tagged with a manifest
+# nobody updated, which makes every copy report the wrong version forever.
+version_path = ROOT / "VERSION"
+check("VERSION exists", version_path.exists(),
+      "tools/check_version.py reads it to say which copy this is")
+
+if version_path.exists():
+    version = version_path.read_text(encoding="utf-8").strip()
+    check("VERSION is a single non-empty line",
+          bool(version) and "\n" not in version, f"got {version!r}")
+    check("VERSION is semver", bool(re.match(r"^\d+\.\d+\.\d+([-+].*)?$", version)),
+          f"got {version!r}")
+    if plugin:
+        check("VERSION matches plugin.json",
+              plugin.get("version") == version,
+              f"plugin.json={plugin.get('version')!r} VERSION={version!r}")
+
+    released = None
+    for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^## \[([^\]]+)\]", line)
+        if m and m.group(1).lower() != "unreleased":
+            released = m.group(1)
+            break
+    check("CHANGELOG has a released section", released is not None)
+    check("VERSION matches the newest CHANGELOG release", released == version,
+          f"CHANGELOG={released!r} VERSION={version!r}")
+
+# It runs during a hunt, so it may never phone anywhere but Iranti's own repo
+# and may never carry who is running it.
+checker = ROOT / "tools" / "check_version.py"
+check("tools/check_version.py exists", checker.exists())
+if checker.exists():
+    checker_src = checker.read_text(encoding="utf-8")
+    urls = set(re.findall(r"https?://[^\s\"')]+", checker_src))
+    foreign = sorted(u for u in urls
+                     if "akinsanmi60/iranti" not in u and ".invalid" not in u)
+    check("check_version.py reaches no host but this repo", not foreign,
+          f"found {foreign}")
+    check("check_version.py sends a fixed generic User-Agent",
+          'USER_AGENT = "iranti-version-check"' in checker_src)
+
 # ------------------------------------------------------------------- skill
 section("SKILL.md")
 

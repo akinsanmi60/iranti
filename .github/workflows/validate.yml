@@ -32,6 +32,13 @@ jobs:
           git config --global init.defaultBranch main
           python tests/test_ledger.py
 
+      # The self-update check runs during a hunt, so what is tested is that it
+      # cannot break one: every failure path exits 0, and it reaches no host
+      # but Iranti's own repo. The network is stubbed — a test that depends on
+      # GitHub's API being up fails for reasons unrelated to the code.
+      - name: Version check cannot break a hunt
+        run: python tests/test_version.py
+
       - name: Catalogues are in sync with the libraries
         run: |
           python tools/build_catalog.py
