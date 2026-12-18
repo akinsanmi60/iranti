@@ -244,8 +244,10 @@ source still resolves.
   leads by (file, function, root cause) and one test can confirm several
   precedents at once. Protocol in `skills/iranti/references/sweep.md`.
 - **`web/` — the website.** Next.js 16 and Fumadocs, one site for the landing
-  page, the precedent catalogue, the changelog and the docs. Built to deploy
-  from the `web` root directory; not yet deployed. Nothing on it is written twice:
+  page, the precedent catalogue, the changelog and the docs. Deployed on Vercel
+  at [iranti-rose.vercel.app](https://iranti-rose.vercel.app) with the project's
+  root directory set to `web` and the repository connected, so a push to `main`
+  rebuilds it. A custom domain is still to come. Nothing on it is written twice:
   `tools/build_catalog.py` emits `web/data/library.json` (every precedent,
   check, attack class and the timeline) and `web/content/docs/*.mdx` (from the
   repo's own INSTALL, USAGE, SECURITY and architecture), so the site cannot

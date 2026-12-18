@@ -1,0 +1,22 @@
+# What a `vercel deploy` from the repo root does not need to upload.
+#
+# The project's Root Directory is `web`, so only that subtree is built, and
+# everything the build reads — content, data, app, components, public — lives
+# inside it. This file only affects CLI uploads; a Git-triggered build fetches
+# the commit and ignores it.
+#
+# Nothing here is a build input. Adding a real one would break CLI deploys
+# while leaving Git deploys green, which is the confusing way round.
+
+node_modules
+.next
+.source
+*.tsbuildinfo
+
+__pycache__
+*.pyc
+
+# Local-only hunt and report artefacts, which are never published anyway.
+*.log
+citations-report.json
+citations.json
