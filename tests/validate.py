@@ -176,6 +176,32 @@ check(
 total_found = sum(len(v) for v in found_ids.values())
 check(f"total precedents == {TOTAL}", total_found == TOTAL, f"found {total_found}")
 
+# ------------------------------------------------------ method references
+section("Method references")
+
+# The step files SKILL.md delegates to. A missing one turns a step into a
+# dangling pointer, which reads as an instruction the agent cannot follow.
+for ref, step in (("rules-of-engagement.md", "step 0"),
+                  ("attack-classes.md", "step 3"),
+                  ("sweep.md", "step 3"),
+                  ("ledger.md", "steps 1 and 6")):
+    path = REFS / ref
+    check(f"references/{ref} exists ({step})", path.exists())
+    if path.exists():
+        check(
+            f"references/{ref} is non-trivial",
+            len(path.read_text(encoding="utf-8").splitlines()) > 30,
+        )
+
+if skill_md.exists():
+    skill_text = skill_md.read_text(encoding="utf-8")
+    for ref in ("sweep.md", "ledger.md"):
+        check(
+            f"SKILL.md points at references/{ref}",
+            ref in skill_text,
+            "the file exists but no step sends the agent to it",
+        )
+
 # ------------------------------------------------------------------ chains
 section("Chain references")
 
@@ -252,7 +278,8 @@ for name in ("INSTALL.md", "USAGE.md", "SECURITY.md",
              "docs/architecture.md", "docs/precedents.md", "docs/checks.md",
              "docs/index.html",
              "scripts/install.sh", "scripts/install.ps1",
-             "tools/build_catalog.py"):
+             "tools/build_catalog.py", "tools/ledger.py",
+             "tests/test_ledger.py"):
     check(f"{name} exists", (ROOT / name).exists())
 
 

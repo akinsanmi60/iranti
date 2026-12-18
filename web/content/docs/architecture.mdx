@@ -20,6 +20,7 @@ skills/iranti/
     rules-of-engagement.md     step 0: venues, refusals, scam filter
     attack-classes.md          step 3: the taxonomy, one hypothesis per entry point
     sweep.md                   step 3: the parallel lanes, their schema and the merge
+    ledger.md                  steps 1 and 6: what an earlier run still settles
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -27,8 +28,9 @@ skills/iranti/
     chains/{evm,tron,solana,ton}.md    chain semantics + a mapping table
   report/template.html         step 6: the local report page
 commands/                      /iranti:{hunt,scope,recon,sweep,report}
-tests/                         validate.py, verify_citations.py
+tests/                         validate.py, verify_citations.py, test_ledger.py
 tools/build_catalog.py         regenerates the three catalogue pages below
+tools/ledger.py                the cross-run ledger: add, prior, stats
 docs/precedents.md             all 142 with their sources, browsable
 docs/checks.md                 every Target check — what the sweep actually asks
 docs/index.html                the same data, searchable, self-contained
@@ -39,12 +41,12 @@ docs/index.html                the same data, searchable, self-contained
 | Step | What happens | Reads |
 |---|---|---|
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
-| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests | — |
+| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt | `ledger.md` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
 | 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir | — |
 | 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope | the engagement card from step 0 |
-| 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md` | `report/template.html` |
+| 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
 | 7 Hand back | Plain-words summary, full local path, what to do next | — |
 
 The ordering is the design. Scope precedes code because an out-of-scope finding
@@ -126,6 +128,38 @@ before the next library is opened. The citation sampling drops, since the readin
 was the lead's own; nothing else does. Full protocol in
 [`sweep.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/sweep.md).
 
+## The ledger
+
+A second hunt on the same target re-derives 142 verdicts the first one settled,
+and most have not changed. `tools/ledger.py` keeps an append-only TSV at the
+hunts root — one row per precedent per run, carrying the cited `file:line` —
+and decides what a later run may reuse.
+
+The decision is git's, not the agent's. A `ruled out` carries only while the
+file it cited is untouched between the commit it was written about and the
+commit being hunted now; any change to that file expires it. Each row is diffed
+from **its own** commit rather than one baseline for the target, because a
+target hunted at A and again at B holds rows of both ages, and judging an A-era
+row against `B..C` would carry it over everything `A..B` changed.
+
+Three verdicts never carry off a diff:
+
+| Verdict | Instead |
+|---|---|
+| `confirmed` | Re-run the recorded test. If it now fails, the project patched it — that is the news, not a saved step |
+| `open` | Asked again, with last run's note as context. Unfinished work does not become a standing state |
+| `n/a` | Asked again. An `n/a` is a claim about the whole target, not about a line, so no diff can confirm it still holds — and re-asking it is a presence check, which is cheap |
+
+Across *different* targets nothing carries at all. One statistic crosses:
+how often a precedent has ever become a confirmed finding, which orders the
+attack queue and never closes a precedent.
+
+The ledger names undisclosed bugs by location, so it lives outside every clone,
+uncommitted and unpublished, and holds no PoC code or credentials — the same
+rule as the report. `tests/test_ledger.py` covers the carry-forward logic,
+because a bug there would not look like a bug: it would look like a clean sweep.
+Full protocol in [`ledger.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/ledger.md).
+
 ## Chain model
 
 Precedents are written in EVM terms because that is where the incident record
@@ -165,6 +199,7 @@ distinguishes a real run from the sample in `examples/`.
 | Check | Runs | Covers |
 |---|---|---|
 | `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
+| `tests/test_ledger.py` | every push, CI | the carry-forward rules: what expires, what is re-asked, that a damaged ledger is refused rather than guessed at, that a tab in a note cannot break the format |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
 | `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
 

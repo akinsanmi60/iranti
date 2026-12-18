@@ -14,6 +14,7 @@ Read these as you go:
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/rules-of-engagement.md` — first, always
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/attack-classes.md`
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/sweep.md` — before step 3, for the parallel lanes and the merge
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/ledger.md` — if this target has been hunted before, or before recording this run
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/chains/<chain>.md` — for every chain the target ships to
 - the four `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/precedents-*.md` libraries
 

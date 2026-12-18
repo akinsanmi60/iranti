@@ -20,11 +20,18 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
    `<` as `&lt;` so code in a finding cannot close the script tag.
 4. `submissions/<ID>.md` for each submittable finding, in the programme's own
    format, with the full test file inline.
+5. Record the run: `python tools/ledger.py add <workspace>/report.json`. Give
+   every precedent row an `evidence` field (`file:line`) — that is what lets a
+   later hunt on this target carry the verdict instead of re-deriving it, and a
+   row without one never carries. See
+   `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/ledger.md`.
 
 Then open it locally: `start "" "<workspace>\report.html"`.
 
 **Never publish the report** — not as an artifact, not to any host. It is read
-from disk. Never put secrets, emails or personal details in it.
+from disk. Never put secrets, emails or personal details in it. The ledger is
+the same: it names undisclosed bugs by location, so it stays at the hunts root,
+outside every clone, uncommitted and unpublished.
 
 **Never claim a payout.** Programmes decide. State what is submittable and what
 the published table pays for that severity, nothing more.
