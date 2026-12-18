@@ -17,6 +17,16 @@ known issues, working build and test commands. Without it each lane re-reads the
 target from scratch and the sweep costs more than running it serially. If the
 pack is not there, stop and run `/iranti:recon` first.
 
+If this target has been hunted before, add the priors to the pack:
+
+```
+python tools/ledger.py prior --repo <clone> --to-commit <sha>
+```
+
+Carried rows are rows a lane need not re-derive — never rows it must keep. No
+ledger means a first hunt, and the sweep runs in full. See
+`${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/ledger.md`.
+
 ## Fan out
 
 One lane per library, all at once, each reading `sweep/brief.md` and its own

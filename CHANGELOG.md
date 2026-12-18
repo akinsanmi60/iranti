@@ -6,9 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes. The
-website, the slash commands, and a weekly check that every cited source still
-resolves.
+Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes, and a
+ledger carries what an earlier hunt settled into the next one. The website, the
+slash commands, and a weekly check that every cited source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -22,6 +22,25 @@ resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **A cross-run ledger, so a re-hunt does not re-derive what the last one
+  settled.** `tools/ledger.py` keeps an append-only TSV at the hunts root — one
+  row per precedent per run, carrying the cited `file:line` — and decides what a
+  later run may reuse. The decision is git's, not the agent's: a `ruled out`
+  carries only while the file it cited is untouched between the commit it was
+  written about and the commit being hunted now, and each row is diffed from its
+  own commit rather than one baseline, since a target hunted at A and again at B
+  holds rows of both ages. Three verdicts never carry off a diff — a `confirmed`
+  is re-proved by running its test (if it now fails, the project patched it,
+  which is the news), an `open` is asked again, and an `n/a` is a claim about the
+  whole target rather than about a line. Across different targets nothing carries
+  at all; the one thing that crosses is how often a precedent has ever confirmed,
+  which orders the attack queue and never closes a precedent. The ledger names
+  undisclosed bugs by location, so it lives outside every clone, uncommitted and
+  unpublished, and holds no PoC code or credentials. `tests/test_ledger.py` (31
+  checks, in CI) covers the carry-forward rules, because a bug there would not
+  look like a bug — it would look like a clean sweep. `report.json`'s precedent
+  rows gained an `evidence` field, which is what makes a row carryable.
+  Protocol in `skills/iranti/references/ledger.md`.
 - **The precedent sweep runs in parallel.** Step 3 used to put all 142 questions
   to the target in one context holding four libraries, the whole target and a
   growing pile of verdicts; accuracy fell off before the last library. It now

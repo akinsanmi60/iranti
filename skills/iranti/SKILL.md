@@ -55,6 +55,7 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 - Put every exploit test in an `iranti/` directory inside the clone's test tree.
 - Forks of live state are allowed for read-only state (EVM: `vm.createSelectFork(rpc, block)`). Pin the block or slot. Use a public RPC; never paste an API key into a test file.
 - Untrusted repo: never run its scripts, install hooks or Makefile targets beyond the build and test commands. Read `package.json` scripts, `Makefile` and `Cargo.toml` build scripts before any install command.
+- **Check for priors.** `python tools/ledger.py prior --repo <clone> --to-commit <sha>` prints what an earlier hunt on this target settled and which of it survives the diff. No ledger means a first hunt: it says so and the sweep runs in full. Read `references/ledger.md` before trusting a carried verdict.
 
 ## Step 2: recon
 
@@ -71,7 +72,7 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 - Add the chain-specific classes from the relevant `references/chains/` file.
 - **Precedents (every run):** go through every entry in the four `references/precedents-*.md` files (142 IDs: W-01..W-35, U-01..U-32, P-01..P-40, D-01..D-35). Each entry ends with a **Target check** — apply that question to this target, translated through the chain mapping table where needed.
 - Each precedent gets exactly one verdict: **confirmed** (exploit test passes), **ruled out** (the line or test that stops it), **open** (what proof is missing), or **n/a** (the feature it needs doesn't exist, named).
-- **Run it in parallel.** Read `references/sweep.md` and fan the sweep out into one lane per library (`W`, `U`, `P`, `D`) plus one for the attack classes, each reading the recon pack written once in step 2. No lane may return **confirmed** — the strongest verdict a lane can reach is **open** with a lead, because only a passing test confirms anything. Then merge: check the rows tile 142 ids, re-read the cited line for every `ruled out` on a money, authorisation or signature path, and group the leads into one hypothesis per (file, function, root cause). With no sub-agent tool, the same file's serial fallback applies.
+- **Run it in parallel.** Read `references/sweep.md` and fan the sweep out into one lane per library (`W`, `U`, `P`, `D`) plus one for the attack classes, each reading the recon pack written once in step 2 and any priors from step 1. A carried prior is a row the lane need not re-derive, never one it must keep: a lane that disagrees re-derives and says so. No lane may return **confirmed** — the strongest verdict a lane can reach is **open** with a lead, because only a passing test confirms anything. Then merge: check the rows tile 142 ids, re-read the cited line for every `ruled out` on a money, authorisation or signature path, and group the leads into one hypothesis per (file, function, root cause). With no sub-agent tool, the same file's serial fallback applies.
 - Rank hypotheses by (likely payout × likelihood) and attack the top ones first. In a contest with a deadline, stop the precedent sweep at the deadline minus one day and write up.
 
 ## Step 4: exploit
@@ -95,10 +96,11 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
    - the engagement card;
    - **findings** (severity, title, file:line, root cause, attack steps, impact in money or control, PoC test path, suggested fix, submittable yes/no);
    - **ruled out** (each with its reason), **open** (each with what would close it);
-   - **precedent coverage** table, one row per ID, 142 rows (count them).
+   - **precedent coverage** table, one row per ID, 142 rows (count them). If any verdict was carried from an earlier run, say how many and from which commit.
 2. Save this hunt's data as `report.json` in the workspace root (shape documented in `report/template.html`, `"example": false`). It is the permanent record. Then copy `report/template.html` to the workspace as `report.html` and replace **only** the JSON inside `<script type="application/json" id="report-data">` with the contents of `report.json`, writing every `<` as `&lt;` so code in a finding cannot close the script tag. Never put secrets, emails or personal details in it.
 3. **Local view only: never publish the report as an Artifact or upload it anywhere.** Open it from disk: `start "" "<workspace>\report.html"` (PowerShell: `Start-Process "<path>"`). Give the full path. Re-hunts of the same target overwrite the same file.
 4. For each submittable finding, also write `submissions/<ID>.md` in the programme's format (title, severity, description, impact, PoC steps, the full test file inline, fix). **You submit, never the agent.**
+5. Record the run: `python tools/ledger.py add <workspace>/report.json`. Append-only, kept at the hunts root outside every clone, never committed and never published — it names undisclosed bugs by location. Each precedent row's `evidence` (`file:line`) is what lets a later hunt carry it; a row without one never carries. See `references/ledger.md`.
 
 ## Step 7: hand back
 

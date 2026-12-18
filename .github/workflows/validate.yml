@@ -23,6 +23,15 @@ jobs:
       - name: Validate skill structure
         run: python tests/validate.py
 
+      # The ledger is the only part of Iranti that tells a later run it may
+      # skip work, so its carry-forward rules are tested rather than read.
+      - name: Ledger carry-forward rules
+        run: |
+          git config --global user.email "ci@example.invalid"
+          git config --global user.name "ci"
+          git config --global init.defaultBranch main
+          python tests/test_ledger.py
+
       - name: Catalogues are in sync with the libraries
         run: |
           python tools/build_catalog.py

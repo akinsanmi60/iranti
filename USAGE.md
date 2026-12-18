@@ -153,6 +153,41 @@ Three artefacts in the workspace root:
 not published as an artifact. A re-hunt of the same target overwrites the same
 file.
 
+Then the run goes into the ledger:
+
+```
+python tools/ledger.py add <workspace>/report.json
+```
+
+### Hunting the same target twice
+
+The second hunt on a target re-derives 142 verdicts the first one settled, and
+most have not changed. The ledger — an append-only TSV at the hunts root — says
+which of them still hold:
+
+```
+python tools/ledger.py prior --repo <clone> --to-commit <sha>
+```
+
+It prints three lists. **Carried**: ruled out on a file this commit did not
+touch, so the lane need not re-derive them. **Expired**: the cited file changed,
+or nothing was cited — back into the sweep. **Re-ask**: a confirmed finding (run
+its test again; if it now fails, the project patched it, which is the news), an
+open lead, or an `n/a`, which is a claim about the whole target rather than
+about a line.
+
+A prior is never a verdict a lane must keep. A lane that disagrees re-derives
+and says so, and the report states how many rows were carried and from which
+commit.
+
+Across *different* targets nothing carries. The one thing that crosses is
+`python tools/ledger.py stats` — how often each precedent has ever become a
+confirmed finding, which orders what you attack first and never closes anything.
+
+The ledger names undisclosed bugs by location, so it stays where the report
+stays: at the hunts root, outside every clone, uncommitted and unpublished.
+Details in [`ledger.md`](skills/iranti/references/ledger.md).
+
 ### Step 7 — you submit
 
 Iranti writes `submissions/<ID>.md`. **You read it and you send it.** It will

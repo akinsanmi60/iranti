@@ -40,6 +40,7 @@ sweep/brief.md
   Threat model           the paragraph from step 2
   Known issues           published audit findings and the programme's known-issues list
   Build and test         the commands that already work, so a lane can read test output
+  Priors                 carried verdicts from an earlier hunt, if any — see ledger.md
 ```
 
 A lane that finds the pack wrong or thin says so in its return instead of
@@ -72,7 +73,7 @@ short; a lane that is told how to think reports what it was told.
 
 ```
 Read <workspace>/sweep/brief.md first: engagement card, clone path, entry points,
-assets, threat model, known issues.
+assets, threat model, known issues, and any priors.
 
 Your lane is <LIBRARY> (<RANGE>). Read
 <skill>/references/<library>.md and <skill>/references/chains/<chain>.md.
@@ -133,6 +134,23 @@ Three rules do the work:
 3. **A cross-reference stub is judged on the entry it points at.** Follow the
    pointer into the other library and read the full entry.
 
+## Priors from an earlier hunt
+
+A re-hunt may arrive with carried verdicts — rows an earlier run settled on
+files this commit did not touch. `references/ledger.md` decides what is allowed
+to carry; what matters to a lane is how to treat one:
+
+- A prior is a row the lane **need not re-derive**, not one it must keep.
+- A lane that disagrees re-derives from scratch and says so. A prior loses every
+  argument with a lane that read the code.
+- A carried row whose cited line no longer says what it claims is the same
+  failure as a bad citation inside one run: back to `open`, and re-swept.
+- The lane returns carried rows in its output like any other row, marked
+  `"carried": "<commit>"`, so the report can state the split.
+
+Nothing carries between different targets. A precedent ruled out on someone
+else's codebase says nothing about this one.
+
 ## Step E — merge, audit, dedup
 
 The lead does this, and does not skip it. A parallel sweep is only worth running
@@ -140,7 +158,8 @@ if the lead checks the lanes rather than pasting them together.
 
 **Completeness.** The rows must tile 142 ids exactly: no missing id, no duplicate,
 no id outside its lane's range, no blank verdict, no verdict outside the four.
-Count them; do not estimate.
+Count them; do not estimate. A carried row counts as covered, and the report
+says how many were carried and from which commit.
 
 **Citation audit.** Every `file:line` cited must exist in the clone — that part is
 mechanical, so check it mechanically against the file's line count. Then re-read

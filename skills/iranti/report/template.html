@@ -227,8 +227,13 @@ DATA SHAPE (replace only this JSON on each hunt):
                 "rootCause": "", "steps": [""], "impact": "", "poc": "test/bug-hunter/...", "fix": "", "submittable": true, "note": ""}],
   "open": [{"id": "", "title": "", "missing": ""}],
   "ruledOut": [{"id": "", "title": "", "reason": ""}],
-  "precedents": [{"id": "W-01", "verdict": "confirmed|ruled out|open|n/a", "note": ""}]
+  "precedents": [{"id": "W-01", "verdict": "confirmed|ruled out|open|n/a", "note": "",
+                  "evidence": "File.sol:41 — what that line does (required for ruled out and open)"}]
 }
+
+"evidence" is what tools/ledger.py reads to decide whether a verdict can carry
+into a later hunt: a ruled-out row survives only while the file it cites is
+untouched. A row without it never carries. See references/ledger.md.
 -->
 <script type="application/json" id="report-data">
 {
@@ -250,9 +255,9 @@ DATA SHAPE (replace only this JSON on each hunt):
   "ruledOut": [{"id": "BH-3", "title": "Re-initialising the vault", "reason": "initializer modifier, and _disableInitializers in the constructor (Vault.sol:41)."}],
   "precedents": [
     {"id": "W-01", "verdict": "n/a", "note": "No signatures in scope."},
-    {"id": "U-01", "verdict": "ruled out", "note": "Vault.sol:41 disables initialisers."},
-    {"id": "P-07", "verdict": "confirmed", "note": "BH-1."},
-    {"id": "D-12", "verdict": "open", "note": "BH-2."}
+    {"id": "U-01", "verdict": "ruled out", "note": "Initialisers are disabled in the constructor.", "evidence": "src/Vault.sol:41 — _disableInitializers()"},
+    {"id": "P-07", "verdict": "confirmed", "note": "BH-1.", "evidence": "src/Vault.sol:88 — shares minted from balanceOf(this)"},
+    {"id": "D-12", "verdict": "open", "note": "BH-2.", "evidence": "src/Router.sol:143 — multi-hop path skips the check"}
   ]
 }
 </script>
