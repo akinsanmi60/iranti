@@ -184,7 +184,8 @@ section("Method references")
 for ref, step in (("rules-of-engagement.md", "step 0"),
                   ("attack-classes.md", "step 3"),
                   ("sweep.md", "step 3"),
-                  ("ledger.md", "steps 1 and 6")):
+                  ("ledger.md", "steps 1 and 6"),
+                  ("not-a-finding.md", "step 5")):
     path = REFS / ref
     check(f"references/{ref} exists ({step})", path.exists())
     if path.exists():
@@ -195,7 +196,7 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
 
 if skill_md.exists():
     skill_text = skill_md.read_text(encoding="utf-8")
-    for ref in ("sweep.md", "ledger.md"):
+    for ref in ("sweep.md", "ledger.md", "not-a-finding.md"):
         check(
             f"SKILL.md points at references/{ref}",
             ref in skill_text,

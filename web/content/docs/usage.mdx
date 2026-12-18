@@ -134,8 +134,39 @@ A test that only shows "this looks odd" is not a finding. It stays **open**.
 - Re-check scope and known issues. Out-of-scope or known means it drops off the
   submission list — it stays in the report marked "not submittable", because you
   still want the record.
-- Be honest about preconditions. A bug that needs a malicious admin is usually
-  out of scope or Low, and claiming otherwise is how accounts get a reputation.
+- Run the **submission gate**. Four questions, and a no at any one of them keeps
+  the finding in the report and out of `submissions/`: is it in scope and not
+  already known; does a passing test assert the damage; if an admin is anywhere
+  in the trace, would an honest admin following the documented procedure still
+  produce it; and is it off the not-a-finding list, or does it hit a flip you
+  can name?
+
+#### "A malicious admin can do X" is not a finding
+
+Every published judging policy starts from the same assumption. Code4rena: "All
+roles assigned by the system are expected to be trustworthy", and "Reckless
+admin mistakes are invalid." Sherlock: "Admin functions are generally assumed to
+be used correctly and not harm users/the protocol." Immunefi excludes impacts
+"requiring access to privileged addresses (governance, strategist)".
+
+It becomes a finding through a named amplifier — a non-admin can reach the path,
+the role can be acquired, the admin exceeds the published trust model, the admin
+is a contract a user can steer, the harm outlives the admin, or an admin action
+amplifies a bug that was already user-reachable. The test: *if the admin key
+were an honest party following the documented procedure, would this still
+happen?*
+
+The same gate covers the rest of what platforms refuse — gas and style, zero-
+address checks, event values, dust and rounding, oracle data the code did not
+manipulate, re-orgs, sequencer downtime, known issues, future code, user-mistake
+findings. Each row has the exception that flips it, because a blanket "do not
+report" list is how a real bug gets suppressed. Tables and sources in
+[`not-a-finding.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/not-a-finding.md).
+
+Two things the gate deliberately does not do. It never shortens the sweep: all
+142 precedents are still asked. And it never deletes anything — a finding it
+stops is still written up, marked not submittable, with the reason. A wrongly
+kept finding costs a paragraph; a wrongly dropped one costs the bug.
 
 ### Step 6 — report
 

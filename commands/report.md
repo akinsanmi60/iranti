@@ -18,8 +18,13 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
 3. Copy that template to the workspace as `report.html` and replace **only** the
    JSON inside `<script type="application/json" id="report-data">`, writing every
    `<` as `&lt;` so code in a finding cannot close the script tag.
-4. `submissions/<ID>.md` for each submittable finding, in the programme's own
-   format, with the full test file inline.
+4. `submissions/<ID>.md` for each finding that passed the submission gate in
+   `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/not-a-finding.md`, in the
+   programme's own format, with the full test file inline. One vulnerability per
+   file. Everything the gate stopped stays in `REPORT.md` with
+   `"submittable": false` and the reason in its note — including anything whose
+   only attacker is a malicious admin, which every published policy treats as
+   the trust model rather than a bug.
 5. Record the run: `python tools/ledger.py add <workspace>/report.json`. Give
    every precedent row an `evidence` field (`file:line`) — that is what lets a
    later hunt on this target carry the verdict instead of re-deriving it, and a

@@ -43,7 +43,13 @@ LIBRARIES = {
     "P": REFS / "precedents-payments.md",
     "D": REFS / "precedents-agents.md",
 }
-EXTRA = sorted(REFS.glob("chains/*.md")) + [REFS / "attack-classes.md", REFS / "rules-of-engagement.md"]
+EXTRA = sorted(REFS.glob("chains/*.md")) + [REFS / "attack-classes.md", REFS / "rules-of-engagement.md",
+                                            # The platform judging rules this
+                                            # file quotes move and get renamed;
+                                            # Sherlock's human-readable page is
+                                            # already a stub. Worth the weekly
+                                            # check.
+                                            REFS / "not-a-finding.md"]
 
 USER_AGENT = "iranti-citation-check/1.0 (+link checker; no data collected)"
 URL_RE = re.compile(r"https?://[^\s<>()\[\]`'\"]+")
