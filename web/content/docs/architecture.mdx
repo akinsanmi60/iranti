@@ -51,7 +51,7 @@ docs/index.html                the same data, searchable, self-contained
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
 | 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate | the engagement card from step 0, `not-a-finding.md` |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
-| 7 Hand back | Plain-words summary, full local path, what to do next | — |
+| 7 Hand back | Plain-words summary under ~20 lines: counts, the submittable findings one line each, coverage as a number, the caveats, the full local path, one next action | `output-discipline.md` |
 
 The ordering is the design. Scope precedes code because an out-of-scope finding
 pays nothing; the chain file precedes hypotheses because chain semantics beat
@@ -310,6 +310,33 @@ least like real output. `validate.py` now re-renders it and fails on a diff.
 It is opened from disk and never published. A finding is the programme's to
 disclose; a report page on the web is a disclosure. `"example": false`
 distinguishes a real run from the sample in `examples/`.
+
+### Four destinations, and the reply is the smallest
+
+The artefacts above hold everything. The reply holds an index to them, under
+about twenty lines: counts by severity, each submittable finding on one line,
+coverage as a single number with its verdict split, the caveats, the path, one
+next action.
+
+The rule that does the work is that **the 142-row coverage table never goes in
+the reply.** The pull to paste it is not laziness, it is the opposite — a run
+that spent hours tiling 142 precedents wants to show the 142 rows, because the
+table is the work. But a wall of rows is the one shape that hides a finding:
+the reader scrolls, the two lines that mattered go past, and a hunt that found
+a critical bug lands as a status report.
+
+Shortness is not the whole rule, though, and on its own it would be a worse
+failure than the wall. Brevity never deletes a caveat: an incomplete sweep,
+verdicts carried from an earlier hunt, how many passes ran, a target that did
+not build clean, a programme page that could not be read — each keeps its line
+in the reply even when nothing else does, because each changes what you do
+next. An incomplete sweep reported as a complete one is the worst output this
+tool can produce.
+
+And the reply is prose, which nothing validates — so it is where an `open` at
+gate 3 quietly becomes "likely exploitable". The verdict in the reply is the
+verdict in `report.json`, in the same words. Rules in
+[`output-discipline.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/output-discipline.md).
 
 ## What keeps it honest
 

@@ -33,5 +33,14 @@ Hard rules for this run:
 If the programme page cannot be read, stop and ask for it rather than guessing
 scope.
 
-Finish by reporting, in plain words: what was hunted, findings by severity,
-which are submittable, and the full local path to `report.html`.
+Finish by reporting, in plain words and under about twenty lines: what was
+hunted, findings by severity, each submittable one on a single line, any
+critical or high that is not submittable with the reason, coverage as one
+number with its verdict split, and the full local path to `report.html`.
+
+**The 142-row coverage table stays in `REPORT.md` and never goes in the
+reply** — nor do attack steps, fixes, test source or submission text. Give the
+path. Short is not quiet: an incomplete sweep, verdicts carried from an earlier
+hunt, how many passes ran, a target that did not build clean, or anything that
+could not be read each keeps its line. Full rules in
+`${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/output-discipline.md`.

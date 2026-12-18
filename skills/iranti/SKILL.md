@@ -109,9 +109,20 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 
 ## Step 7: hand back
 
-Report in plain words: what was hunted, how many findings by severity, which are
-submittable and roughly what the programme pays for each, the full local path of
-`report.html`, and what to do next. Never claim a payout; programmes decide.
+Read `references/output-discipline.md`. In plain words, under about twenty
+lines: what was hunted, how many findings by severity, each submittable one in a
+single line, any critical or high that is **not** submittable with the reason,
+coverage as one number with its verdict split, the full local path of
+`report.html`, and one next action.
+
+**The 142-row coverage table never goes in the reply** — it is a number here and
+a table in the file. Nor do attack steps, fixes, test source or submission text:
+give the path. Never claim or estimate a payout; programmes decide.
+
+Brevity never deletes a caveat. An incomplete sweep, verdicts carried from an
+earlier hunt, how many passes ran, a target that did not build clean, anything
+that could not be read — each gets its line even when nothing else does. And the
+verdict in the reply is the verdict in `report.json`, in the same words.
 
 ## Never
 

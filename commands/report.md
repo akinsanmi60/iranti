@@ -36,6 +36,16 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
 
 Then open it locally: `start "" "<workspace>\report.html"`.
 
+Hand it back under about twenty lines, following
+`${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/output-discipline.md`:
+counts by severity, each submittable finding on one line, any critical or high
+that is not submittable with the reason, coverage as a single number with its
+verdict split, the caveats, the full path, one next action. **The 142-row table
+goes in `REPORT.md`, never in the reply** — and neither do attack steps, fixes,
+test source or submission text. Give paths instead. Short is not quiet, though:
+an incomplete sweep, carried verdicts, how many passes ran, or anything that
+could not be read each keep their line.
+
 **Never publish the report** — not as an artifact, not to any host. It is read
 from disk. Never put secrets, emails or personal details in it. The ledger is
 the same: it names undisclosed bugs by location, so it stays at the hunts root,

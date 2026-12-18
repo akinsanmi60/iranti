@@ -8,9 +8,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes over
 up to three blind passes, a ledger carries what an earlier hunt settled into
-the next one, four gates say how close an open lead is, and a sourced
-submission gate separates a found bug from a payable one. The website, the
-slash commands, and a weekly check that every cited source still resolves.
+the next one, four gates say how close an open lead is, a sourced submission
+gate separates a found bug from a payable one, and the hand-back is an index
+to the report rather than a copy of it. The website, the slash commands, and a
+weekly check that every cited source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -24,6 +25,32 @@ slash commands, and a weekly check that every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **Output discipline: the coverage table goes in the file, not the reply.** A
+  finished hunt holds 142 precedent rows, every ruled-out citation, every open
+  lead and every finding, and until now nothing said which of it belonged in
+  the hand-back. The pull to paste the whole table is not laziness but the
+  opposite — a run that spent hours tiling 142 precedents wants to show the
+  142 rows, because the table is the work. It is also the one shape that hides
+  a finding: the reader scrolls, the two lines that mattered go past, and a
+  hunt that found a critical bug lands as a status report. The reply is now an
+  index to the artefacts and not a copy of them — under about twenty lines,
+  counts by severity, each submittable finding on one line, any critical or
+  high that is **not** submittable with the reason, coverage as a single
+  number with its verdict split, the full path, one next action. Attack steps,
+  fixes, test source and submission text are paths, never pastes. Shortness is
+  not the whole rule and on its own would be the worse failure, so brevity
+  never deletes a caveat: an incomplete sweep, verdicts carried from an
+  earlier hunt, how many passes ran, a target that did not build clean, a
+  programme page that could not be read — each keeps its line even when
+  nothing else does, because each changes what the reader does next, and an
+  incomplete sweep reported as a complete one is the worst output this tool
+  can produce. The reply is also the one place nothing validates, being prose,
+  so the verdict in it is the verdict in `report.json` in the same words: an
+  `open` at gate 3 never becomes "likely exploitable" on the way out, and no
+  payout is ever stated or estimated. A hunt that found nothing gets the same
+  shape at half the length and is never padded with near-misses. Rules in
+  `skills/iranti/references/output-discipline.md`, wired into step 7, both
+  slash commands and `validate.py`.
 - **Three passes, organised differently, run blind.** The precedent sweep asks
   one question — which known bug shapes does this code have — and its blind
   spot is everything nobody has published yet. Asking the same 142 questions
