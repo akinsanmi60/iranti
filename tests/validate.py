@@ -233,6 +233,7 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
                   ("not-a-finding.md", "step 5"),
                   ("proof-gates.md", "steps 3 and 4"),
                   ("multi-pass.md", "step 3"),
+                  ("fuzzing.md", "steps 3 to 6"),
                   ("output-discipline.md", "step 7")):
     path = REFS / ref
     check(f"references/{ref} exists ({step})", path.exists())
@@ -245,7 +246,7 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
 if skill_md.exists():
     skill_text = skill_md.read_text(encoding="utf-8")
     for ref in ("sweep.md", "ledger.md", "not-a-finding.md", "proof-gates.md",
-                "multi-pass.md", "output-discipline.md"):
+                "multi-pass.md", "fuzzing.md", "output-discipline.md"):
         check(
             f"SKILL.md points at references/{ref}",
             ref in skill_text,
@@ -261,6 +262,74 @@ for chain in CHAINS:
     if path.exists():
         body = path.read_text(encoding="utf-8")
         check(f"chains/{chain}.md is non-trivial", len(body.splitlines()) > 40)
+
+# -------------------------------------------------------------- fuzz suite
+section("Standing fuzz suite")
+
+# The catalogue exists twice on purpose: as a table in fuzzing.md for a person
+# to read, and as data in fuzz_suite.py for the scaffold to emit. Nothing but
+# this keeps them in step, and a shape documented but not emitted — or emitted
+# but not explained — is the kind of drift that reads as coverage.
+fuzz_tool = ROOT / "tools" / "fuzz_suite.py"
+fuzz_ref = REFS / "fuzzing.md"
+check("tools/fuzz_suite.py exists", fuzz_tool.exists())
+
+if fuzz_tool.exists() and fuzz_ref.exists():
+    tool_src = fuzz_tool.read_text(encoding="utf-8")
+    fuzz_doc = fuzz_ref.read_text(encoding="utf-8")
+
+    tool_ids = re.findall(r'"id": "(F-\d+)"', tool_src)
+    check("the catalogue has shapes", bool(tool_ids))
+    check(
+        "catalogue ids run F-01 upward with no gaps",
+        tool_ids == ["F-%02d" % n for n in range(1, len(tool_ids) + 1)],
+        f"got {tool_ids}",
+    )
+    missing_in_doc = [i for i in tool_ids if f"`{i}`" not in fuzz_doc]
+    check("every emitted shape is documented in fuzzing.md", not missing_in_doc,
+          f"undocumented: {missing_in_doc}")
+    doc_ids = re.findall(r"^\| `(F-\d+)`", fuzz_doc, re.M)
+    check("fuzzing.md documents no shape the tool cannot emit",
+          not [i for i in doc_ids if i not in tool_ids],
+          f"in the doc only: {[i for i in doc_ids if i not in tool_ids]}")
+    check("the doc's table and the tool's catalogue are the same length",
+          len(doc_ids) == len(tool_ids), f"{len(doc_ids)} vs {len(tool_ids)}")
+
+    # The three rules are the reason the tool exists. A rule dropped from the
+    # reference is a rule nobody reads before running a campaign.
+    for rule in ("counterexample is a lead, not a finding",
+                 "is not a `ruled out`",
+                 "cannot fail proves nothing"):
+        check(f"fuzzing.md states: {rule}", rule in fuzz_doc)
+
+    # An unwritten property must fail. This is what makes a decorative suite
+    # impossible rather than merely discouraged.
+    check("the scaffold's property bodies assert false until written",
+          "assert(false); // unwritten" in tool_src)
+    check("the vacuity guard is afterInvariant, not an invariant",
+          "function afterInvariant()" in tool_src
+          and "invariant_callsLanded" not in tool_src)
+    check("the emitted handler bounds inputs rather than assuming them",
+          "vm.assume(" not in tool_src)
+
+    # It reads a clone and writes a scaffold. It has no business on a network.
+    urls = [u for u in re.findall(r"https?://[^\s\"')]+", tool_src)]
+    check("fuzz_suite.py reaches no network at all", not urls, f"found {urls}")
+
+    if skill_md.exists():
+        skill_body = skill_md.read_text(encoding="utf-8")
+        check("SKILL.md starts the suite in step 3",
+              "fuzz_suite.py scaffold" in skill_body)
+        check("SKILL.md gates the campaign in step 5",
+              "fuzz_suite.py check" in skill_body)
+        check("SKILL.md says a counterexample is a lead, not a finding",
+              "lead, not a finding" in skill_body)
+
+    fuzz_tests = ROOT / "tests" / "test_fuzz_suite.py"
+    check("tests/test_fuzz_suite.py exists", fuzz_tests.exists())
+    if fuzz_tests.exists():
+        check("the fuzz tests are non-trivial",
+              len(fuzz_tests.read_text(encoding="utf-8").splitlines()) > 100)
 
 # ------------------------------------------------------------- report page
 section("Report template")
@@ -319,6 +388,26 @@ for md in list(SKILL.rglob("*.md")) + [p for p in root_md if p.exists()] + docs_
         if not (md.parent / target).exists():
             broken.append(f"{md.relative_to(ROOT)} -> {target}")
 check("no broken relative links", not broken, "; ".join(broken[:5]))
+
+# A precedent id cited in the method's own prose is a link too, and a wrong one
+# sends the reader to an unrelated incident while reading as a citation. Caught
+# by hand once — `P-33` written for the force-feed case, which is `P-37` — so
+# it is checked here instead.
+cited = {}
+prose = [REFS / f for f in
+         ("fuzzing.md", "sweep.md", "multi-pass.md", "proof-gates.md",
+          "not-a-finding.md", "ledger.md", "output-discipline.md",
+          "attack-classes.md", "rules-of-engagement.md")]
+prose += [SKILL / "SKILL.md", ROOT / "docs" / "architecture.md"]
+for md in [p for p in prose if p.exists()]:
+    for pid in re.findall(r"\b([WUPD]-\d{2})\b", md.read_text(encoding="utf-8")):
+        cited.setdefault(pid, []).append(md.name)
+unresolved = sorted(p for p in cited if p not in every_id)
+check(
+    f"every precedent id cited in the method's prose exists ({len(cited)} cited)",
+    not unresolved,
+    f"no such id: {[(p, cited[p]) for p in unresolved]}",
+)
 
 
 # ---------------------------------------------------------------- docs

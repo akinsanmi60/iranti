@@ -48,8 +48,10 @@ These are deliberate boundaries, not gaps:
   their keys, whether an admin wallet is a hardware wallet, whether a deployer
   key leaked. Iranti reasons about what an admin key *can do on-chain*, which is
   a code question; it cannot assess how it is held.
-- **Formal verification.** Iranti writes exploit tests and fuzzes. It does not
-  prove the absence of a bug, and should never be read as doing so.
+- **Formal verification.** Iranti writes exploit tests and runs a standing fuzz
+  suite. Neither proves the absence of a bug, and neither should ever be read as
+  doing so — a property that survived a campaign is recorded as a campaign that
+  did not break it, never as a precedent ruled out.
 - **Economic and MEV modelling** — oracle manipulation profitability, incentive
   design, liquidation cascades, validator-level ordering attacks. Entry points
   and approval paths are covered; market simulation is not.

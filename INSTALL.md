@@ -113,6 +113,13 @@ dependencies of its own. What it needs is whatever the **target's** chain needs:
 
 The test suites in `tests/` need Python 3 and nothing else.
 
+**No fuzzer is installed either.** The standing fuzz suite (step 3) runs on
+Foundry's own invariant testing, which is part of that toolchain. Echidna and
+Medusa are third-party installs, so Iranti never adds them — it emits their
+config only for a target that already pins one, and writes the properties in the
+assertion dialect all three runners read. See
+[`fuzzing.md`](skills/iranti/references/fuzzing.md).
+
 ## Staying current
 
 ```bash
@@ -150,6 +157,7 @@ What it does and does not do:
 python tests/validate.py           # structural checks: ids, manifests, links
 python tests/test_ledger.py        # the ledger's carry-forward rules
 python tests/test_version.py       # the self-update check, network stubbed
+python tests/test_fuzz_suite.py    # that the fuzz tool refuses a decoration
 python tests/verify_citations.py   # resolves every cited source
 ```
 

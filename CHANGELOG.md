@@ -7,7 +7,8 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes over
-up to three blind passes, a ledger carries what an earlier hunt settled into
+up to three blind passes, a standing fuzz suite searches for the sequence no
+pass thought to ask about, a ledger carries what an earlier hunt settled into
 the next one, four gates say how close an open lead is, a sourced submission
 gate separates a found bug from a payable one, and the hand-back is an index
 to the report rather than a copy of it. A copy that has fallen behind now says
@@ -26,6 +27,64 @@ source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **A standing fuzz suite, and a tool that refuses a decorative one.** Every
+  pass in the method is question-shaped: the precedent sweep asks which known
+  shapes this code has, pass 2 asks what each door does with a hostile caller,
+  pass 3 asks how each asset could be taken. All three work by someone writing
+  a question down and going to look, and what none of them reach is the bug
+  that is not a shape with a name — eleven legal calls in an order nobody
+  wrote, leaving state that is not legal. There is nothing on any one line to
+  find, so reading does not find it. A fuzzer asks nothing and searches
+  instead. It is the one angle here that spends wall-clock rather than context,
+  which fixes where it sits: `skills/iranti/references/fuzzing.md` is read and
+  `tools/fuzz_suite.py scaffold` runs at the end of step 3, so the campaign
+  runs while step 4 writes exploit tests, and it is collected in step 5. A
+  campaign started at write-up time is a campaign that does not finish. It is
+  deliberately not a fourth pass, because what it returns obeys different
+  rules, and both of them are the opposite of what the output tempts you to
+  write. **A counterexample is a lead, not a finding**: it hands over gate 1
+  for free, usually gate 2, often gate 3 — and nothing at gate 4, nothing about
+  scope, and it arranged that state with whatever powers the handler granted,
+  so a handler that mints the attacker a million tokens has proved a bug
+  reachable by someone holding a million tokens, which may be nobody. The
+  sequence is re-written by hand as one linear test before anything is
+  confirmed; forty fuzzed calls are usually three that matter. **A property
+  that held is not a `ruled out`**: that verdict has always meant a specific
+  line that stops the attack, and ten million clean calls is not one, so a
+  green campaign is recorded as a campaign — seed, depth, runs, duration — and
+  never as a verdict row. The third rule is the one that makes the other two
+  worth anything, because it is the failure that actually happens: **a suite
+  that cannot fail proves nothing.** A suite compiles, runs six hours, reports
+  green, and could never have reported anything else — every handler call
+  reverting on a missing approval, a property true by construction, the fuzzer
+  pointed at a mock rather than the contract under attack. Green then looks
+  exactly like working, and it reaches the report as coverage. Two mechanisms
+  stand against that and the scaffold builds in both. Every emitted property
+  body asserts false until a person writes it, so there is no state in which an
+  unfinished suite is green. And each property is proved alive by calibration —
+  one mutation to a local copy of the target that the property must catch,
+  recorded with `fuzz_suite.py calibrate`, including when it *fails* to catch
+  it, which is the alarm rather than something to leave out. `fuzz_suite.py
+  check` is then the gate, and unlike the version check it is **meant to
+  fail**: it exits non-zero on an uncalibrated property, a property its
+  mutation did not break, a campaign where no call landed or over half the
+  calls reverted, a broken property with no gate, and an unknown shape id. The
+  suite itself is eight property shapes drawn from what the four libraries keep
+  breaking — conservation, monotonicity, authority, limits, solvency, upgrade
+  and init, pair accounting, liveness — emitted as a handler with a bounded
+  actor set that uses `bound()` rather than `vm.assume`, ghosts declared in one
+  place so no property reads a copy nothing updates, and a vacuity guard in
+  `afterInvariant()` rather than as an invariant, where a single reverting
+  first call would fail it. Echidna and Medusa are third-party installs and are
+  never added; the properties are written in the assertion dialect all three
+  runners read, and a target that already pins one gets its config emitted too.
+  The campaign lives in `fuzz.json` beside `report.json` and gets no panel on
+  the report page, deliberately: a counterexample lead shows up in the open
+  panel like any other lead, while a campaign that held is not a finding and on
+  a findings page would be the one thing that looks like progress while being
+  an absence of evidence. 96 checks in `tests/test_fuzz_suite.py`, each
+  injecting one specific decoration, plus 21 in `validate.py` that keep the
+  catalogue in the doc and the catalogue in the tool from drifting apart.
 - **`VERSION`, and a self-update check that cannot break a hunt.** A
   copy-installed skill has no updater: it sits at whatever version it was on
   the day it was cloned, and nothing in a hunt mentions a version, so there is

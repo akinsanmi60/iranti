@@ -28,7 +28,15 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
    `"submittable": false` and the reason in its note — including anything whose
    only attacker is a malicious admin, which every published policy treats as
    the trust model rather than a bug.
-5. Record the run: `python tools/ledger.py add <workspace>/report.json`. Give
+5. If a standing fuzz suite ran, paste the section
+   `python tools/fuzz_suite.py check <workspace>/fuzz.json` prints into
+   `REPORT.md`, so the campaign's counts in the report are the counts in
+   `fuzz.json`. The campaign stays in `REPORT.md` and `fuzz.json` and gets no
+   panel on the page: a counterexample lead belongs in the open panel like any
+   other lead, and a campaign that held is not a finding. A property that held
+   is never written as a `ruled out`. See
+   `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/fuzzing.md`.
+6. Record the run: `python tools/ledger.py add <workspace>/report.json`. Give
    every precedent row an `evidence` field (`file:line`) — that is what lets a
    later hunt on this target carry the verdict instead of re-deriving it, and a
    row without one never carries. See

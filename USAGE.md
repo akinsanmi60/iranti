@@ -145,6 +145,41 @@ two to three times one, so the report records how many ran. Stopping rule and
 the reason there is no confidence score in
 [`multi-pass.md`](skills/iranti/references/multi-pass.md).
 
+#### The standing fuzz suite starts here
+
+Every pass above is question-shaped — someone writes a question down and goes
+to look. The bug that is eleven legal calls in an order nobody wrote has nothing
+on any one line to find, so reading never finds it. A fuzzer asks nothing and
+searches instead.
+
+It costs wall-clock rather than context, which is why it is scaffolded at the
+end of step 3 and read in step 5:
+
+```bash
+python tools/fuzz_suite.py scaffold --clone <clone> --workspace <workspace>
+```
+
+That writes the properties, the handler and the Foundry entry into the clone's
+`iranti/` test tree, lists any fuzzer the target already pins, and lists the
+properties the project already fuzzes — read those first, because the gap
+between them and the catalogue is where its own team was not looking.
+
+Then write the properties. **Every emitted body asserts false until you do**, so
+an unfinished suite is red rather than quietly green. Two rules decide what the
+result may claim, and both are the opposite of what the output tempts you to
+write:
+
+- **A counterexample is a lead, not a finding.** It hands you an actor and a
+  sequence for free, nothing at gate 4, and it arranged the state with whatever
+  powers your handler granted. Re-write it by hand as one linear test — forty
+  fuzzed calls are usually three that matter — and only that test confirms
+  anything.
+- **A property that held is not a `ruled out`.** That verdict is a claim about a
+  specific line. Ten million clean calls is not one.
+
+Eight property shapes, the handler rules, and why Echidna is never installed:
+[`fuzzing.md`](skills/iranti/references/fuzzing.md).
+
 ### Step 4 — exploit
 
 One test per hypothesis, in an `iranti/` directory inside the clone's test tree,
@@ -153,7 +188,9 @@ named `test_<Severity>_<ShortName>`.
 The bar: **the test shows the attack succeeding on the current code and asserts
 the damage** — balance stolen, funds locked, invariant broken — and logs the
 amounts. Fuzz where the input space is large (`--fuzz-runs 10000`+, or
-`proptest` on Solana), with invariant handlers acting as the attacker.
+`proptest` on Solana), with invariant handlers acting as the attacker. That is
+fuzzing one hypothesis you already have, and it is not the standing suite, which
+searches for one nobody wrote.
 
 A test that only shows "this looks odd" is not a finding.
 
@@ -201,6 +238,21 @@ it stopped.
   in the trace, would an honest admin following the documented procedure still
   produce it; and is it off the not-a-finding list, or does it hit a flip you
   can name?
+- **Collect the fuzz campaign.** Prove each property alive with a mutation it
+  must catch, record it, then gate the campaign:
+
+  ```bash
+  python tools/fuzz_suite.py calibrate <workspace>/fuzz.json \
+    --property property_conservation --mutation "deleted the debit in _withdraw()" --failed
+  python tools/fuzz_suite.py check <workspace>/fuzz.json
+  ```
+
+  A property no mutation can break is decorative, and a suite of those reports
+  green forever. `check` refuses an uncalibrated property, a campaign where no
+  call landed or most calls reverted, and a broken property with no gate — this
+  tool is **meant** to fail, unlike the version check in step 1. On success it
+  prints the section to paste into `REPORT.md`, so the counts in the report are
+  the counts in the record.
 
 #### "A malicious admin can do X" is not a finding
 
