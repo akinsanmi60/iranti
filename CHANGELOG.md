@@ -6,8 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Relicensed to Apache-2.0. The website, the slash commands, and a weekly check
-that every cited source still resolves.
+Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes. The
+website, the slash commands, and a weekly check that every cited source still
+resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -21,6 +22,19 @@ that every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **The precedent sweep runs in parallel.** Step 3 used to put all 142 questions
+  to the target in one context holding four libraries, the whole target and a
+  growing pile of verdicts; accuracy fell off before the last library. It now
+  fans out into one lane per library (`W`, `U`, `P`, `D`) plus one for the attack
+  classes, each reading a recon pack that step 2 writes once as `sweep/brief.md`.
+  The lane that cannot start sub-agents runs the same lanes serially instead.
+  Three constraints keep the split honest: no lane may return **confirmed**
+  (that takes a passing exploit test, which lanes do not write), a lane that
+  cannot cite `file:line` returns `open` rather than `ruled out`, and the lead
+  re-reads the cited line for every `ruled out` on a money, authorisation or
+  signature path before merging. Lanes overlap deliberately, so the merge groups
+  leads by (file, function, root cause) and one test can confirm several
+  precedents at once. Protocol in `skills/iranti/references/sweep.md`.
 - **`web/` — the website.** Next.js 16 and Fumadocs, one site for the landing
   page, the precedent catalogue, the changelog and the docs. Built to deploy
   from the `web` root directory; not yet deployed. Nothing on it is written twice:
