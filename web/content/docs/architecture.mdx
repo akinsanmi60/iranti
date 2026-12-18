@@ -9,7 +9,7 @@ How Iranti is put together, and why.
 ## The shape
 
 Iranti is one skill, four reference libraries, four chain files, five slash
-commands and two test suites. There is no runtime, no scanner and no service.
+commands and five test suites. There is no runtime, no scanner and no service.
 The whole thing is text an agent reads, plus the checks that keep that text
 honest.
 
@@ -24,6 +24,8 @@ skills/iranti/
     not-a-finding.md           step 5: the submission gate and the admin rule
     proof-gates.md             steps 3 and 4: the four gates an open lead climbs
     multi-pass.md              step 3: three passes, three organising principles
+    fuzzing.md                 steps 3-6: the standing suite, and what it may claim
+    output-discipline.md       step 7: what the reply says, and what it never pastes
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -31,9 +33,12 @@ skills/iranti/
     chains/{evm,tron,solana,ton}.md    chain semantics + a mapping table
   report/template.html         step 6: the local report page
 commands/                      /iranti:{hunt,scope,recon,sweep,report}
-tests/                         validate.py, verify_citations.py, test_ledger.py
+tests/                         validate.py, verify_citations.py, test_ledger.py,
+                               test_version.py, test_fuzz_suite.py
 tools/build_catalog.py         regenerates the three catalogue pages below
 tools/ledger.py                the cross-run ledger: add, prior, stats
+tools/check_version.py         step 1: is this copy of Iranti stale?
+tools/fuzz_suite.py            steps 3-5: scaffold, calibrate, refuse a decoration
 tools/render_report.py         report.json + template.html -> report.html
 docs/precedents.md             all 142 with their sources, browsable
 docs/checks.md                 every Target check — what the sweep actually asks
@@ -47,10 +52,10 @@ docs/index.html                the same data, searchable, self-contained
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
 | 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt; check this copy of Iranti is current | `ledger.md`, `tools/check_version.py` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
-| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library, over one to three blind passes | `attack-classes.md`, `sweep.md`, `multi-pass.md`, `proof-gates.md`, all four `precedents-*.md`, the chain mapping table |
+| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library, over one to three blind passes. The standing fuzz suite is scaffolded and started here, because it costs wall-clock | `attack-classes.md`, `sweep.md`, `multi-pass.md`, `proof-gates.md`, `fuzzing.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
-| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate | the engagement card from step 0, `not-a-finding.md` |
-| 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
+| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate; collect and calibrate the fuzz campaign | the engagement card from step 0, `not-a-finding.md`, `fuzzing.md`, `tools/fuzz_suite.py` |
+| 6 Report | `REPORT.md`, `report.json`, `report.html`, `fuzz.json`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
 | 7 Hand back | Plain-words summary under ~20 lines: counts, the submittable findings one line each, coverage as a number, the caveats, the full local path, one next action | `output-discipline.md` |
 
 The ordering is the design. Scope precedes code because an out-of-scope finding
@@ -202,6 +207,71 @@ clear, and the corroboration count is how many blind passes reached it. Neither
 can be written without doing something. Full text in
 [`multi-pass.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/multi-pass.md).
 
+## The standing fuzz suite
+
+All three passes are question-shaped: someone writes a question down and then
+goes to look. What that cannot reach is the bug that is not a shape with a name
+— eleven legal calls in an order nobody wrote, leaving state that is not legal.
+There is nothing on any one line to find, so reading does not find it.
+
+A fuzzer asks nothing and searches instead. It is the one angle here that
+spends wall-clock rather than context, which fixes where it sits: scaffolded and
+started at the end of step 3, read in step 5. Started at write-up time it is a
+campaign that does not finish.
+
+It is deliberately **not** a fourth pass, because what it returns obeys
+different rules:
+
+| | A pass returns | The suite returns |
+|---|---|---|
+| Object | a lead against a precedent or an entry point | a call sequence |
+| Strongest verdict | `open` with a gate | `open` with a gate |
+| On finding nothing | `ruled out`, citing a line | a campaign, citing nothing |
+
+The third row is the whole point. **A property that held is not a `ruled out`.**
+Ten million calls without a counterexample is not a line that stops the attack,
+and `ruled out` has always meant a specific line that does. A green campaign is
+recorded as a campaign — seed, depth, runs, duration — and never as a verdict
+row.
+
+**A counterexample is a lead, not a finding.** It hands over gate 1 for free,
+usually gate 2, often gate 3 — and nothing at gate 4, and nothing about scope.
+It also arranged the state with whatever powers the handler granted, so a
+handler that mints the attacker a million tokens has proved a bug reachable by
+someone holding a million tokens, which may be nobody. The sequence is re-written
+by hand as a single linear test before anything is confirmed; forty fuzzed calls
+are usually three that matter.
+
+### A suite that cannot fail proves nothing
+
+This is the failure that actually happens: a suite compiles, runs six hours,
+reports green, and could never have reported anything else — every handler call
+reverting on a missing approval, a property true by construction, the fuzzer
+pointed at a mock. Green then looks exactly like working, and it reaches the
+report as coverage. Two mechanisms stand against it, and the scaffold builds in
+both:
+
+- **An unwritten property fails.** Every emitted body asserts false until a
+  person writes it. There is no state in which an unfinished suite is green.
+- **Calibration.** Each property is proved alive by a mutation it must catch —
+  delete a debit, drop a cap check, remove a nonce bump. A property no mutation
+  can break is decorative. The result is recorded, and
+  `tools/fuzz_suite.py check` refuses a campaign whose properties were never put
+  to that test, along with one where no call landed, where over half reverted,
+  or where a broken property carries no gate. Unlike the version check, **that
+  tool is meant to fail.**
+
+Calibration is the fuzzing counterpart of the sweep's citation audit: the claim
+is not trusted until the thing that is supposed to notice has been seen to
+notice.
+
+The suite is *standing* because it outlives the hunt. Re-run at the next
+commit, a property that held at A and breaks at B is the best lead this method
+produces — dated, with a small diff behind it, found without anyone asking a
+question. Catalogue of eight property shapes, the handler rules, campaign
+sizing, and the non-EVM translations in
+[`fuzzing.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/fuzzing.md).
+
 ## The ledger
 
 A second hunt on the same target re-derives 142 verdicts the first one settled,
@@ -296,8 +366,16 @@ hunt workspace/
   REPORT.md            human-readable
   report.json          the record; shape documented in report/template.html
   report.html          template.html with report.json inlined
+  fuzz.json            the standing suite's campaign, if one ran
   submissions/<ID>.md  one per submittable finding, programme format
 ```
+
+`fuzz.json` is beside `report.json` rather than inside it, and the report page
+shows no fuzz panel at all. That is deliberate: a counterexample lead appears in
+the open panel like any other lead, because that is what it is, while a campaign
+that held is not a finding and on a findings page would be the one thing that
+looks like progress while being an absence of evidence. It belongs where a
+reader is reading the record.
 
 `report.html` is `report/template.html` with **only** the JSON inside
 `<script type="application/json" id="report-data">` replaced, every `<` written
@@ -378,6 +456,8 @@ applies: the reader came for the hunt's output, not the tool's.
 | `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
 | `tests/test_ledger.py` | every push, CI | the carry-forward rules: what expires, what is re-asked, that a damaged ledger is refused rather than guessed at, that a tab in a note cannot break the format |
 | `tests/test_version.py` | every push, CI | that the self-update check cannot break a hunt: no network, a dead host, a raising fetch, a corrupt cache and an unparseable `VERSION` all exit 0; the URL is this repo and no argument redirects it; the network is stubbed, never called |
+| `tests/test_fuzz_suite.py` | every push, CI | the inverse property: that the fuzz tool **refuses** a decorative campaign. One injected decoration per case — uncalibrated, a property its mutation did not break, nothing landed, most calls reverted, a counterexample with no gate — each asserted to be named and to exit non-zero. Also reads the emitted Solidity: unwritten bodies assert false, the ghosts are declared once, the vacuity guard is not an invariant |
+| `tools/fuzz_suite.py check` | by hand, in step 5 | the campaign in `fuzz.json` before it reaches the report as coverage |
 | `tools/render_report.py --check` | inside `validate.py`, CI | `examples/report.html` is still `examples/report.json` rendered through the current template |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
 | `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
@@ -402,6 +482,20 @@ confident number, and it is checkable — see
 
 **Reports stay local.** Not a default, a rule. There is no publish path in the
 method at all.
+
+**A tool that is meant to fail, beside one that never may.**
+`tools/check_version.py` exits 0 through every failure it can have, because a
+version check that stops a hunt is worse than an old copy.
+`tools/fuzz_suite.py check` is the opposite and exits non-zero on anything that
+would let a campaign be reported as coverage it is not. The two sit next to each
+other in `tools/` and the difference is stated in both docstrings, because the
+wrong one of those behaviours in the other tool is a silent failure either way.
+
+**The fuzz catalogue exists twice, on purpose.** Eight property shapes as a
+table in `fuzzing.md` for a person to read, and as data in `fuzz_suite.py` for
+the scaffold to emit. `validate.py` checks the two tile the same ids in both
+directions — a shape documented but never emitted is a promise, and one emitted
+but never explained is a property nobody knows how to calibrate.
 
 **You submit.** The method writes the submission and stops. Platforms ban
 accounts for unreviewed AI output, and the person who carries that risk should

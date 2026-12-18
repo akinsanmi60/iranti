@@ -95,6 +95,11 @@ next. Each of these goes in the reply, short, even when nothing else does:
 - **Something could not be read** — the programme page, the known-issues list,
   a previous audit. Name it; scope was then assumed, not known.
 - **A finding depends on forked live state**, and the block it was pinned to.
+- **A fuzz campaign is still running, or was never calibrated.** A suite nobody
+  proved alive is not coverage, and one still running has not reported yet.
+  Either way the hunt is not finished, and the reply is the only place that can
+  say so — `fuzz.json` will just look like a record. One line: how long it has
+  run and what is outstanding.
 - **Nothing was proven.** See below.
 
 ## Never round up in the reply

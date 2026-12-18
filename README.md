@@ -65,7 +65,7 @@ You can check the first claim without installing anything:
 |---|---|
 | **Off-chain infrastructure** | The project's web app, API, RPC, CI/CD, DNS, cloud, admin panels. Different surface, different tool |
 | **Key management and opsec** | How signers hold keys, whether a deployer key leaked. Iranti reasons about what an admin key *can do on-chain* — a code question — not how it is stored |
-| **Formal verification** | It writes exploit tests and fuzzes. It does not prove a bug absent, and must never be read as doing so |
+| **Formal verification** | It writes exploit tests and runs a standing fuzz suite. Neither proves a bug absent: a property that held is recorded as a campaign that did not break it, never as a `ruled out` |
 | **Economic and MEV modelling** | Oracle profitability, incentive design, liquidation cascades, validator ordering. Entry points and approval paths are covered; market simulation is not |
 | **Automated scanning** | No automated analysis at all. It is a method and a reference library that makes an agent hunt systematically. It does not run itself |
 | **Submission and triage** | No account automation, no platform APIs, no duplicate farming. You hold the account, you submit |
@@ -149,6 +149,7 @@ EVM-only without translating it first.
 | `references/not-a-finding.md` | The submission gate — what Immunefi, Sherlock and Code4rena refuse, and the admin rule |
 | `references/proof-gates.md` | The four gates — attack, reachability, trigger, impact — and which one an open lead is stuck at |
 | `references/multi-pass.md` | Three blind passes — precedents, entry points, assets — and what corroboration between them means |
+| `references/fuzzing.md` | The standing fuzz suite — eight property shapes, why a green campaign is not a `ruled out`, and how a suite is proved able to fail |
 | `references/output-discipline.md` | What goes in the reply and what stays in the file — and the caveats brevity never deletes |
 | `references/rules-of-engagement.md` | Legal rules, payout rules, and a scam filter for sourcing targets |
 | `references/precedents-wallets.md` | **W-01..W-35** passkeys, WebAuthn, P-256, RSA verifiers, signature classics |
@@ -164,8 +165,10 @@ EVM-only without translating it first.
 | `VERSION` | The one place this copy's version is written; `plugin.json` and the CHANGELOG are checked against it |
 | `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
 | `tools/check_version.py` | Says when this copy is behind the latest release. Asks about this repo only, sends nothing about the target, never fails a hunt |
-| `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue, version |
+| `tools/fuzz_suite.py` | Scaffolds the standing fuzz suite, records what proved each property alive, and refuses a campaign that could not have found anything |
+| `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue, version, the fuzz catalogue |
 | `tests/test_version.py` | That the self-update check cannot break a hunt — network stubbed |
+| `tests/test_fuzz_suite.py` | That the fuzz tool refuses a decorative campaign — one injected decoration per case |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
 
 ## Rules it will not break

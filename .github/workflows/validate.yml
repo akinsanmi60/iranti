@@ -39,6 +39,15 @@ jobs:
       - name: Version check cannot break a hunt
         run: python tests/test_version.py
 
+      # The opposite property to the one above. This tool exists to refuse a
+      # fuzz suite that could not have found anything, so most of its tests
+      # hand it a campaign that is decorative in one specific way and assert
+      # it says so. A check that passes everything is the same bug as a fuzz
+      # suite that passes everything. No fuzzer runs here: the tests read the
+      # emitted Solidity rather than compiling it.
+      - name: Fuzz suite refuses a decorative campaign
+        run: python tests/test_fuzz_suite.py
+
       - name: Catalogues are in sync with the libraries
         run: |
           python tools/build_catalog.py
