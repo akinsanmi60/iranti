@@ -88,12 +88,11 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-2.5 border-t border-ir-lt/14 pt-6 text-[13px] text-ir-lt/72">
           {/* Both halves of the licence a reader actually needs: it costs
-              nothing commercially, and the money you make with it is yours —
-              LICENSE puts it as "you keep everything you earn by doing so".
-              What it forbids (redistributing it, selling access to it) is one
-              link away rather than crammed in here. */}
+              nothing commercially, and the money you make with it is yours.
+              What Apache-2.0 asks back on redistribution (keep NOTICE, state
+              your changes) is one link away rather than crammed in here. */}
           <span>
-            Source-available. Free to use commercially; keep your bounties.
+            Apache-2.0. Free to use commercially; keep your bounties.
           </span>
           <span>
             © {new Date().getFullYear()} Iranti ·{' '}
