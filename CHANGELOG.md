@@ -6,9 +6,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes, and a
-ledger carries what an earlier hunt settled into the next one. The website, the
-slash commands, and a weekly check that every cited source still resolves.
+Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes, a
+ledger carries what an earlier hunt settled into the next one, and a sourced
+submission gate separates a found bug from a payable one. The website, the slash
+commands, and a weekly check that every cited source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -22,6 +23,30 @@ slash commands, and a weekly check that every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **A submission gate: what the platforms refuse, and the admin rule.** A found
+  bug and a payable bug are not the same thing, and the gap is published.
+  `skills/iranti/references/not-a-finding.md` collects what Immunefi, Sherlock
+  and Code4rena each say they will not pay for — gas and style, zero-address
+  checks, event values, dust and rounding, oracle data the code did not
+  manipulate, re-orgs, sequencer downtime, known issues and prior audit
+  findings, speculation about future code, findings that need a careless user —
+  with every claim quoted and sourced, read 2026-12-18. The largest category is
+  admin privilege: every published policy assumes assigned roles behave, so "a
+  malicious admin can steal everything" is the trust model written down rather
+  than a bug. It becomes a bug through a named amplifier — a non-admin can reach
+  the path, the role can be acquired, the admin exceeds the published trust
+  model, the admin is a contract a user can steer, the harm outlives the admin,
+  or an admin action amplifies something already user-reachable — and the test
+  is one question: if the admin key were an honest party following the
+  documented procedure, would this still happen? Two properties stop the list
+  becoming a suppression list: every row carries the exception that flips it,
+  and the list decides where an answer goes rather than whether the question is
+  asked. The sweep still puts all 142 checks to the target, and anything the
+  gate stops is still written into `REPORT.md` as not submittable with the
+  reason. Only `submissions/` is gated. The programme's own page overrides all
+  of it. `verify_citations.py` now checks these sources weekly, since Sherlock's
+  human-readable judging page is already a stub and the text had to be read from
+  their `llms-full.txt`.
 - **A cross-run ledger, so a re-hunt does not re-derive what the last one
   settled.** `tools/ledger.py` keeps an append-only TSV at the hunts root — one
   row per precedent per run, carrying the cited `file:line` — and decides what a

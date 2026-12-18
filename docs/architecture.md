@@ -17,6 +17,7 @@ skills/iranti/
     attack-classes.md          step 3: the taxonomy, one hypothesis per entry point
     sweep.md                   step 3: the parallel lanes, their schema and the merge
     ledger.md                  steps 1 and 6: what an earlier run still settles
+    not-a-finding.md           step 5: the submission gate and the admin rule
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -41,7 +42,7 @@ docs/index.html                the same data, searchable, self-contained
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
 | 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir | — |
-| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope | the engagement card from step 0 |
+| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate | the engagement card from step 0, `not-a-finding.md` |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
 | 7 Hand back | Plain-words summary, full local path, what to do next | — |
 
@@ -155,6 +156,45 @@ uncommitted and unpublished, and holds no PoC code or credentials — the same
 rule as the report. `tests/test_ledger.py` covers the carry-forward logic,
 because a bug there would not look like a bug: it would look like a clean sweep.
 Full protocol in [`ledger.md`](../skills/iranti/references/ledger.md).
+
+## The submission gate
+
+A found bug and a payable bug are not the same thing, and the gap between them
+is published. Immunefi, Sherlock and Code4rena each list what they refuse, and
+the three overlap heavily: gas and style, zero-address checks, event values,
+dust and rounding, oracle data the code did not manipulate, re-orgs, sequencer
+downtime, known issues and prior audit findings, speculation about future code,
+findings that need a careless user. `not-a-finding.md` is those rules with
+sources, read 2026-12-18.
+
+The largest single category is admin privilege. Code4rena: "All roles assigned
+by the system are expected to be trustworthy", and "Reckless admin mistakes are
+invalid." Sherlock: "Admin functions are generally assumed to be used correctly
+and not harm users/the protocol." So "a malicious admin can steal everything" is
+the trust model written down, not a bug — and reporting it is the most common
+way to waste a submission.
+
+It becomes a bug through a named amplifier: a non-admin can reach the path, the
+role can be acquired, the admin exceeds the published trust model, the admin is
+a contract a user can steer, the harm outlives the admin, or an admin action
+amplifies something already user-reachable. The test is one question — *if the
+admin key were an honest party following the documented procedure, would this
+still happen?*
+
+Two properties keep this from becoming a suppression list:
+
+- **Every row carries the exception that flips it.** A category with no stated
+  way back is a category an agent will over-apply.
+- **It decides where an answer goes, never whether the question is asked.** The
+  sweep still puts all 142 checks to the target, and a finding the gate stops is
+  still written into `REPORT.md` as not submittable, with the reason. Only
+  `submissions/` is gated. A wrongly kept finding costs a paragraph; a wrongly
+  dropped one costs the bug.
+
+The programme's own page overrides all of it — Immunefi says in as many words
+that its list is a default and "the actual list of out of scope impacts differ
+from program to program", and step 0 has already copied the real one into the
+engagement card.
 
 ## Chain model
 
