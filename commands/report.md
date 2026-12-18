@@ -15,9 +15,12 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
 2. `report.json` — the permanent record. Shape is documented in
    `${CLAUDE_PLUGIN_ROOT}/skills/iranti/report/template.html`, with
    `"example": false`.
-3. Copy that template to the workspace as `report.html` and replace **only** the
-   JSON inside `<script type="application/json" id="report-data">`, writing every
-   `<` as `&lt;` so code in a finding cannot close the script tag.
+3. Render the page: `python tools/render_report.py <workspace>/report.json`. It
+   copies the template and replaces **only** the JSON inside
+   `<script type="application/json" id="report-data">`, writing every `<` as
+   `&lt;` so code in a finding cannot close the script tag. Give each open lead
+   a `gate` (1 attack, 2 reachability, 3 trigger, 4 impact — the first it did
+   not pass) and the panel will show how close it is.
 4. `submissions/<ID>.md` for each finding that passed the submission gate in
    `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/not-a-finding.md`, in the
    programme's own format, with the full test file inline. One vulnerability per

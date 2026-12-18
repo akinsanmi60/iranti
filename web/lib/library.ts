@@ -77,7 +77,14 @@ export type ExampleHunt = {
      */
     proofNumbers: { cap: number; calls: number; perCall: number; unit: string };
   };
-  open: { id: string; title: string; missing: string; matches: string[] };
+  open: {
+    id: string;
+    title: string;
+    missing: string;
+    matches: string[];
+    gate: number;
+    gateName: string;
+  };
   ruledOut: { id: string; title: string; reason: string };
   findingCount: number;
   openCount: number;

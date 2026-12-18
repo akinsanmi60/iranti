@@ -7,9 +7,10 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes, a
-ledger carries what an earlier hunt settled into the next one, and a sourced
-submission gate separates a found bug from a payable one. The website, the slash
-commands, and a weekly check that every cited source still resolves.
+ledger carries what an earlier hunt settled into the next one, four gates say
+how close an open lead is, and a sourced submission gate separates a found bug
+from a payable one. The website, the slash commands, and a weekly check that
+every cited source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -23,6 +24,32 @@ commands, and a weekly check that every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **Four gates, so an open lead says how close it is.** `open` is the loosest
+  verdict in the method and it collected two things that are nothing alike: a
+  three-call attack that runs with the damage un-measured, and something that
+  looked odd on line 212. Both got written as "needs more work" and read
+  identically in the coverage table. Every open lead now records the first of
+  four gates it did not pass — **1 attack** (is there an actor and a sequence),
+  **2 reachability** (can that actor reach the code from outside with the
+  permissions they hold), **3 trigger** (can they arrange the state the bug
+  needs), **4 impact** (does it cause harm the severity table recognises, in
+  numbers). The gates are ordered cheapest first and a later one may never be
+  claimed over an unproven earlier one; a gate-1 failure is not `open` at all,
+  because `open` means unproven, not unformed. All four plus a passing test
+  that asserts the damage is `confirmed` — the test is not a fifth gate, it is
+  the evidence for gates 1, 3 and 4 at once. The digit earns its place three
+  times: the attack queue sorts by it inside a payout band, the report's open
+  panel shows it in place of a badge that said "Open" on every row, and the
+  ledger's re-ask resumes at that gate instead of starting over. Protocol in
+  `skills/iranti/references/proof-gates.md`, with a worked example showing one
+  line of code as five different things depending on where it stopped.
+- **`tools/render_report.py`, and `examples/report.html` un-drifted.** Step 6
+  described rendering the report page as a hand edit — copy the template,
+  replace only the JSON, escape every `<` — and as a hand edit it drifted: the
+  published example page was several fields behind its own `report.json`,
+  which made the one artefact people judge the output by the one least like
+  real output. It is a command now, and `validate.py` re-renders the example on
+  every run and fails on a diff.
 - **A submission gate: what the platforms refuse, and the admin rule.** A found
   bug and a payable bug are not the same thing, and the gap is published.
   `skills/iranti/references/not-a-finding.md` collects what Immunefi, Sherlock

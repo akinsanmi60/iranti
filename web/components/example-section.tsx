@@ -115,7 +115,7 @@ export function ExampleSection() {
             </span>
             <span className="text-[14px] leading-[1.6] text-ir-dim">
               <strong className="font-semibold text-ir-accent">
-                Missing proof:
+                Stuck at gate {open.gate}, {lower(open.gateName)}:
               </strong>{' '}
               {lower(open.missing)}
             </span>

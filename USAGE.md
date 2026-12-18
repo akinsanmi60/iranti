@@ -120,7 +120,37 @@ the damage** — balance stolen, funds locked, invariant broken — and logs the
 amounts. Fuzz where the input space is large (`--fuzz-runs 10000`+, or
 `proptest` on Solana), with invariant handlers acting as the attacker.
 
-A test that only shows "this looks odd" is not a finding. It stays **open**.
+A test that only shows "this looks odd" is not a finding.
+
+#### The four gates
+
+Each attempt climbs four gates, cheapest first, and where you stop is what the
+lead is worth:
+
+| Gate | Question | What passing costs |
+|---|---|---|
+| 1 **Attack** | Is there an attacker and an action? | A named actor, the calls they make, what they hold at the end |
+| 2 **Reachability** | Can that actor reach the code from outside, with the permissions they hold? | The entry point as `file:line`, the path, the access check it passes or lacks |
+| 3 **Trigger** | Can the attacker put the system into the state the bug needs? | Every precondition named, with who controls it |
+| 4 **Impact** | Does it cause harm the severity table recognises? | What is lost, how much, whose — numbers, not adjectives |
+
+An open lead records **the first gate it did not pass**, and that number is
+"what proof is missing" made mechanical: whatever the named gate requires is
+exactly what is needed. A gate-4 lead is one measurement from a finding; a
+gate-2 lead may be nothing. The report's open panel shows it, the attack queue
+sorts by it, and a later hunt resumes there instead of starting over.
+
+Two rules keep it honest. **A later gate may never be claimed over an unproven
+earlier one** — "impact: catastrophic" written above an untraced call path is
+the failure this exists to stop. And **a gate-1 failure is never open**: `open`
+means unproven, not unformed. Something that merely looked odd is an
+observation, not a lead.
+
+All four plus a passing test that asserts the damage is a **confirmed** finding.
+The test is not a fifth gate; it is the evidence for gates 1, 3 and 4 at once.
+Worked example in [`proof-gates.md`](skills/iranti/references/proof-gates.md),
+which shows the same line of code as five different things depending on where
+it stopped.
 
 ### Step 5 — confirm and grade
 
@@ -176,7 +206,7 @@ Three artefacts in the workspace root:
 |---|---|
 | `REPORT.md` | findings with root cause, attack steps, impact, PoC path, fix, submittable yes/no; plus ruled-out, open, and the 142-row coverage table |
 | `report.json` | the permanent machine-readable record |
-| `report.html` | the local page, opened from disk |
+| `report.html` | the local page, opened from disk — rendered with `python tools/render_report.py <workspace>/report.json` |
 | `submissions/<ID>.md` | one per submittable finding, in the programme's format, test file inline |
 
 **The report is never published.** It is opened from disk with

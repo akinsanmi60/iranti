@@ -185,7 +185,8 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
                   ("attack-classes.md", "step 3"),
                   ("sweep.md", "step 3"),
                   ("ledger.md", "steps 1 and 6"),
-                  ("not-a-finding.md", "step 5")):
+                  ("not-a-finding.md", "step 5"),
+                  ("proof-gates.md", "steps 3 and 4")):
     path = REFS / ref
     check(f"references/{ref} exists ({step})", path.exists())
     if path.exists():
@@ -196,7 +197,7 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
 
 if skill_md.exists():
     skill_text = skill_md.read_text(encoding="utf-8")
-    for ref in ("sweep.md", "ledger.md", "not-a-finding.md"):
+    for ref in ("sweep.md", "ledger.md", "not-a-finding.md", "proof-gates.md"):
         check(
             f"SKILL.md points at references/{ref}",
             ref in skill_text,
@@ -280,7 +281,7 @@ for name in ("INSTALL.md", "USAGE.md", "SECURITY.md",
              "docs/index.html",
              "scripts/install.sh", "scripts/install.ps1",
              "tools/build_catalog.py", "tools/ledger.py",
-             "tests/test_ledger.py"):
+             "tools/render_report.py", "tests/test_ledger.py"):
     check(f"{name} exists", (ROOT / name).exists())
 
 
@@ -401,6 +402,29 @@ check(
     "examples/report.json must carry example: true, or the site would present "
     "a worked example as a real result",
 )
+
+# examples/report.html is examples/report.json rendered through the current
+# template. It silently drifted several fields behind once already, which makes
+# the one artefact people judge the output by the one least like real output.
+example_html = ROOT / "examples" / "report.html"
+check(f"examples/report.html exists", example_html.exists())
+if example_html.exists() and report_path.exists():
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import render_report  # noqa: E402
+
+        expected = render_report.render(
+            report_path.read_text(encoding="utf-8"),
+            (SKILL / "report" / "template.html").read_text(encoding="utf-8"),
+        )
+        check(
+            "examples/report.html is report.json rendered through the template",
+            example_html.read_text(encoding="utf-8") == expected,
+            "run: python tools/render_report.py examples/report.json "
+            "-o examples/report.html",
+        )
+    except Exception as e:  # noqa: BLE001
+        check("examples/report.html can be re-rendered", False, str(e))
 check(
     "site example matches examples/report.json",
     bool(ex)
