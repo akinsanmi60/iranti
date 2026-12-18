@@ -15,6 +15,7 @@ skills/iranti/
   references/
     rules-of-engagement.md     step 0: venues, refusals, scam filter
     attack-classes.md          step 3: the taxonomy, one hypothesis per entry point
+    sweep.md                   step 3: the parallel lanes, their schema and the merge
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -35,8 +36,8 @@ docs/index.html                the same data, searchable, self-contained
 |---|---|---|
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
 | 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests | — |
-| 2 Recon | Entry points, assets at risk, threat model | `chains/<target chain>.md` |
-| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict | `attack-classes.md`, all four `precedents-*.md`, the chain mapping table |
+| 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
+| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir | — |
 | 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope | the engagement card from step 0 |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md` | `report/template.html` |
@@ -92,6 +93,34 @@ a way to move on.
 with a mapping table that translates the precedent classes; a precedent is
 translated through it before it can be dismissed, and if it has no row there,
 that gets stated rather than skipped.
+
+## The parallel sweep
+
+142 questions read serially means one context holding four libraries, the whole
+target and a growing pile of verdicts. Accuracy falls off before the last
+library: late precedents get matched loosely against a target the context no
+longer remembers in detail. So step 3 fans out — one lane per library (`W`, `U`,
+`P`, `D`) plus one for the attack classes, each reading the recon pack written
+once in step 2. `precedents-agents.md` is over 500 lines, so its lane splits in
+two at a section boundary; six lanes by default.
+
+The lanes read the same 142 entries and answer with the same four verdicts. Three
+constraints are what make the split safe rather than just faster:
+
+| Constraint | Why |
+|---|---|
+| No lane may return **confirmed** | Confirming is a passing exploit test, and lanes do not write tests. A lane's strongest verdict is `open` with a lead. |
+| A lane that cannot cite returns `open`, never `ruled out` | Ruling a precedent out is a claim about a specific line. The lead cannot re-read everything, so the citation is the only thing standing between a sweep and a confident blank. |
+| The lead audits the citations before merging | Every cited `file:line` is checked to exist; the line itself is re-read for every `ruled out` on a money, authorisation or signature path, plus one in five of the rest. A citation that does not say what the row claims flips the row to `open` and sends that lane back once. |
+
+Lanes overlap on purpose — a missing nonce lands in both `W` and `P` — so the
+merge groups leads by (file, function, root cause). One hypothesis per group,
+carrying all of its precedent ids, and one test later confirms them all.
+
+With no sub-agent tool the same lanes run one after another, each written out
+before the next library is opened. The citation sampling drops, since the reading
+was the lead's own; nothing else does. Full protocol in
+[`sweep.md`](../skills/iranti/references/sweep.md).
 
 ## Chain model
 

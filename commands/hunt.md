@@ -13,6 +13,7 @@ Read these as you go:
 
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/rules-of-engagement.md` — first, always
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/attack-classes.md`
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/sweep.md` — before step 3, for the parallel lanes and the merge
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/chains/<chain>.md` — for every chain the target ships to
 - the four `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/precedents-*.md` libraries
 
@@ -21,7 +22,8 @@ Hard rules for this run:
 1. **Never touch a live network.** No deploy, no broadcast, no state-changing call. Local tests and read-only pinned forks only.
 2. **A finding needs a passing exploit test** that shows the attack succeeding and asserts the damage. "This looks odd" is an open lead, not a finding.
 3. **All 142 precedents get an explicit verdict** — confirmed, ruled out, open, or n/a. Never leave one blank, and never mark one n/a for looking EVM-only without translating it through the chain mapping table first.
-4. **You do not submit.** Write the submission files; the human sends them.
+4. **A sweep lane cannot confirm anything.** Lanes return `ruled out`, `open` or `n/a`; `confirmed` is written only after the test passes. Every `ruled out` carries `file:line`, and the cited lines get re-read before the rows are merged.
+5. **You do not submit.** Write the submission files; the human sends them.
 
 If the programme page cannot be read, stop and ask for it rather than guessing
 scope.

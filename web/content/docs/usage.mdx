@@ -68,6 +68,8 @@ offered.
   happen.
 - Writes a one-paragraph threat model: outsider, user, malicious token, keeper,
   admin, front-runner, sequencer — and what each wants.
+- Saves all of that as `sweep/brief.md` in the workspace. Step 3's lanes read
+  that one file; without it each lane reconstructs the target from scratch.
 
 ### Step 3 — hypotheses and the precedent sweep
 
@@ -86,7 +88,7 @@ pattern — and each one is put to this target and given exactly one verdict:
 | **open** | might be real, not proven | precisely what proof is missing |
 | **n/a** | the feature it needs is not here | the named feature |
 
-Three rules that keep the sweep honest:
+Four rules that keep the sweep honest:
 
 - **No verdict is ever left blank.** The coverage table has 142 rows and they
   get counted.
@@ -95,6 +97,19 @@ Three rules that keep the sweep honest:
   If it has no row in that table, that gets said out loud instead of skipped.
 - **Cross-reference ids are followed, not skipped.** A few ids point at the full
   entry in another library.
+- **Ruling something out costs a citation.** `file:line`, and what that line does
+  to stop it. Without one the verdict is `open`, not `ruled out`.
+
+The sweep runs in parallel: one lane per library, each reading the recon pack
+and its own library, so no lane carries another lane's reading. No lane can
+return **confirmed** — only a passing exploit test does that, and lanes do not
+write tests — so the strongest thing a lane hands back is an `open` with a lead.
+Lanes overlap on purpose, and the merge groups the leads by (file, function, root
+cause) so one test can confirm several precedents at once. Before merging, the
+cited lines get re-read: every `ruled out` on a money, authorisation or signature
+path, plus one in five of the rest. The protocol is
+[`sweep.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/sweep.md), and it has a serial fallback for
+agents that cannot start sub-agents.
 
 Sweep one library at a time with `/iranti:sweep W` (wallets), `U` (upgrades),
 `P` (payments) or `D` (delegation and agents).

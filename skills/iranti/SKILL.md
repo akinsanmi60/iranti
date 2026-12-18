@@ -63,6 +63,7 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 3. List the assets at risk: tokens, native coin, ownership/roles, signer sets, limits, nonces, allowances, oracle prices, names, fee addresses.
 4. **Note the chain(s) and read the matching file(s) in `references/chains/`.** Chain semantics beat habits from another chain, every time.
 5. Write a one-paragraph threat model: who are the attackers (outsider, user, malicious token, keeper, admin, front-runner, sequencer) and what does each want?
+6. Save all of the above as `sweep/brief.md` in the workspace — the engagement card, clone path, chain, entry points, assets, threat model, known issues and the build/test commands that work. Step 3's lanes read that one file instead of reconstructing the target each. Shape in `references/sweep.md`.
 
 ## Step 3: hypotheses
 
@@ -70,6 +71,7 @@ Read `references/rules-of-engagement.md` and fill in the **engagement card** bef
 - Add the chain-specific classes from the relevant `references/chains/` file.
 - **Precedents (every run):** go through every entry in the four `references/precedents-*.md` files (142 IDs: W-01..W-35, U-01..U-32, P-01..P-40, D-01..D-35). Each entry ends with a **Target check** — apply that question to this target, translated through the chain mapping table where needed.
 - Each precedent gets exactly one verdict: **confirmed** (exploit test passes), **ruled out** (the line or test that stops it), **open** (what proof is missing), or **n/a** (the feature it needs doesn't exist, named).
+- **Run it in parallel.** Read `references/sweep.md` and fan the sweep out into one lane per library (`W`, `U`, `P`, `D`) plus one for the attack classes, each reading the recon pack written once in step 2. No lane may return **confirmed** — the strongest verdict a lane can reach is **open** with a lead, because only a passing test confirms anything. Then merge: check the rows tile 142 ids, re-read the cited line for every `ruled out` on a money, authorisation or signature path, and group the leads into one hypothesis per (file, function, root cause). With no sub-agent tool, the same file's serial fallback applies.
 - Rank hypotheses by (likely payout × likelihood) and attack the top ones first. In a contest with a deadline, stop the precedent sweep at the deadline minus one day and write up.
 
 ## Step 4: exploit
