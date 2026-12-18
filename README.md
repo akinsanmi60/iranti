@@ -147,6 +147,7 @@ EVM-only without translating it first.
 | `references/sweep.md` | The parallel sweep — lanes, the return schema, the citation audit, the merge |
 | `references/ledger.md` | The cross-run ledger — what an earlier hunt still settles, and what expires |
 | `references/not-a-finding.md` | The submission gate — what Immunefi, Sherlock and Code4rena refuse, and the admin rule |
+| `references/proof-gates.md` | The four gates — attack, reachability, trigger, impact — and which one an open lead is stuck at |
 | `references/rules-of-engagement.md` | Legal rules, payout rules, and a scam filter for sourcing targets |
 | `references/precedents-wallets.md` | **W-01..W-35** passkeys, WebAuthn, P-256, RSA verifiers, signature classics |
 | `references/precedents-upgrades.md` | **U-01..U-32** initialisation, access control, proxies, factories, admin keys |

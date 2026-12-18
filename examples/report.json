@@ -49,6 +49,7 @@
     {
       "id": "IR-2",
       "title": "Upgrade validates the target address but not its storage layout",
+      "gate": 3,
       "missing": "A test deploying a layout-incompatible implementation and showing a live account reading a shifted slot.",
       "note": "Matches U-07 and U-14."
     }

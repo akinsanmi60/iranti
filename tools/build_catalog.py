@@ -648,6 +648,11 @@ def build_changelog():
     return releases
 
 
+# The four gates an open lead climbs, in order. Kept here so the site names
+# them the same way skills/iranti/references/proof-gates.md does.
+GATE_NAMES = {1: "Attack", 2: "Reachability", 3: "Trigger", 4: "Impact"}
+
+
 def build_example():
     """The worked hunt in examples/, reduced to what the site's panels render.
 
@@ -704,6 +709,9 @@ def build_example():
         "open": {
             "id": o["id"], "title": o["title"], "missing": o["missing"],
             "matches": open_matches,
+            # The first of the four gates the lead did not pass. The panel
+            # names it so "open" reads as a position rather than a shrug.
+            "gate": o["gate"], "gateName": GATE_NAMES[o["gate"]],
         },
         "ruledOut": {"id": ro["id"], "title": ro["title"], "reason": ro["reason"]},
         "findingCount": len(r["findings"]),

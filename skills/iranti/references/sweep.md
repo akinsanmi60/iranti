@@ -102,9 +102,9 @@ One JSON object per lane, written to `sweep/<lane>.json`:
   "rows": [
     {"id": "P-07", "verdict": "ruled out",
      "evidence": "src/Pay.sol:142 — SafeERC20.safeTransfer, reverts on a false return"},
-    {"id": "P-12", "verdict": "open",
+    {"id": "P-12", "verdict": "open", "gate": 3,
      "evidence": "src/Pay.sol:88 — token.transfer(...) return value not read",
-     "missing": "a test showing a false-returning token leaves the credit standing",
+     "missing": "whether the supported-token list permits a false-returning token",
      "lead": {"priority": "high",
               "entry": "Pay.settle(address,uint256)",
               "rootCause": "unchecked transfer return",
@@ -121,10 +121,10 @@ Required by verdict — a row missing its required field is not a row:
 | Verdict | Must carry |
 |---|---|
 | `ruled out` | `evidence`: `file:line` **and** what that line does to stop it |
-| `open` | `evidence`: `file:line` of the reachable code, and `missing`: the proof that would close it |
+| `open` | `evidence`: `file:line` of the reachable code; `gate`: the first of the four gates it did not pass; `missing`: what that gate needs |
 | `n/a` | `absent`: the named feature the target does not have |
 
-Three rules do the work:
+Four rules do the work:
 
 1. **A lane that cannot cite returns `open`, never `ruled out`.** Ruling a
    precedent out is a claim about a specific line. No line, no ruling.
@@ -133,6 +133,11 @@ Three rules do the work:
    `absent` rather than skipping it.
 3. **A cross-reference stub is judged on the entry it points at.** Follow the
    pointer into the other library and read the full entry.
+4. **An `open` names the gate it is stuck at.** The four gates are in
+   `proof-gates.md`: attack, reachability, trigger, impact. A lead that fails
+   gate 1 — no actor, no sequence, just something that looked odd — is not
+   `open`. `open` means unproven, not unformed, and a lane that uses it for the
+   second fills the report with noise.
 
 ## Priors from an earlier hunt
 
@@ -181,8 +186,10 @@ hypothesis, not one per id. When that test passes, every id in the group turns
 `confirmed` against the same test path.
 
 **Rank.** Order the hypotheses by (likely payout × likelihood) using the
-programme's own severity table, and attack from the top. Lane `C`'s hypotheses
-join the same ranked list; they are not a second pass.
+programme's own severity table, and attack from the top. Inside a band, sort by
+gate descending: a gate-4 lead is one measurement from a finding, a gate-2 lead
+may be nothing. Lane `C`'s hypotheses join the same ranked list; they are not a
+second pass.
 
 ## Serial fallback
 

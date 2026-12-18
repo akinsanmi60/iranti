@@ -225,7 +225,7 @@ DATA SHAPE (replace only this JSON on each hunt):
   "summary": "one or two plain sentences",
   "findings": [{"id": "BH-1", "severity": "critical|high|medium|low|info", "title": "", "location": "File.sol:120-140",
                 "rootCause": "", "steps": [""], "impact": "", "poc": "test/bug-hunter/...", "fix": "", "submittable": true, "note": ""}],
-  "open": [{"id": "", "title": "", "missing": ""}],
+  "open": [{"id": "", "title": "", "missing": "", "gate": 2}],
   "ruledOut": [{"id": "", "title": "", "reason": ""}],
   "precedents": [{"id": "W-01", "verdict": "confirmed|ruled out|open|n/a", "note": "",
                   "evidence": "File.sol:41 — what that line does (required for ruled out and open)"}]
@@ -234,6 +234,11 @@ DATA SHAPE (replace only this JSON on each hunt):
 "evidence" is what tools/ledger.py reads to decide whether a verdict can carry
 into a later hunt: a ruled-out row survives only while the file it cites is
 untouched. A row without it never carries. See references/ledger.md.
+
+"gate" on an open lead is the first of the four gates it did not pass —
+1 attack, 2 reachability, 3 trigger, 4 impact. A gate-4 lead is one measurement
+from a finding; a gate-2 lead may be nothing. See references/proof-gates.md.
+Omit it and the panel falls back to a plain "Open" badge.
 -->
 <script type="application/json" id="report-data">
 {
@@ -251,7 +256,7 @@ untouched. A row without it never carries. See references/ledger.md.
      "impact": "Takes about half of the next depositor's funds.", "poc": "test/bug-hunter/vault/test_High_InflationAttack.t.sol",
      "fix": "Track assets internally and mint dead shares on the first deposit.", "submittable": true, "note": ""}
   ],
-  "open": [{"id": "BH-2", "title": "Router may skip the slippage check on multi-hop swaps", "missing": "A fork of live pool state that shows a real loss."}],
+  "open": [{"id": "BH-2", "title": "Router may skip the slippage check on multi-hop swaps", "gate": 4, "missing": "A fork of live pool state that shows a real loss."}],
   "ruledOut": [{"id": "BH-3", "title": "Re-initialising the vault", "reason": "initializer modifier, and _disableInitializers in the constructor (Vault.sol:41)."}],
   "precedents": [
     {"id": "W-01", "verdict": "n/a", "note": "No signatures in scope."},
@@ -411,12 +416,23 @@ untouched. A row without it never carries. See references/ledger.md.
       h("tbody", {}, rows.map(function (r) { return h("tr", {}, cols.map(function (c) { return h("td", {class: c.cls || ""}, [c.cell(r)]); })); }))])]));
     return card;
   }
+  // The first of the four gates a lead did not pass. A gate-4 lead is one
+  // measurement from a finding and a gate-2 lead may be nothing, so the panel
+  // says which rather than stamping every row "Open". Reports written before
+  // the field fall back to the plain badge.
+  var GATES = {1: "Attack", 2: "Reachability", 3: "Trigger", 4: "Impact"};
+  function gateBadge(r) {
+    var g = GATES[r.gate];
+    if (!g) { return badge("Open", "b-amber"); }
+    return badge("Gate " + r.gate + " · " + g, r.gate >= 3 ? "b-amber" : "b-grey");
+  }
   function openLeads(root) {
-    root.appendChild(head("Open leads", "Ideas that look real but lack proof. Each says what would settle it."));
-    root.appendChild(simpleTable(O, [
+    root.appendChild(head("Open leads", "Ideas that look real but lack proof. Each says which gate it is stuck at and what would settle it."));
+    var rows = O.slice().sort(function (a, b) { return (b.gate || 0) - (a.gate || 0); });
+    root.appendChild(simpleTable(rows, [
       {label: "Lead", cls: "pin", cell: function (r) { return h("div", {}, [h("div", {class: "l1", text: r.title}), h("div", {class: "l2 mono", text: r.id})]); }},
       {label: "What would prove it", cell: function (r) { return h("div", {text: r.missing}); }},
-      {label: "Status", cls: "end", cell: function () { return badge("Open", "b-amber"); }}
+      {label: "Stuck at", cls: "end", cell: gateBadge}
     ], ["magnifying-glass", "No open leads", "Every idea was either proven or ruled out."], "Open leads"));
   }
   function ruled(root) {

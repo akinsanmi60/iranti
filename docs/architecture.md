@@ -18,6 +18,7 @@ skills/iranti/
     sweep.md                   step 3: the parallel lanes, their schema and the merge
     ledger.md                  steps 1 and 6: what an earlier run still settles
     not-a-finding.md           step 5: the submission gate and the admin rule
+    proof-gates.md             steps 3 and 4: the four gates an open lead climbs
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -28,6 +29,7 @@ commands/                      /iranti:{hunt,scope,recon,sweep,report}
 tests/                         validate.py, verify_citations.py, test_ledger.py
 tools/build_catalog.py         regenerates the three catalogue pages below
 tools/ledger.py                the cross-run ledger: add, prior, stats
+tools/render_report.py         report.json + template.html -> report.html
 docs/precedents.md             all 142 with their sources, browsable
 docs/checks.md                 every Target check — what the sweep actually asks
 docs/index.html                the same data, searchable, self-contained
@@ -40,8 +42,8 @@ docs/index.html                the same data, searchable, self-contained
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
 | 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt | `ledger.md` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
-| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, all four `precedents-*.md`, the chain mapping table |
-| 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir | — |
+| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, `proof-gates.md`, all four `precedents-*.md`, the chain mapping table |
+| 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
 | 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate | the engagement card from step 0, `not-a-finding.md` |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
 | 7 Hand back | Plain-words summary, full local path, what to do next | — |
@@ -91,6 +93,36 @@ No blanks. 142 rows, counted. This is what stops the common agent failure of
 sweeping fast, matching loosely, and reporting whatever looked odd — the two
 verdicts that mean "no" both cost something to write, so they cannot be used as
 a way to move on.
+
+### The four gates
+
+`open` is the loosest of the four, and left unstructured it collects two things
+that are nothing alike: a three-call attack that runs with the damage
+un-measured, and something that looked odd on line 212. Both get written as
+"needs more work" and read identically in the coverage table.
+
+So every open lead records the first of four gates it did not pass:
+
+| Gate | Question | Passing costs | Failing means |
+|---|---|---|---|
+| 1 Attack | Is there an attacker and an action? | A named actor, the calls they make, what they hold at the end | Not a lead at all. An observation, recorded as informational or dropped |
+| 2 Reachability | Can that actor reach the code from outside, with the permissions they hold? | The entry point as `file:line`, the path, the access check it passes or lacks | `ruled out` if a line stops it; `open` at 2 if the path was not traced |
+| 3 Trigger | Can the attacker put the system into the state the bug needs? | Each precondition named, with who controls it | `ruled out` if a line prevents the state; `open` at 3 if unshown |
+| 4 Impact | Does it cause harm the severity table recognises? | What is lost, how much, whose. Numbers, not adjectives | `open` at 4: works mechanically, harm unmeasured |
+
+The gates are ordered cheapest first, and a later gate may never be claimed
+over an unproven earlier one — "impact: catastrophic" above an untraced call
+path is the failure this exists to stop. A gate-1 failure is never `open`:
+`open` means unproven, not unformed.
+
+All four plus a passing test that asserts the damage is `confirmed`. The test
+is not a fifth gate; it is the evidence for gates 1, 3 and 4 at once.
+
+The number is one digit, and it earns its place three times: the attack queue
+sorts by it inside a payout band, the report's open panel shows it so a reader
+can see which leads are close, and the ledger's re-ask on a later hunt resumes
+at that gate instead of starting over. Full text in
+[`proof-gates.md`](../skills/iranti/references/proof-gates.md).
 
 "Looks EVM-only" is explicitly not a reason to mark n/a. Each chain file ends
 with a mapping table that translates the precedent classes; a precedent is
@@ -225,6 +257,10 @@ hunt workspace/
 `report.html` is `report/template.html` with **only** the JSON inside
 `<script type="application/json" id="report-data">` replaced, every `<` written
 as `&lt;` so code inside a finding cannot close the script tag.
+`tools/render_report.py` does it, because as a hand edit it drifted: the
+published `examples/report.html` sat several fields behind its own
+`report.json`, which made the one artefact people judge the output by the one
+least like real output. `validate.py` now re-renders it and fails on a diff.
 
 It is opened from disk and never published. A finding is the programme's to
 disclose; a report page on the web is a disclosure. `"example": false`
@@ -236,6 +272,7 @@ distinguishes a real run from the sample in `examples/`.
 |---|---|---|
 | `tests/validate.py` | every push, CI | manifests, SKILL.md frontmatter, all 142 ids with no gaps, every entry has a Target check or is a cross-reference, cross-references resolve, chain files, the template payload parses, licence files, internal links, commands, the catalogue |
 | `tests/test_ledger.py` | every push, CI | the carry-forward rules: what expires, what is re-asked, that a damaged ledger is refused rather than guessed at, that a tab in a note cannot break the format |
+| `tools/render_report.py --check` | inside `validate.py`, CI | `examples/report.html` is still `examples/report.json` rendered through the current template |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
 | `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
 
