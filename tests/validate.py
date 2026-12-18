@@ -215,11 +215,15 @@ notice = (ROOT / "NOTICE.md")
 if notice.exists():
     n = notice.read_text(encoding="utf-8")
     check("NOTICE.md keeps the Strix Apache-2.0 attribution", "Apache" in n and "Strix" in n)
+    # Apache-2.0 section 4 requires redistributors to carry NOTICE, which only
+    # works if NOTICE itself names the work and its copyright holder.
+    check("NOTICE.md carries Iranti's own copyright line", "Copyright 2026 @AkinAkinsanmi" in n)
 
 lic = (ROOT / "LICENSE")
 if lic.exists():
     l = lic.read_text(encoding="utf-8")
-    check("LICENSE states it is not open source", "Not open source" in l or "NOT OPEN SOURCE" in l)
+    check("LICENSE is the Apache License 2.0", "Apache License" in l and "Version 2.0, January 2004" in l)
+    check("LICENSE carries the copyright line", "Copyright 2026 @AkinAkinsanmi" in l)
 
 # --------------------------------------------------------- internal links
 section("Internal links")

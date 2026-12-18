@@ -6,13 +6,24 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-The website, the slash commands, and a weekly check that every cited source
-still resolves.
+Relicensed to Apache-2.0. The website, the slash commands, and a weekly check
+that every cited source still resolves.
+
+### Changed
+- **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
+  source-available licence that forbade redistribution. That blocked the
+  channels this tool needs — the open-source tool directories, grant
+  programmes, and contribution by fork-and-pull-request, which the old
+  `CONTRIBUTING.md` asked for and the old `LICENSE` forbade in the same
+  breath. Apache-2.0 keeps what the restriction was really protecting:
+  attribution survives redistribution (section 4), and the name "Iranti" is
+  not licensed with the work (section 6). `NOTICE.md` now carries Iranti's own
+  copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
 - **`web/` — the website.** Next.js 16 and Fumadocs, one site for the landing
-  page, the precedent catalogue, the changelog and the docs, deployed on Vercel
-  from the `web` root directory. Nothing on it is written twice:
+  page, the precedent catalogue, the changelog and the docs. Built to deploy
+  from the `web` root directory; not yet deployed. Nothing on it is written twice:
   `tools/build_catalog.py` emits `web/data/library.json` (every precedent,
   check, attack class and the timeline) and `web/content/docs/*.mdx` (from the
   repo's own INSTALL, USAGE, SECURITY and architecture), so the site cannot

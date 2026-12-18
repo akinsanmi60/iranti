@@ -5,20 +5,22 @@ a real incident, tied to a primary source, with the question it leaves behind
 for the next codebase. The library is what makes the method work, and it decays
 if nobody keeps adding to it.
 
-Before you write any code, read the two sections below. The first will save you
-a rejected pull request; the second will save you a failing build.
+Before you write any code, read the section below on generated files. It will
+save you a failing build.
 
-## Licence, before anything else
+## Licence
 
-Iranti is **source-available, not open source** — see [LICENSE](LICENSE). You may
-install and use it, including commercially, and modify your own copy **so long
-as those modifications stay private**. You may not redistribute or repackage it.
+Iranti is licensed under the **Apache License, Version 2.0** — see
+[LICENSE](LICENSE). Fork it, modify it, redistribute it, ship it inside your own
+tools, commercially or not. If you redistribute it, keep [NOTICE.md](NOTICE.md)
+with it and state what you changed.
 
-By opening a pull request you agree that your contribution may be included in
-the work and distributed under that licence, and you confirm that it is yours to
-give. If you are not comfortable with that, open an issue instead and describe
-the incident — a well-written issue is genuinely useful, and the precedent can
-be written from it.
+By opening a pull request you agree that your contribution is licensed under
+Apache-2.0 (section 5 of the License), and you confirm that it is yours to give.
+
+If you would rather not open a pull request, open an issue and describe the
+incident instead — a well-written issue is genuinely useful, and the precedent
+can be written from it.
 
 ## The one rule: never edit a generated file
 

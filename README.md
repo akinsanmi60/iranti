@@ -136,7 +136,7 @@ EVM-only without translating it first.
 | [SECURITY.md](SECURITY.md) | Authorised-use posture · every refusal the method enforces · out of scope · reporting a problem |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to send a precedent · the generated files you must not edit · the checks to run before pushing |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, and what was corrected |
-| [LICENSE](LICENSE) · [NOTICE.md](NOTICE.md) | Source-available terms · Strix attribution |
+| [LICENSE](LICENSE) · [NOTICE.md](NOTICE.md) | Apache-2.0 terms · attribution and Strix notice |
 
 ## Repository map
 
@@ -154,7 +154,7 @@ EVM-only without translating it first.
 | `examples/` | A rendered example report — see the output before installing |
 | `commands/` | Slash commands for the whole method or any single step |
 | `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
-| `web/` | The website — Next.js + Fumadocs, deployed on Vercel. Builds from the generated data, never from hand-copied text |
+| `web/` | The website — Next.js + Fumadocs. Builds from the generated data, never from hand-copied text. Not yet deployed |
 | `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
 | `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue |
 | `tests/verify_citations.py` | Resolves every cited source, so link rot is caught early |
@@ -169,10 +169,11 @@ EVM-only without translating it first.
 
 ## Licence
 
-**Source-available. Free to use, including commercially. Not open source.**
+**Apache License 2.0. Open source, free to use, including commercially.**
 
-Install it, use it to hunt paid bounties, keep everything you earn, modify your own copy.
-You may not redistribute it, sell it, repackage it, or use it as AI training data.
+Install it, use it to hunt paid bounties, keep everything you earn, fork it, modify it,
+ship it inside your own tools. If you redistribute it, keep [NOTICE.md](NOTICE.md) with it
+and say what you changed. "Iranti" is a name, not a licensed trademark.
 See [LICENSE](LICENSE).
 
 The workflow shape is adapted from [Strix](https://github.com/usestrix/strix) (Apache-2.0)

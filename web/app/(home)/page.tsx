@@ -28,8 +28,9 @@ const FAQ: [string, React.ReactNode][] = [
     'Is it free?',
     <>
       Yes, including commercially — hunt paid bounties with it and keep
-      everything you earn. It is source-available rather than open source: you
-      may not redistribute it, sell it, or use it as training data.
+      everything you earn. It is open source under the Apache License 2.0: fork
+      it, modify it, ship it inside your own tools. If you redistribute it, keep
+      the NOTICE file with it and say what you changed.
     </>,
   ],
   [
@@ -93,10 +94,15 @@ const CAN = [
   'Use it commercially',
   'Hunt paid bounties',
   'Keep your earnings',
-  'Modify your own copy',
+  'Fork and modify it',
+  'Redistribute it',
+  'Ship it in your own tools',
 ];
 
-const CANNOT = ['Redistribute it', 'Sell or repackage it', 'Use it as AI training data'];
+// Apache-2.0 grants broadly and asks little back. The second list is what it
+// asks: section 4 conditions on redistribution, plus the section 6 carve-out
+// that the grant covers the work, not the name.
+const MUST = ['Keep the NOTICE file', 'State what you changed', 'Not use the Iranti name'];
 
 export default function HomePage() {
   return (
@@ -302,12 +308,11 @@ export default function HomePage() {
           </h2>
 
           {/* The Strix attribution belongs here, not only in NOTICE.md: the
-              Apache-2.0 notice is a condition of using that work, and the same
-              line is where the page says plainly that this is not open
-              source, which LICENSE requires it not be called. */}
+              Apache-2.0 notice is a condition of using that work, and this is
+              the one place on the page a reader looking for the licence will
+              actually stop. */}
           <p className="text-[15px] text-ir-dim">
-            Source-available, not open source. Workflow shape adapted from Strix
-            (Apache-2.0).
+            Apache License 2.0. Workflow shape adapted from Strix (Apache-2.0).
           </p>
 
           <a
@@ -336,16 +341,16 @@ export default function HomePage() {
             </ul>
 
             <span className="mt-2 text-[14px] font-bold text-ir-fg">
-              You can&rsquo;t
+              If you redistribute it
             </span>
             <ul className="flex flex-wrap gap-2 text-[13px]">
-              {CANNOT.map((t) => (
+              {MUST.map((t) => (
                 <li
                   key={t}
                   className="flex items-center gap-1.5 rounded-full px-3 py-[7px] text-ir-fg ring-1 ring-inset ring-ir-line-strong"
                 >
                   <span aria-hidden className="font-bold text-ir-accent">
-                    ✕
+                    ·
                   </span>
                   {t}
                 </li>

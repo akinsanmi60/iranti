@@ -5,7 +5,7 @@ description: Use when asked to hunt for bugs in a smart-contract codebase on any
 
 # Iranti
 
-Copyright (c) 2026 @AkinAkinsanmi. Free to use, including commercially. Not open source — see LICENSE.
+Copyright 2026 @AkinAkinsanmi. Licensed under the Apache License, Version 2.0 — see LICENSE and NOTICE.md.
 
 A standalone bug-hunting method for smart contracts. It works on any repo, on any
 supported chain. It finds bugs by attacking the code the way a real attacker would,
