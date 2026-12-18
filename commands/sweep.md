@@ -81,4 +81,15 @@ Cross-reference stubs are judged on the entry they point at.
 4. **Rank** by (likely payout × likelihood) against the programme's own severity
    table, lane `C`'s hypotheses in the same list.
 
+## This is pass 1
+
+The precedent sweep owns the 142-row coverage table. Pass 2 walks the target's
+own entry points and pass 3 walks the assets at risk; both run **blind** of
+this one, return leads rather than precedent rows, and can send a `ruled out`
+back here by showing its citation does not cover the path. A lead two passes
+found independently is corroborated and is attacked first. Whether to run them
+is in `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/multi-pass.md` — one pass
+for a first look, two for a programme that pays, three for a contest with a
+large pot.
+
 On a contest deadline, stop sweeping at deadline minus one day and write up.

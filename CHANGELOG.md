@@ -6,11 +6,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes, a
-ledger carries what an earlier hunt settled into the next one, four gates say
-how close an open lead is, and a sourced submission gate separates a found bug
-from a payable one. The website, the slash commands, and a weekly check that
-every cited source still resolves.
+Relicensed to Apache-2.0. The precedent sweep now runs in parallel lanes over
+up to three blind passes, a ledger carries what an earlier hunt settled into
+the next one, four gates say how close an open lead is, and a sourced
+submission gate separates a found bug from a payable one. The website, the
+slash commands, and a weekly check that every cited source still resolves.
 
 ### Changed
 - **Licence: now Apache License 2.0.** Iranti 1.0.0 shipped under a bespoke
@@ -24,6 +24,31 @@ every cited source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **Three passes, organised differently, run blind.** The precedent sweep asks
+  one question — which known bug shapes does this code have — and its blind
+  spot is everything nobody has published yet. Asking the same 142 questions
+  twice mostly reproduces the first answer, so the second and third passes are
+  organised around something else: **pass 2** walks the target's own entry
+  points, **pass 3** walks the assets at risk. Pass 1 still owns the 142-row
+  coverage table and is the only pass that asks the precedents; passes 2 and 3
+  return leads, and can send a `ruled out` back by showing its cited guard does
+  not cover the path. Passes run blind of each other, because a pass shown an
+  earlier pass's verdicts agrees with itself and that echo is worse than no
+  second pass — it feels like evidence. Merging groups leads by (file,
+  function, root cause) as before, and what the extra passes buy is
+  **corroboration**: a lead reached independently by two or three blind passes
+  is attacked before single-pass leads in the same band. One pass for a first
+  look, two for a programme that pays, three for a contest with a large pot;
+  the stopping rule is a pass that adds no new deduped lead above gate 2.
+  `report.json` gained `passes` and the report prints it beside the commit and
+  the date, on every view, because a one-pass hunt and a three-pass hunt are
+  different products and the coverage table is 142 rows either way. **There is deliberately no confidence score**:
+  a self-reported 1–100 is uncalibrated, moves with phrasing, is the easiest
+  field in a report to fabricate because nothing checks it, and substitutes for
+  the work. The two signals Iranti ranks on are both observed — the gate is
+  what a lead has been shown to clear, the corroboration count is how many
+  blind passes reached it. Protocol in
+  `skills/iranti/references/multi-pass.md`.
 - **Four gates, so an open lead says how close it is.** `open` is the loosest
   verdict in the method and it collected two things that are nothing alike: a
   three-call attack that runs with the damage un-measured, and something that

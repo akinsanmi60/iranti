@@ -15,6 +15,7 @@ Read these as you go:
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/attack-classes.md`
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/sweep.md` — before step 3, for the parallel lanes and the merge
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/ledger.md` — if this target has been hunted before, or before recording this run
+- `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/multi-pass.md` — at the start of step 3, to decide how many passes this target is worth
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/proof-gates.md` — before step 3 writes a verdict and while step 4 drives each attempt
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/not-a-finding.md` — before step 5 grades anything, and before any `submissions/` file is written
 - `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/chains/<chain>.md` — for every chain the target ships to

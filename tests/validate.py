@@ -186,7 +186,8 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
                   ("sweep.md", "step 3"),
                   ("ledger.md", "steps 1 and 6"),
                   ("not-a-finding.md", "step 5"),
-                  ("proof-gates.md", "steps 3 and 4")):
+                  ("proof-gates.md", "steps 3 and 4"),
+                  ("multi-pass.md", "step 3")):
     path = REFS / ref
     check(f"references/{ref} exists ({step})", path.exists())
     if path.exists():
@@ -197,7 +198,8 @@ for ref, step in (("rules-of-engagement.md", "step 0"),
 
 if skill_md.exists():
     skill_text = skill_md.read_text(encoding="utf-8")
-    for ref in ("sweep.md", "ledger.md", "not-a-finding.md", "proof-gates.md"):
+    for ref in ("sweep.md", "ledger.md", "not-a-finding.md", "proof-gates.md",
+                "multi-pass.md"):
         check(
             f"SKILL.md points at references/{ref}",
             ref in skill_text,
