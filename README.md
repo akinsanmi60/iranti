@@ -161,7 +161,7 @@ EVM-only without translating it first.
 | `examples/` | A rendered example report — see the output before installing |
 | `commands/` | Slash commands for the whole method or any single step |
 | `scripts/` | Copy-install for agents without a plugin system — Claude Code, OpenCode, Codex CLI, Hermes, or any Agent Skills directory |
-| `web/` | The website — Next.js + Fumadocs. Builds from the generated data, never from hand-copied text. Not yet deployed |
+| `web/` | The website — Next.js + Fumadocs, live at [iranti-rose.vercel.app](https://iranti-rose.vercel.app). Builds from the generated data, never from hand-copied text |
 | `VERSION` | The one place this copy's version is written; `plugin.json` and the CHANGELOG are checked against it |
 | `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
 | `tools/check_version.py` | Says when this copy is behind the latest release. Asks about this repo only, sends nothing about the target, never fails a hunt |

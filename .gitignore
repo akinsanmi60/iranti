@@ -5,3 +5,6 @@ citations-report.json
 citations.json
 __pycache__/
 *.pyc
+
+.vercel
+.env*
