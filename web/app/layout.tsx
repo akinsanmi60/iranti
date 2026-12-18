@@ -40,6 +40,29 @@ export const metadata: Metadata = {
       'The same root causes, for a decade. 142 cited precedents across EVM, TRON, ' +
       'Solana and TON.',
     type: 'website',
+    url: '/',
+    // Docs pages generate their own card from the page title; every other
+    // route shares this one. It is `assets/social-preview.png`, drawn by
+    // `assets/social-preview.py` from the same `tools/incidents.py` data as
+    // the hero chart, so the card and the page cannot disagree.
+    images: [
+      {
+        url: '/social-preview.png',
+        width: 2560,
+        height: 1280,
+        alt:
+          'Iranti — 18 major smart-contract incidents plotted by date and ' +
+          'sized by loss, with arcs joining the ones that share a root cause',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${appName} — ${appTagline}`,
+    description:
+      'The same root causes, for a decade. 142 cited precedents across EVM, TRON, ' +
+      'Solana and TON.',
+    images: ['/social-preview.png'],
   },
 };
 
