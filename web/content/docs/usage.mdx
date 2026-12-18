@@ -114,6 +114,35 @@ agents that cannot start sub-agents.
 Sweep one library at a time with `/iranti:sweep W` (wallets), `U` (upgrades),
 `P` (payments) or `D` (delegation and agents).
 
+#### One pass, or three
+
+The precedent sweep is **pass 1**, and it asks one question: which known bug
+shapes does this code have? Its blind spot is everything nobody has published
+yet. Asking the same 142 questions again mostly reproduces the first answer —
+asking from a different organising principle does not:
+
+| Pass | Organised by | Finds what the others miss |
+|---|---|---|
+| 1 Precedents | the library | Known bug classes, cited, with a payout history |
+| 2 Entry points | the target's own surface | Unguarded doors nobody wrote a precedent about |
+| 3 Assets | the things worth taking | Paths crossing several contracts, belonging to no one entry point |
+
+Pass 1 owns the 142-row coverage table and is the only pass that asks the
+precedents. Passes 2 and 3 return leads, and can send a `ruled out` back by
+showing its cited guard does not cover the path.
+
+**Passes run blind of each other.** A pass shown an earlier pass's verdicts
+agrees with itself, and that echo is worse than no second pass because it feels
+like evidence. What the extra passes buy is **corroboration**: a lead reached
+independently by two or three differently-organised passes is attacked before
+single-pass leads.
+
+One pass for a first look, two for a programme that pays, three for a contest
+with a large pot or your own code before a freeze. Three passes costs roughly
+two to three times one, so the report records how many ran. Stopping rule and
+the reason there is no confidence score in
+[`multi-pass.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/multi-pass.md).
+
 ### Step 4 — exploit
 
 One test per hypothesis, in an `iranti/` directory inside the clone's test tree,

@@ -23,6 +23,7 @@ skills/iranti/
     ledger.md                  steps 1 and 6: what an earlier run still settles
     not-a-finding.md           step 5: the submission gate and the admin rule
     proof-gates.md             steps 3 and 4: the four gates an open lead climbs
+    multi-pass.md              step 3: three passes, three organising principles
     precedents-wallets.md      W-01..W-35
     precedents-upgrades.md     U-01..U-32
     precedents-payments.md     P-01..P-40
@@ -46,7 +47,7 @@ docs/index.html                the same data, searchable, self-contained
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
 | 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt | `ledger.md` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
-| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library | `attack-classes.md`, `sweep.md`, `proof-gates.md`, all four `precedents-*.md`, the chain mapping table |
+| 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library, over one to three blind passes | `attack-classes.md`, `sweep.md`, `multi-pass.md`, `proof-gates.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
 | 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate | the engagement card from step 0, `not-a-finding.md` |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
@@ -160,6 +161,46 @@ With no sub-agent tool the same lanes run one after another, each written out
 before the next library is opened. The citation sampling drops, since the reading
 was the lead's own; nothing else does. Full protocol in
 [`sweep.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/sweep.md).
+
+## Three passes, not three repeats
+
+The precedent sweep is one angle: *which known bug shapes does this code have?*
+It is the angle the library exists for, and its blind spot is everything nobody
+has published yet. Asking the same 142 questions a second time mostly
+reproduces the first answer; asking from a different organising principle does
+not.
+
+| Pass | Organised by | Finds what the others miss |
+|---|---|---|
+| 1 Precedents | the library, W/U/P/D | Known bug classes, cited, with a payout history |
+| 2 Entry points | the target's own surface | Unguarded doors nobody wrote a precedent about |
+| 3 Assets | the things worth taking | Paths crossing several contracts, belonging to no one entry point |
+
+Pass 1 owns the 142-row coverage table and is the only pass that asks the
+precedents. Passes 2 and 3 return leads, and hold one power over pass 1: a lead
+that contradicts a `ruled out` sends that precedent back, because a guard that
+does not cover the path is a bad citation.
+
+**Passes run blind of each other.** A pass shown an earlier pass's verdicts
+agrees with itself — the same model that wrote "ruled out, `Vault.sol:41`" will
+confirm it when asked. That is an echo, not corroboration, and it is worse than
+no second pass because it feels like evidence. Priors from the ledger are the
+marked exception: those come from a different hunt at a named commit.
+
+Merging groups leads by (file, function, root cause), the same rule the sweep
+uses within one pass. What the extra passes add is **corroboration**: a lead
+reached independently by two or three differently-organised blind passes is
+attacked before single-pass leads in the same band.
+
+**There is no confidence score**, and that is deliberate. A self-reported
+1–100 is a number a model writes about its own output: uncalibrated, movable by
+phrasing, and the easiest field in a report to fabricate because nothing checks
+it. Worse, it substitutes for the work — a lead marked 85 feels settled where
+"gate 3, trigger unshown" does not. The two signals Iranti ranks on are both
+observed rather than asserted: the gate is what the lead has been shown to
+clear, and the corroboration count is how many blind passes reached it. Neither
+can be written without doing something. Full text in
+[`multi-pass.md`](https://github.com/akinsanmi60/iranti/blob/main/skills/iranti/references/multi-pass.md).
 
 ## The ledger
 

@@ -221,6 +221,7 @@ DATA SHAPE (replace only this JSON on each hunt):
 {
   "example": false,
   "target": "name", "repo": "url", "commit": "sha", "date": "YYYY-MM-DD",
+  "passes": 1,
   "programme": {"name": "", "url": "", "scope": "", "outOfScope": "", "payout": "", "rules": "", "deadline": ""},
   "summary": "one or two plain sentences",
   "findings": [{"id": "BH-1", "severity": "critical|high|medium|low|info", "title": "", "location": "File.sol:120-140",
@@ -235,6 +236,9 @@ DATA SHAPE (replace only this JSON on each hunt):
 into a later hunt: a ruled-out row survives only while the file it cites is
 untouched. A row without it never carries. See references/ledger.md.
 
+"passes" is how many of the three passes in references/multi-pass.md ran:
+1 precedents, 2 entry points, 3 assets. Omit it and the page reads 1.
+
 "gate" on an open lead is the first of the four gates it did not pass —
 1 attack, 2 reachability, 3 trigger, 4 impact. A gate-4 lead is one measurement
 from a finding; a gate-2 lead may be nothing. See references/proof-gates.md.
@@ -247,6 +251,7 @@ Omit it and the panel falls back to a plain "Open" badge.
   "repo": "https://github.com/example/example-vault",
   "commit": "0000000",
   "date": "2026-12-02",
+  "passes": 2,
   "programme": {"name": "Example bounty", "url": "https://example.com/bounty", "scope": "src/Vault.sol, src/Router.sol", "outOfScope": "Admin-key compromise, known issues list", "payout": "Critical up to $50,000 · High $10,000 · Medium $2,000", "rules": "PoC required on a local fork. KYC for payouts.", "deadline": ""},
   "summary": "Example of a finished hunt: one high-severity finding with a passing exploit test, one open lead, one idea ruled out, and part of the precedent sweep.",
   "findings": [
@@ -298,8 +303,13 @@ Omit it and the panel falls back to a plain "Open" badge.
   document.title = "Bug Hunt · " + d.target;
   document.getElementById("tTarget").textContent = d.target;
   var cr = document.getElementById("crumbs");
+  // A one-pass hunt and a three-pass hunt are different products, and the
+  // coverage table is 142 rows either way. Say which this was, next to the
+  // commit and the date, because it is a fact about the run, not a count.
+  var passes = d.passes || 1;
   [h("span", {class: "mono", text: (d.commit || "").slice(0, 10)}), h("span", {class: "sep", text: "/"}), ext(G.url, G.name || "No programme"),
-   h("span", {class: "sep", text: "/"}), h("span", {class: "num", text: d.date})].forEach(function (n) { cr.appendChild(n); });
+   h("span", {class: "sep", text: "/"}), h("span", {class: "num", text: d.date}),
+   h("span", {class: "sep", text: "/"}), h("span", {text: passes + (passes === 1 ? " pass" : " passes")})].forEach(function (n) { cr.appendChild(n); });
   if (d.example) document.getElementById("exBadge").hidden = false;
 
   /* theme */

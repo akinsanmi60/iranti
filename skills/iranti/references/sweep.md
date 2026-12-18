@@ -187,9 +187,14 @@ hypothesis, not one per id. When that test passes, every id in the group turns
 
 **Rank.** Order the hypotheses by (likely payout × likelihood) using the
 programme's own severity table, and attack from the top. Inside a band, sort by
-gate descending: a gate-4 lead is one measurement from a finding, a gate-2 lead
-may be nothing. Lane `C`'s hypotheses join the same ranked list; they are not a
-second pass.
+corroboration first, then gate descending: a lead two passes found beats one
+pass's gate-4, and a gate-4 lead beats a gate-2 lead that may be nothing. Lane
+`C`'s hypotheses join the same ranked list; they are not a second pass.
+
+This whole file is **pass 1**, the precedent pass, and it owns the 142-row
+coverage table. Passes 2 and 3 are organised around entry points and assets
+instead, run blind of this one, and return leads rather than precedent rows.
+See `multi-pass.md` for when they are worth running.
 
 ## Serial fallback
 

@@ -4,6 +4,7 @@
   "repo": "https://github.com/example/example-account",
   "commit": "0000000",
   "date": "2026-12-14",
+  "passes": 2,
   "programme": {
     "name": "Example bounty",
     "url": "https://example.com/bounty",
