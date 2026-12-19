@@ -65,12 +65,22 @@ file instead, as `site-nav.tsx` does.
 - **Do not** reorder or re-indent the lines, move the tick or the amber line,
   round the corners, or set the name in another typeface.
 
-## Still open
+## The two lines, which are not in conflict
 
-The pack's tagline lockups read *"Your agent has never seen a hack."* The site
-ships *"The security skill for AI coding agents."* Both are in use; nothing has
-decided which is the tagline, and the tagline lockups are unused until that is
-settled.
+The pack's tagline lockups read *"Your agent has never seen a hack."* That is
+the site's hero headline word for word (`web/app/(home)/page.tsx`), so the
+lockup and the page already agree.
 
-Before registering or printing the mark, run a trademark search — USPTO and
-WIPO both have free ones — and a reverse image search.
+`appTagline` in `web/lib/shared.ts` is a different and shorter line — *"The
+security skill for AI coding agents."* — and it does a different job: it is
+what goes after the name in `<title>` and in the social card, where the hero
+headline would say nothing to someone who has not landed on the page yet.
+
+The tagline lockups are currently unused, not unresolved: nothing on the site
+needs a lockup yet, because the nav takes the tile and the wordmark is set in
+live type.
+
+## Before it is registered
+
+Run a trademark search — USPTO and WIPO both have free ones — and a reverse
+image search.
