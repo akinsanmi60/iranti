@@ -17,6 +17,12 @@
 /plugin install iranti@iranti-skills
 ```
 
+On any other agent — Cursor, Codex, OpenCode and 75 more:
+
+```
+npx skills add akinsanmi60/iranti
+```
+
 [Install](INSTALL.md) · [Usage](USAGE.md) · [All 142 precedents](docs/precedents.md) · [Every check it runs](docs/checks.md) · [Architecture](docs/architecture.md) · [Security posture](SECURITY.md)
 
 Built by [@AkinAkinsanmi](https://x.com/AkinAkinsanmi)
@@ -127,7 +133,7 @@ EVM-only without translating it first.
 | Doc | Contents |
 |---|---|
 | [README.md](README.md) | This file — what it is, scope, commands, coverage |
-| [INSTALL.md](INSTALL.md) | Plugin install, copy install for other agents, requirements, how to verify the clone |
+| [INSTALL.md](INSTALL.md) | Plugin install, `npx skills add`, copy install for other agents, requirements, how to verify the clone |
 | [USAGE.md](USAGE.md) | A worked hunt from scope to submission · which command when · picking a target |
 | [docs/precedents.md](docs/precedents.md) | **All 142 precedents with their sources** — readable without installing anything |
 | [docs/checks.md](docs/checks.md) | **Every question Iranti puts to a target** — the attack classes, then all 132 Target checks. Search it for what your target does: `session key`, `CREATE2`, `permit`, `guardian`, `paymaster` |
@@ -164,8 +170,8 @@ EVM-only without translating it first.
 | `web/` | The website — Next.js + Fumadocs, live at [iranti-rose.vercel.app](https://iranti-rose.vercel.app). Builds from the generated data, never from hand-copied text |
 | `VERSION` | The one place this copy's version is written; `plugin.json` and the CHANGELOG are checked against it |
 | `tools/build_catalog.py` | Regenerates the catalogue pages, the site data and the site's docs from the libraries |
-| `tools/check_version.py` | Says when this copy is behind the latest release. Asks about this repo only, sends nothing about the target, never fails a hunt |
-| `tools/fuzz_suite.py` | Scaffolds the standing fuzz suite, records what proved each property alive, and refuses a campaign that could not have found anything |
+| `skills/iranti/tools/check_version.py` | Says when this copy is behind the latest release. Asks about this repo only, sends nothing about the target, never fails a hunt |
+| `skills/iranti/tools/fuzz_suite.py` | Scaffolds the standing fuzz suite, records what proved each property alive, and refuses a campaign that could not have found anything |
 | `tests/validate.py` | Structural checks: all 142 ids, manifests, commands, links, catalogue, version, the fuzz catalogue |
 | `tests/test_version.py` | That the self-update check cannot break a hunt — network stubbed |
 | `tests/test_fuzz_suite.py` | That the fuzz tool refuses a decorative campaign — one injected decoration per case |

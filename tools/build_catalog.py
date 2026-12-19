@@ -1046,6 +1046,13 @@ def main():
          "pages": ["index"] + [slug for _o, slug, _t in sorted(pages)]},
         indent=2) + "\n")
 
+    # The skill ships its own copy of VERSION. `npx skills add` copies
+    # skills/iranti/ and nothing above it, so check_version.py has to find a
+    # version inside the installed tree or it cannot tell a stale copy from a
+    # current one. Generated from the root VERSION, so the two cannot drift.
+    version = io.open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
+    write("skills/iranti/VERSION", version + "\n")
+
     checks = site["totals"]["checks"]
     print("docs/precedents.md     %d entries" % total)
     print("docs/checks.md         %d checks, %d classes" % (checks, len(classes)))
@@ -1053,6 +1060,7 @@ def main():
     print("web/data/library.json  %d entries, %d timeline events"
           % (total, len(site["timeline"]["events"])))
     print("web/content/docs/      %d pages + index" % len(pages))
+    print("skills/iranti/VERSION  %s" % version)
     return 0 if total == 142 else 1
 
 

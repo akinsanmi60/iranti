@@ -27,6 +27,21 @@ source still resolves.
   copyright line alongside the Strix attribution, so redistributors keep both.
 
 ### Added
+- **`npx skills add akinsanmi60/iranti`, and a skill that survives being
+  installed on its own.** The open skills CLI reaches 78 agents, and it copies
+  `skills/iranti/` and nothing above it. Iranti's four runtime scripts sat in
+  `tools/` at the repository root, so that install produced a skill whose own
+  instructions named scripts it had not been given: `render_report.py` would
+  have crashed looking for a template two directories above where it had been
+  put. The scripts a hunt runs now live in `skills/iranti/tools/`, the version
+  an installed copy reports comes from a generated `skills/iranti/VERSION`, and
+  `SKILL.md` states once that every path it names is relative to its own
+  directory. `tools/` at the root keeps only what a maintainer runs and a hunt
+  never does. `validate.py` holds the split in place both ways — every script
+  and file `SKILL.md` names must exist inside the skill, no path may climb out
+  with `../`, and no installed script may import a root-only module — because
+  the failure it prevents is a skill that installs clean and then dies
+  mid-hunt on a machine nobody can see.
 - **A standing fuzz suite, and a tool that refuses a decorative one.** Every
   pass in the method is question-shaped: the precedent sweep asks which known
   shapes this code has, pass 2 asks what each door does with a hostile caller,

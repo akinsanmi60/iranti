@@ -15,7 +15,7 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
 2. `report.json` — the permanent record. Shape is documented in
    `${CLAUDE_PLUGIN_ROOT}/skills/iranti/report/template.html`, with
    `"example": false`.
-3. Render the page: `python tools/render_report.py <workspace>/report.json`. It
+3. Render the page: `python ${CLAUDE_PLUGIN_ROOT}/skills/iranti/tools/render_report.py <workspace>/report.json`. It
    copies the template and replaces **only** the JSON inside
    `<script type="application/json" id="report-data">`, writing every `<` as
    `&lt;` so code in a finding cannot close the script tag. Give each open lead
@@ -29,14 +29,14 @@ Follow step 6 of `${CLAUDE_PLUGIN_ROOT}/skills/iranti/SKILL.md`.
    only attacker is a malicious admin, which every published policy treats as
    the trust model rather than a bug.
 5. If a standing fuzz suite ran, paste the section
-   `python tools/fuzz_suite.py check <workspace>/fuzz.json` prints into
+   `python ${CLAUDE_PLUGIN_ROOT}/skills/iranti/tools/fuzz_suite.py check <workspace>/fuzz.json` prints into
    `REPORT.md`, so the campaign's counts in the report are the counts in
    `fuzz.json`. The campaign stays in `REPORT.md` and `fuzz.json` and gets no
    panel on the page: a counterexample lead belongs in the open panel like any
    other lead, and a campaign that held is not a finding. A property that held
    is never written as a `ruled out`. See
    `${CLAUDE_PLUGIN_ROOT}/skills/iranti/references/fuzzing.md`.
-6. Record the run: `python tools/ledger.py add <workspace>/report.json`. Give
+6. Record the run: `python ${CLAUDE_PLUGIN_ROOT}/skills/iranti/tools/ledger.py add <workspace>/report.json`. Give
    every precedent row an `evidence` field (`file:line`) — that is what lets a
    later hunt on this target carry the verdict instead of re-deriving it, and a
    row without one never carries. See

@@ -66,7 +66,7 @@ offered.
   admin, front-runner, sequencer — and what each wants.
 - Saves all of that as `sweep/brief.md` in the workspace. Step 3's lanes read
   that one file; without it each lane reconstructs the target from scratch.
-- Runs `python tools/check_version.py`. It prints nothing if your copy of
+- Runs `python skills/iranti/tools/check_version.py`. It prints nothing if your copy of
   Iranti is current and one line if a newer release exists — the precedent
   libraries are what goes stale, and a target check written against an older
   dependency keeps being asked. It asks about Iranti's own repo and nothing
@@ -156,7 +156,7 @@ It costs wall-clock rather than context, which is why it is scaffolded at the
 end of step 3 and read in step 5:
 
 ```bash
-python tools/fuzz_suite.py scaffold --clone <clone> --workspace <workspace>
+python skills/iranti/tools/fuzz_suite.py scaffold --clone <clone> --workspace <workspace>
 ```
 
 That writes the properties, the handler and the Foundry entry into the clone's
@@ -242,9 +242,9 @@ it stopped.
   must catch, record it, then gate the campaign:
 
   ```bash
-  python tools/fuzz_suite.py calibrate <workspace>/fuzz.json \
+  python skills/iranti/tools/fuzz_suite.py calibrate <workspace>/fuzz.json \
     --property property_conservation --mutation "deleted the debit in _withdraw()" --failed
-  python tools/fuzz_suite.py check <workspace>/fuzz.json
+  python skills/iranti/tools/fuzz_suite.py check <workspace>/fuzz.json
   ```
 
   A property no mutation can break is decorative, and a suite of those reports
@@ -293,7 +293,7 @@ Three artefacts in the workspace root:
 |---|---|
 | `REPORT.md` | findings with root cause, attack steps, impact, PoC path, fix, submittable yes/no; plus ruled-out, open, and the 142-row coverage table |
 | `report.json` | the permanent machine-readable record |
-| `report.html` | the local page, opened from disk — rendered with `python tools/render_report.py <workspace>/report.json` |
+| `report.html` | the local page, opened from disk — rendered with `python skills/iranti/tools/render_report.py <workspace>/report.json` |
 | `submissions/<ID>.md` | one per submittable finding, in the programme's format, test file inline |
 
 **The report is never published.** It is opened from disk with
@@ -304,7 +304,7 @@ file.
 Then the run goes into the ledger:
 
 ```
-python tools/ledger.py add <workspace>/report.json
+python skills/iranti/tools/ledger.py add <workspace>/report.json
 ```
 
 #### What you actually get told
@@ -346,7 +346,7 @@ most have not changed. The ledger — an append-only TSV at the hunts root — s
 which of them still hold:
 
 ```
-python tools/ledger.py prior --repo <clone> --to-commit <sha>
+python skills/iranti/tools/ledger.py prior --repo <clone> --to-commit <sha>
 ```
 
 It prints three lists. **Carried**: ruled out on a file this commit did not
@@ -361,7 +361,7 @@ and says so, and the report states how many rows were carried and from which
 commit.
 
 Across *different* targets nothing carries. The one thing that crosses is
-`python tools/ledger.py stats` — how often each precedent has ever become a
+`python skills/iranti/tools/ledger.py stats` — how often each precedent has ever become a
 confirmed finding, which orders what you attack first and never closes anything.
 
 The ledger names undisclosed bugs by location, so it stays where the report

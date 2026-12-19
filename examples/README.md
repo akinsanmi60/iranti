@@ -8,7 +8,7 @@ What a finished hunt looks like, so you can judge the output before installing.
 | `report.json` | The data behind it — the permanent record each hunt saves. |
 
 `report.html` is `report.json` run through
-`python tools/render_report.py examples/report.json -o examples/report.html`.
+`python skills/iranti/tools/render_report.py examples/report.json -o examples/report.html`.
 `tests/validate.py` re-renders it on every run and fails on a diff, so the page
 cannot drift from the record it claims to show.
 

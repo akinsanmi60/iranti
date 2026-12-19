@@ -28,14 +28,16 @@ skills/iranti/
     precedents-agents.md       D-01..D-35
     chains/{evm,tron,solana,ton}.md    chain semantics + a mapping table
   report/template.html         step 6: the local report page
+  VERSION                      generated; the version an installed copy reads
+  tools/ledger.py              the cross-run ledger: add, prior, stats
+  tools/check_version.py       step 1: is this copy of Iranti stale?
+  tools/fuzz_suite.py          steps 3-5: scaffold, calibrate, refuse a decoration
+  tools/render_report.py       report.json + template.html -> report.html
 commands/                      /iranti:{hunt,scope,recon,sweep,report}
 tests/                         validate.py, verify_citations.py, test_ledger.py,
                                test_version.py, test_fuzz_suite.py
 tools/build_catalog.py         regenerates the three catalogue pages below
-tools/ledger.py                the cross-run ledger: add, prior, stats
-tools/check_version.py         step 1: is this copy of Iranti stale?
-tools/fuzz_suite.py            steps 3-5: scaffold, calibrate, refuse a decoration
-tools/render_report.py         report.json + template.html -> report.html
+tools/incidents.py             the dated incidents behind the timeline and preview
 docs/precedents.md             all 142 with their sources, browsable
 docs/checks.md                 every Target check — what the sweep actually asks
 docs/index.html                the same data, searchable, self-contained
@@ -46,11 +48,11 @@ docs/index.html                the same data, searchable, self-contained
 | Step | What happens | Reads |
 |---|---|---|
 | 0 Rules of engagement | Engagement card filled before any code is read. Stops and asks rather than guessing scope | `rules-of-engagement.md` |
-| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt; check this copy of Iranti is current | `ledger.md`, `tools/check_version.py` |
+| 1 Workspace | Clone at the pinned commit into a dedicated hunt folder; build; run the target's own tests; read the priors from any earlier hunt; check this copy of Iranti is current | `ledger.md`, `skills/iranti/tools/check_version.py` |
 | 2 Recon | Entry points, assets at risk, threat model, written once as the recon pack | `chains/<target chain>.md` |
 | 3 Hypotheses | One hypothesis per entry point per class, then all 142 precedents, each with a verdict — fanned out into one lane per library, over one to three blind passes. The standing fuzz suite is scaffolded and started here, because it costs wall-clock | `attack-classes.md`, `sweep.md`, `multi-pass.md`, `proof-gates.md`, `fuzzing.md`, all four `precedents-*.md`, the chain mapping table |
 | 4 Exploit | One test per hypothesis in the clone's `iranti/` test dir, driven up the four gates | `proof-gates.md` |
-| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate; collect and calibrate the fuzz campaign | the engagement card from step 0, `not-a-finding.md`, `fuzzing.md`, `tools/fuzz_suite.py` |
+| 5 Confirm and grade | Clean rebuild; grade against the programme's table; re-check scope; run the submission gate; collect and calibrate the fuzz campaign | the engagement card from step 0, `not-a-finding.md`, `fuzzing.md`, `skills/iranti/tools/fuzz_suite.py` |
 | 6 Report | `REPORT.md`, `report.json`, `report.html`, `fuzz.json`, `submissions/<ID>.md`, then the run appended to the ledger | `report/template.html`, `ledger.md` |
 | 7 Hand back | Plain-words summary under ~20 lines: counts, the submittable findings one line each, coverage as a number, the caveats, the full local path, one next action | `output-discipline.md` |
 
@@ -252,7 +254,7 @@ both:
 - **Calibration.** Each property is proved alive by a mutation it must catch —
   delete a debit, drop a cap check, remove a nonce bump. A property no mutation
   can break is decorative. The result is recorded, and
-  `tools/fuzz_suite.py check` refuses a campaign whose properties were never put
+  `skills/iranti/tools/fuzz_suite.py check` refuses a campaign whose properties were never put
   to that test, along with one where no call landed, where over half reverted,
   or where a broken property carries no gate. Unlike the version check, **that
   tool is meant to fail.**
@@ -271,7 +273,7 @@ sizing, and the non-EVM translations in
 ## The ledger
 
 A second hunt on the same target re-derives 142 verdicts the first one settled,
-and most have not changed. `tools/ledger.py` keeps an append-only TSV at the
+and most have not changed. `skills/iranti/tools/ledger.py` keeps an append-only TSV at the
 hunts root — one row per precedent per run, carrying the cited `file:line` —
 and decides what a later run may reuse.
 
@@ -376,7 +378,7 @@ reader is reading the record.
 `report.html` is `report/template.html` with **only** the JSON inside
 `<script type="application/json" id="report-data">` replaced, every `<` written
 as `&lt;` so code inside a finding cannot close the script tag.
-`tools/render_report.py` does it, because as a hand edit it drifted: the
+`skills/iranti/tools/render_report.py` does it, because as a hand edit it drifted: the
 published `examples/report.html` sat several fields behind its own
 `report.json`, which made the one artefact people judge the output by the one
 least like real output. `validate.py` now re-renders it and fails on a diff.
@@ -425,8 +427,11 @@ current one.
 newest CHANGELOG release heading are checked against it in `validate.py` —
 which catches the likelier bug, a release tagged with a manifest nobody bumped,
 because that one makes every installed copy report the wrong version forever.
+`skills/iranti/VERSION` is generated from it by `build_catalog.py` and checked
+the same way: an installed skill has nothing above it to read, so without that
+copy the one install route that most needs a staleness check cannot run one.
 
-`tools/check_version.py` runs in step 1 and obeys three rules, each because it
+`skills/iranti/tools/check_version.py` runs in step 1 and obeys three rules, each because it
 runs *during a hunt*:
 
 1. **It never fails one.** No network, a rate limit, a mangled payload, an
@@ -453,8 +458,8 @@ applies: the reader came for the hunt's output, not the tool's.
 | `tests/test_ledger.py` | every push, CI | the carry-forward rules: what expires, what is re-asked, that a damaged ledger is refused rather than guessed at, that a tab in a note cannot break the format |
 | `tests/test_version.py` | every push, CI | that the self-update check cannot break a hunt: no network, a dead host, a raising fetch, a corrupt cache and an unparseable `VERSION` all exit 0; the URL is this repo and no argument redirects it; the network is stubbed, never called |
 | `tests/test_fuzz_suite.py` | every push, CI | the inverse property: that the fuzz tool **refuses** a decorative campaign. One injected decoration per case — uncalibrated, a property its mutation did not break, nothing landed, most calls reverted, a counterexample with no gate — each asserted to be named and to exit non-zero. Also reads the emitted Solidity: unwritten bodies assert false, the ghosts are declared once, the vacuity guard is not an invariant |
-| `tools/fuzz_suite.py check` | by hand, in step 5 | the campaign in `fuzz.json` before it reaches the report as coverage |
-| `tools/render_report.py --check` | inside `validate.py`, CI | `examples/report.html` is still `examples/report.json` rendered through the current template |
+| `skills/iranti/tools/fuzz_suite.py check` | by hand, in step 5 | the campaign in `fuzz.json` before it reaches the report as coverage |
+| `skills/iranti/tools/render_report.py --check` | inside `validate.py`, CI | `examples/report.html` is still `examples/report.json` rendered through the current template |
 | `tests/verify_citations.py` | weekly, CI | resolves every cited source; separates genuine rot (404/410, dead host) from sites that refuse automated clients (401/403/429) |
 | `tools/build_catalog.py` | by hand, checked in CI | regenerates `docs/precedents.md`, `docs/checks.md` and `docs/index.html` from the libraries, so the public catalogues cannot drift |
 
@@ -479,10 +484,24 @@ confident number, and it is checkable — see
 **Reports stay local.** Not a default, a rule. There is no publish path in the
 method at all.
 
+**Everything the method runs lives inside the skill.** `npx skills add
+akinsanmi60/iranti` copies `skills/iranti/` and nothing above it, and so does
+copying the directory by hand — only a full clone or a plugin install sees the
+repository root. So the four scripts a hunt actually runs sit in
+`skills/iranti/tools/`, the version an installed copy reports comes from
+`skills/iranti/VERSION`, and `SKILL.md` says once that every path it names is
+relative to its own directory. `tools/` at the root keeps only what a
+maintainer runs and a hunt never does: `build_catalog.py` and `incidents.py`.
+`validate.py` enforces the split both ways — every script and data file
+`SKILL.md` names must exist inside the skill, no path may climb out with `../`,
+and no installed script may import a root-only module. The failure this
+prevents is the expensive kind: a skill that installs clean and then dies
+mid-hunt on a machine nobody can see.
+
 **A tool that is meant to fail, beside one that never may.**
-`tools/check_version.py` exits 0 through every failure it can have, because a
+`skills/iranti/tools/check_version.py` exits 0 through every failure it can have, because a
 version check that stops a hunt is worse than an old copy.
-`tools/fuzz_suite.py check` is the opposite and exits non-zero on anything that
+`skills/iranti/tools/fuzz_suite.py check` is the opposite and exits non-zero on anything that
 would let a campaign be reported as coverage it is not. The two sit next to each
 other in `tools/` and the difference is stated in both docstrings, because the
 wrong one of those behaviours in the other tool is a silent failure either way.

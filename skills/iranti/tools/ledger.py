@@ -15,6 +15,9 @@ A verdict that cited no file never carries at all.
 
 Three subcommands:
 
+Paths here are relative to the skill's own directory, the folder holding
+SKILL.md — this script ships inside it, so it is installed by every route.
+
     python tools/ledger.py add <report.json> [--ledger PATH]
         Append one run's precedent verdicts. Append-only: a changed verdict is
         a new row with a later date, and the newest row for a target+id wins.

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests for tools/ledger.py.
+"""Tests for skills/iranti/tools/ledger.py.
 
 The ledger is the one piece of Iranti that tells a later run it may skip work.
 Everything else in the repo is text a person can check by reading it; this
@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "skills", "iranti", "tools"))
 
 import ledger  # noqa: E402
 

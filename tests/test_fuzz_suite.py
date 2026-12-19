@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Checks for tools/fuzz_suite.py.
+"""Checks for skills/iranti/tools/fuzz_suite.py.
 
 Never touches the network, and never runs a fuzzer: everything here works on
 a temporary directory and a JSON file.
@@ -30,7 +30,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "skills" / "iranti" / "tools"))
 
 import fuzz_suite as fs  # noqa: E402
 

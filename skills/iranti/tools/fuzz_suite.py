@@ -6,6 +6,9 @@ nothing — it searches — and what it returns is a call sequence nobody though
 to write down. That is the one angle in this method that costs wall-clock
 instead of context, so it starts at the end of step 3 and is read in step 5.
 
+Paths here are relative to the skill's own directory, the folder holding
+SKILL.md — this script ships inside it, so it is installed by every route.
+
     python tools/fuzz_suite.py scaffold --clone PATH [--out DIR] [--property F-01 ...]
     python tools/fuzz_suite.py calibrate FUZZ.JSON --property NAME --mutation TEXT --failed
     python tools/fuzz_suite.py check FUZZ.JSON [--json]
@@ -47,8 +50,6 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 else:  # pragma: no cover - older Windows consoles
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # A campaign where over half the handler's calls bounced is a doorbell, not a
 # campaign. The same number is asserted inside the emitted suite.
