@@ -31,12 +31,55 @@ export function SiteNav({ variant = 'light' }: { variant?: 'dark' | 'light' }) {
       aria-label="Site"
     >
       <Link href="/" className="flex shrink-0 items-center gap-2 pl-1 pr-2">
-        <span
-          aria-hidden
-          className="ir-ink grid size-[22px] place-items-center rounded-[7px] bg-ir-accent text-[13px] leading-none text-white"
-        >
-          ì
-        </span>
+        {/*
+         * The app-icon tile rather than the bare mark: the pack sets the
+         * mark's minimum at 24px and the tiled icon's at 16px, and this slot
+         * is 22px.
+         *
+         * Which tile depends on the pill, and the two pills differ in whether
+         * they follow the theme. `.ir-nav-dark` is a dark surface in both
+         * themes, so the hero always takes the paper tile. `.ir-nav-light` is
+         * white at 0.72 in the light theme but `rgb(var(--ir-ink) / 0.07)`
+         * over the dark ground in the dark one, so it has to swap — the ink
+         * tile on a dark pill is near-invisible, which is exactly what the
+         * first version of this did.
+         *
+         * The swap is decided in CSS from the class next-themes sets, the
+         * same way theme-toggle.tsx picks its icon: reading the theme in JS
+         * would show the wrong tile until hydration.
+         *
+         * Plain <img>s, not inlined <svg>: the mark is made of brand hexes
+         * and validate.py refuses colour literals inside components.
+         */}
+        {dark ? (
+          <img
+            src="/brand/iranti-app-icon-light.svg"
+            alt=""
+            aria-hidden
+            width={22}
+            height={22}
+            className="size-[22px] shrink-0"
+          />
+        ) : (
+          <>
+            <img
+              src="/brand/iranti-app-icon.svg"
+              alt=""
+              aria-hidden
+              width={22}
+              height={22}
+              className="size-[22px] shrink-0 dark:hidden"
+            />
+            <img
+              src="/brand/iranti-app-icon-light.svg"
+              alt=""
+              aria-hidden
+              width={22}
+              height={22}
+              className="hidden size-[22px] shrink-0 dark:block"
+            />
+          </>
+        )}
         <span className="sr-only">Iranti, home</span>
       </Link>
 
