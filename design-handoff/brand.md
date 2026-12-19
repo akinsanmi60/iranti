@@ -41,7 +41,8 @@ App Router conventions, which emit the `<link>` tags themselves:
 
 | Path | From the pack | Used for |
 |---|---|---|
-| `web/app/icon.svg` | `favicon/favicon.svg` | the favicon |
+| `web/app/icon.svg` | `favicon/favicon.svg` | the favicon browsers actually use |
+| `web/app/favicon.ico` | generated from `png/iranti-app-icon-512.png` | `/favicon.ico`, for clients that request it blindly rather than reading the `<link>`. Holds 16, 32 and 48px |
 | `web/app/apple-icon.png` | `favicon/apple-touch-icon.png` | the iOS home-screen icon |
 | `web/public/brand/iranti-app-icon{,-light}.svg` | `icon/` | the site nav, light and dark grounds |
 | `web/public/brand/iranti-mark*.svg` | `mark/` | the symbol alone, incl. mono |
