@@ -24,11 +24,12 @@ can be written from it.
 
 ## The one rule: never edit a generated file
 
-Six paths in this repo are **written by a script**. A pull request that edits one
-by hand will fail CI, and the fix is never to edit it again.
+Seven paths in this repo are **written by a script**. A pull request that edits
+one by hand will fail CI, and the fix is never to edit it again.
 
 | Do not edit | Edit this instead |
 |---|---|
+| `skills/iranti/VERSION` | the root `VERSION` — the skill ships a copy because an installed skill has nothing above it to read |
 | `docs/precedents.md` | `skills/iranti/references/precedents-*.md` |
 | `docs/checks.md` | the four libraries, and `references/attack-classes.md` |
 | `docs/index.html` | the four libraries |

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Checks for tools/check_version.py.
+"""Checks for skills/iranti/tools/check_version.py.
 
 Never touches the network. `fetch_latest` is replaced in every case that
 needs a remote answer, because a test that depends on GitHub's API being up
@@ -21,7 +21,7 @@ import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "skills" / "iranti" / "tools"))
 
 import check_version as cv  # noqa: E402
 

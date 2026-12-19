@@ -4,7 +4,8 @@ description: The plugin install, the copy install for other agents, what each on
 source: INSTALL.md
 ---
 
-Two paths. On Claude Code, take the plugin.
+Three paths. On Claude Code, take the plugin. On any other agent, take
+`npx skills`.
 
 ## Option A — Claude Code plugin (recommended)
 
@@ -28,7 +29,42 @@ Check it took:
 It should ask you for a programme link rather than starting to read code. If
 nothing resolves, `/plugin` lists what is installed.
 
-## Option B — copy install (no plugin system, or another agent)
+## Option B — `npx skills` (Cursor, Codex, OpenCode, and 75 more)
+
+```bash
+npx skills add akinsanmi60/iranti
+```
+
+That is the [open skills CLI](https://github.com/vercel-labs/skills). It reads
+this repository, finds the one skill in it, and installs it where the agent you
+pick expects to find it. Non-interactively:
+
+```bash
+npx skills add akinsanmi60/iranti --skill iranti -a claude-code -y
+npx skills add akinsanmi60/iranti --list      # look before installing
+```
+
+It needs Node.js 22.20 or newer, and it writes a `skills-lock.json` recording
+the exact commit, so `npx skills install` reproduces the same copy later.
+
+What you get is `skills/iranti/` and nothing else — the skill, its 17 reference
+files (13 method references and 4 chain files), the report template, and the
+four scripts the method runs.
+The five `iranti:` slash commands are a Claude Code plugin feature and do not
+come with this route; the skill works without them, because the commands only
+ever pointed at the steps in `SKILL.md`.
+
+The CLI sends anonymous install telemetry of its own, which is how
+[skills.sh](https://skills.sh) ranks what it indexes. If you would rather it
+sent nothing:
+
+```bash
+DISABLE_TELEMETRY=1 npx skills add akinsanmi60/iranti
+```
+
+Iranti itself sends nothing either way — see [SECURITY.md](/docs/security).
+
+## Option C — copy install (air-gapped, or no Node.js)
 
 ```bash
 git clone https://github.com/akinsanmi60/iranti.git
@@ -127,7 +163,7 @@ assertion dialect all three runners read. See
 ## Staying current
 
 ```bash
-python tools/check_version.py
+python skills/iranti/tools/check_version.py
 ```
 
 Silent when this copy is current; one line naming the newer release when it is

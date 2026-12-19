@@ -10,6 +10,9 @@ hunter has no way to notice, because nothing in a hunt mentions a version.
 So this prints one line when the local copy is behind the latest release,
 and nothing at all when it is current.
 
+Paths here are relative to the skill's own directory, the folder holding
+SKILL.md — this script ships inside it, so it is installed by every route.
+
     python tools/check_version.py              # check, honouring the cache
     python tools/check_version.py --offline    # local consistency only
     python tools/check_version.py --force      # ignore the cache
@@ -46,10 +49,31 @@ if hasattr(sys.stdout, "reconfigure"):
 else:  # pragma: no cover - Python 2 style streams, older Windows consoles
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION_FILE = ROOT / "VERSION"
-PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
-CHANGELOG = ROOT / "CHANGELOG.md"
+# This lives inside the skill because the skill has to work when it is the only
+# thing installed: `npx skills add` copies this directory and nothing above it.
+# So VERSION is read from the skill's own copy, which ships with it.
+SKILL_ROOT = pathlib.Path(__file__).resolve().parent.parent
+VERSION_FILE = SKILL_ROOT / "VERSION"
+
+
+def _repo_root():
+    """The Iranti clone this skill sits in, or None if it is installed alone.
+
+    `.claude/skills/iranti/` has two directories above it as well, and one of
+    them could hold an unrelated CHANGELOG.md. So this does not assume: it
+    confirms the candidate is a clone of Iranti before reading anything from it.
+    """
+    candidate = SKILL_ROOT.parent.parent
+    looks_right = ((candidate / "VERSION").exists()
+                   and (candidate / "skills" / "iranti" / "SKILL.md").exists())
+    return candidate if looks_right else None
+
+
+REPO_ROOT = _repo_root()
+# Packaging files, which exist only in a clone. The offline consistency check
+# reads them; an installed copy has neither, and says so rather than guessing.
+PLUGIN_JSON = (REPO_ROOT / ".claude-plugin" / "plugin.json") if REPO_ROOT else None
+CHANGELOG = (REPO_ROOT / "CHANGELOG.md") if REPO_ROOT else None
 
 # Hard-coded on purpose: see rule 3 in the module docstring.
 RELEASES_URL = "https://api.github.com/repos/akinsanmi60/iranti/releases/latest"
@@ -91,7 +115,7 @@ def parse(version):
 
 
 def plugin_version():
-    if not PLUGIN_JSON.exists():
+    if PLUGIN_JSON is None or not PLUGIN_JSON.exists():
         return None
     try:
         return json.loads(PLUGIN_JSON.read_text(encoding="utf-8")).get("version")
@@ -101,7 +125,7 @@ def plugin_version():
 
 def changelog_version():
     """The newest released heading in CHANGELOG.md, skipping [Unreleased]."""
-    if not CHANGELOG.exists():
+    if CHANGELOG is None or not CHANGELOG.exists():
         return None
     for line in CHANGELOG.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^## \[([^\]]+)\]", line)

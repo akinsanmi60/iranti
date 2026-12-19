@@ -10,6 +10,9 @@ example is for.
 
 So the step is a command instead:
 
+Paths here are relative to the skill's own directory, the folder holding
+SKILL.md — this script ships inside it, so it is installed by every route.
+
     python tools/render_report.py <workspace>/report.json
     python tools/render_report.py examples/report.json -o examples/report.html
 
@@ -28,8 +31,10 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEMPLATE = os.path.join(ROOT, "skills", "iranti", "report", "template.html")
+# This lives inside the skill so that a copy installed on its own still finds
+# its template: `npx skills add` copies this directory and nothing above it.
+SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATE = os.path.join(SKILL_ROOT, "report", "template.html")
 
 BLOCK = re.compile(
     r'(<script type="application/json" id="report-data">)(.*?)(</script>)',

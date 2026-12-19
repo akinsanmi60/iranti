@@ -20,7 +20,7 @@ pack is not there, stop and run `/iranti:recon` first.
 If this target has been hunted before, add the priors to the pack:
 
 ```
-python tools/ledger.py prior --repo <clone> --to-commit <sha>
+python ${CLAUDE_PLUGIN_ROOT}/skills/iranti/tools/ledger.py prior --repo <clone> --to-commit <sha>
 ```
 
 Carried rows are rows a lane need not re-derive — never rows it must keep. No

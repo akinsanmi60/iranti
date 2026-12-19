@@ -15,6 +15,12 @@ Method adapted from Strix (Apache-2.0, see `NOTICE.md`): recon, one hypothesis p
 attack class, an exploit attempt, a reproducible proof. **No third-party skills,
 plugins or scanners are installed.** Reading other projects' text is fine.
 
+Every path below — `references/…`, `report/…`, `tools/…` — is relative to **this
+skill's own directory**, the folder holding this `SKILL.md`, never the target's
+working directory. Everything the method runs ships inside that folder, so the
+skill works whether it arrived by plugin, by `npx skills add`, or by copying the
+directory.
+
 ## Chains and toolchains
 
 | Chain family | Languages | Test tool | Chain reference |
