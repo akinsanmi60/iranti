@@ -31,12 +31,24 @@ export function SiteNav({ variant = 'light' }: { variant?: 'dark' | 'light' }) {
       aria-label="Site"
     >
       <Link href="/" className="flex shrink-0 items-center gap-2 pl-1 pr-2">
-        <span
+        {/*
+         * The app-icon tile rather than the bare mark: the pack sets the
+         * mark's minimum at 24px and the tiled icon's at 16px, and this slot
+         * is 22px. The tile also carries its own ground, so the version is
+         * chosen by the nav's variant — ink tile on paper, paper tile on the
+         * hero's dark sky — instead of relying on the pill behind it.
+         *
+         * A plain <img>, not an inlined <svg>: the mark's colours are brand
+         * hexes, and `validate.py` refuses colour literals inside components.
+         */}
+        <img
+          src={dark ? '/brand/iranti-app-icon-light.svg' : '/brand/iranti-app-icon.svg'}
+          alt=""
           aria-hidden
-          className="ir-ink grid size-[22px] place-items-center rounded-[7px] bg-ir-accent text-[13px] leading-none text-white"
-        >
-          ì
-        </span>
+          width={22}
+          height={22}
+          className="size-[22px] shrink-0"
+        />
         <span className="sr-only">Iranti, home</span>
       </Link>
 
